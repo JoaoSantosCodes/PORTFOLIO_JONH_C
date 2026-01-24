@@ -50,10 +50,10 @@ const DiscographySection = () => {
             {/* Player Info */}
             <div className="flex-1 text-center md:text-left">
               <span className="text-xs font-mono uppercase tracking-[0.3em] text-primary mb-2 block">
-                Paisagens Sonoras
+                {albums[0]?.year || '2024'}
               </span>
               <h3 className="font-serif text-3xl text-gold-gradient mb-2">
-                Composições Originais
+                {albums[0]?.title || 'Trilhas Digitais'}
               </h3>
               <p className="text-muted-foreground text-sm mb-6">
                 Uma coleção de trilhas que narram histórias sem palavras
@@ -104,7 +104,7 @@ const DiscographySection = () => {
                 </div>
                 <div className="flex justify-between text-xs text-muted-foreground mt-2 font-mono" aria-label="Tempo da música">
                   <span>0:00</span>
-                  <span>3:45</span>
+                  <span>{albums[0]?.tracks[0]?.duration || '3:45'}</span>
                 </div>
               </div>
             </div>

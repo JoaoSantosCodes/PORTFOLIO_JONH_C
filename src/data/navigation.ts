@@ -5,6 +5,7 @@
  */
 
 import { FileDown, Linkedin, Github, Youtube, Mail, Home, BookOpen } from 'lucide-react';
+import React from 'react';
 
 /**
  * Dock item interface
@@ -26,13 +27,14 @@ export interface NavItem {
 
 /**
  * Floating dock items
+ * Note: Icons are created as functions to avoid JSX in data file
  */
-export const dockItems: DockItem[] = [
-  { icon: <FileDown size={20} />, label: 'Download CV', href: '/cv.pdf' },
-  { icon: <Linkedin size={20} />, label: 'LinkedIn', href: 'https://linkedin.com' },
-  { icon: <Github size={20} />, label: 'GitHub', href: 'https://github.com' },
-  { icon: <Youtube size={20} />, label: 'YouTube', href: 'https://youtube.com' },
-  { icon: <Mail size={20} />, label: 'E-mail', href: 'mailto:contato@exemplo.com' },
+export const getDockItems = (): DockItem[] => [
+  { icon: React.createElement(FileDown, { size: 20 }), label: 'Download CV', href: '/cv.pdf' },
+  { icon: React.createElement(Linkedin, { size: 20 }), label: 'LinkedIn', href: 'https://linkedin.com' },
+  { icon: React.createElement(Github, { size: 20 }), label: 'GitHub', href: 'https://github.com' },
+  { icon: React.createElement(Youtube, { size: 20 }), label: 'YouTube', href: 'https://youtube.com' },
+  { icon: React.createElement(Mail, { size: 20 }), label: 'E-mail', href: 'mailto:contato@exemplo.com' },
 ];
 
 /**

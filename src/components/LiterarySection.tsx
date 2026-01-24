@@ -37,10 +37,10 @@ const LiterarySection = () => {
                   <BookOpen className="w-12 h-12 text-primary mb-6" />
                   
                   <h3 className="font-serif text-2xl text-center text-gold-gradient mb-2">
-                    O Relojoeiro
+                    {books[0]?.title.split(' e ')[0] || 'O Relojoeiro'}
                   </h3>
                   <p className="font-serif text-lg text-center text-muted-foreground italic">
-                    e o Menino de Papel
+                    {books[0]?.title.split(' e ')[1] ? `e ${books[0].title.split(' e ')[1]}` : 'e o Menino de Papel'}
                   </p>
                   
                   <div className="absolute bottom-8 left-0 right-0 text-center">

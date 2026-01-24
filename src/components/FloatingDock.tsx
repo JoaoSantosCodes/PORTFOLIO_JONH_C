@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
-import { memo } from 'react';
-import { dockItems } from '@/data/navigation';
+import { memo, useMemo } from 'react';
+import { getDockItems } from '@/data/navigation';
 
 /**
  * FloatingDock Component
@@ -11,6 +11,8 @@ import { dockItems } from '@/data/navigation';
  * @returns Floating dock navigation component
  */
 const FloatingDock = memo(() => {
+  const dockItems = useMemo(() => getDockItems(), []);
+
   return (
     <motion.nav
       initial={{ y: 100, opacity: 0 }}
