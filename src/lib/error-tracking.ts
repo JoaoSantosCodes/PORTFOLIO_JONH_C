@@ -3,6 +3,8 @@
  * 
  * Centralized error tracking for production monitoring.
  * Prepared for integration with Sentry, LogRocket, or custom service.
+ * 
+ * @see docs/guides/SENTRY_SETUP.md for Sentry configuration
  */
 
 /**
@@ -60,6 +62,7 @@ export const formatErrorMessage = (error: Error | string): string => {
  * @param context - Additional context
  */
 import { errorLogger } from './logger';
+import { captureException } from './sentry-config';
 
 export const trackError = (error: Error, context?: ErrorContext) => {
   if (import.meta.env.DEV) {
@@ -67,14 +70,15 @@ export const trackError = (error: Error, context?: ErrorContext) => {
     return;
   }
 
-  // Uncomment and configure when ready to use error tracking
-  // Example with Sentry:
-  // import * as Sentry from '@sentry/react';
-  // Sentry.captureException(error, {
-  //   extra: context,
-  // });
+  // Try to capture with Sentry (if configured)
+  try {
+    captureException(error, context);
+  } catch (err) {
+    // Sentry not available or not configured, continue silently
+  }
 
-  // Example with custom service:
+  // Fallback: Custom error reporting service
+  // Uncomment and configure when ready:
   // fetch('/api/errors', {
   //   method: 'POST',
   //   body: JSON.stringify({
@@ -84,7 +88,7 @@ export const trackError = (error: Error, context?: ErrorContext) => {
   //   }),
   //   headers: { 'Content-Type': 'application/json' },
   // }).catch((err) => {
-  //   console.error('Failed to report error:', err);
+  //   // Silent fail - don't break the app
   // });
 };
 
