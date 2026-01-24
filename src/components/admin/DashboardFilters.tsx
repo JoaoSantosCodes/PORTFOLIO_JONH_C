@@ -1,4 +1,5 @@
-import { Search, Filter } from 'lucide-react';
+import type { RefObject } from 'react';
+import { Search, Filter, ArrowUp, ArrowDown } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -9,7 +10,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { ArrowUp, ArrowDown } from 'lucide-react';
 
 interface DashboardFiltersProps {
   searchQuery: string;
@@ -24,7 +24,7 @@ interface DashboardFiltersProps {
   onSortOrderChange: (order: 'asc' | 'desc') => void;
   categories: string[];
   filteredCount: number;
-  searchInputRef: React.RefObject<HTMLInputElement>;
+  searchInputRef: RefObject<HTMLInputElement>;
   onClearFilters: () => void;
 }
 
