@@ -1,6 +1,15 @@
 import { motion } from 'framer-motion';
+import { memo } from 'react';
 
-const Footer = () => {
+/**
+ * Footer Component
+ * 
+ * Site footer displaying copyright information and tagline.
+ * Features fade-in animation on scroll.
+ * 
+ * @returns Footer with copyright and branding
+ */
+const Footer = memo(() => {
   return (
     <footer className="py-12 px-6 border-t border-border" role="contentinfo">
       <motion.div
@@ -26,6 +35,8 @@ const Footer = () => {
       </motion.div>
     </footer>
   );
-};
+});
+
+Footer.displayName = 'Footer';
 
 export default Footer;

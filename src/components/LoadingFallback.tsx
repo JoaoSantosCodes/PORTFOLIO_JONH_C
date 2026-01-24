@@ -1,6 +1,22 @@
 import { Loader2 } from 'lucide-react';
+import { memo } from 'react';
 
-const LoadingFallback = () => {
+/**
+ * LoadingFallback Component
+ * 
+ * Displays a loading spinner and message while content is being loaded.
+ * Used as a fallback for React Suspense boundaries.
+ * 
+ * @returns Loading UI with spinner and text
+ * 
+ * @example
+ * ```tsx
+ * <Suspense fallback={<LoadingFallback />}>
+ *   <MyComponent />
+ * </Suspense>
+ * ```
+ */
+const LoadingFallback = memo(() => {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background">
       <div className="text-center">
@@ -9,6 +25,8 @@ const LoadingFallback = () => {
       </div>
     </div>
   );
-};
+});
+
+LoadingFallback.displayName = 'LoadingFallback';
 
 export default LoadingFallback;

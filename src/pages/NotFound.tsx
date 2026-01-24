@@ -1,7 +1,16 @@
 import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { track404 } from "@/lib/analytics";
 
+/**
+ * NotFound Component
+ * 
+ * 404 error page displayed when a route is not found.
+ * Tracks 404 errors for analytics.
+ * 
+ * @returns 404 error page with navigation back to home
+ */
 const NotFound = () => {
   const location = useLocation();
 
@@ -10,8 +19,8 @@ const NotFound = () => {
     if (import.meta.env.DEV) {
       console.warn("404 Error: User attempted to access non-existent route:", location.pathname);
     }
-    // Em produção, você pode enviar para um serviço de analytics
-    // analytics.track('404_error', { path: location.pathname });
+    // Track 404 error
+    track404(location.pathname);
   }, [location.pathname]);
 
   return (

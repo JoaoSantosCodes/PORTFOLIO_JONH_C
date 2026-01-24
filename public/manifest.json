@@ -1,0 +1,20 @@
+{
+  "name": "Portfolio Jonh C.",
+  "short_name": "Jonh C.",
+  "description": "Portfolio profissional de Jonh C. - Arquitetura Digital & Criação Artística",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d0a05",
+  "theme_color": "#d4a574",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "any",
+      "type": "image/x-icon"
+    }
+  ],
+  "categories": ["portfolio", "business"],
+  "lang": "pt-BR",
+  "dir": "ltr"
+}

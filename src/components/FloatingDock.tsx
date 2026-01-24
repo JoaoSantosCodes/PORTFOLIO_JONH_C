@@ -1,21 +1,32 @@
 import { motion } from 'framer-motion';
+import { memo, useMemo } from 'react';
 import { FileDown, Linkedin, Github, Youtube, Mail } from 'lucide-react';
 
+/**
+ * Dock item interface
+ */
 interface DockItem {
   icon: React.ReactNode;
   label: string;
   href: string;
 }
 
-const dockItems: DockItem[] = [
-  { icon: <FileDown size={20} />, label: 'Download CV', href: '/cv.pdf' },
-  { icon: <Linkedin size={20} />, label: 'LinkedIn', href: 'https://linkedin.com' },
-  { icon: <Github size={20} />, label: 'GitHub', href: 'https://github.com' },
-  { icon: <Youtube size={20} />, label: 'YouTube', href: 'https://youtube.com' },
-  { icon: <Mail size={20} />, label: 'E-mail', href: 'mailto:contato@exemplo.com' },
-];
-
-const FloatingDock = () => {
+/**
+ * FloatingDock Component
+ * 
+ * Floating navigation dock with social media and contact links.
+ * Features smooth animations and tooltips on hover.
+ * 
+ * @returns Floating dock navigation component
+ */
+const FloatingDock = memo(() => {
+  const dockItems: DockItem[] = useMemo(() => [
+    { icon: <FileDown size={20} />, label: 'Download CV', href: '/cv.pdf' },
+    { icon: <Linkedin size={20} />, label: 'LinkedIn', href: 'https://linkedin.com' },
+    { icon: <Github size={20} />, label: 'GitHub', href: 'https://github.com' },
+    { icon: <Youtube size={20} />, label: 'YouTube', href: 'https://youtube.com' },
+    { icon: <Mail size={20} />, label: 'E-mail', href: 'mailto:contato@exemplo.com' },
+  ], []);
   return (
     <motion.nav
       initial={{ y: 100, opacity: 0 }}
@@ -46,6 +57,8 @@ const FloatingDock = () => {
       ))}
     </motion.nav>
   );
-};
+});
+
+FloatingDock.displayName = 'FloatingDock';
 
 export default FloatingDock;

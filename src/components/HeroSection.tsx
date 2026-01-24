@@ -1,7 +1,16 @@
 import { motion } from 'framer-motion';
+import { memo } from 'react';
 import ParticlesBackground from './ParticlesBackground';
 
-const HeroSection = () => {
+/**
+ * HeroSection Component
+ * 
+ * Main hero section of the portfolio displaying the name and manifesto.
+ * Features animated particles background and smooth entrance animations.
+ * 
+ * @returns Hero section with name, tagline, and scroll indicator
+ */
+const HeroSection = memo(() => {
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-textured" aria-label="Seção principal do portfolio">
       <ParticlesBackground />
@@ -67,6 +76,8 @@ const HeroSection = () => {
       </div>
     </section>
   );
-};
+});
+
+HeroSection.displayName = 'HeroSection';
 
 export default HeroSection;
