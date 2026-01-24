@@ -6,7 +6,7 @@
  * Create a required validation rule
  */
 export const required = (message = 'Este campo é obrigatório') => ({
-  validate: (value: any) => {
+  validate: (value: unknown) => {
     if (value === null || value === undefined || value === '') {
       return message;
     }
@@ -104,7 +104,7 @@ export const url = (message = 'URL inválida') => ({
 /**
  * Create a custom validation rule
  */
-export const custom = <T = any>(
+export const custom = <T = unknown>(
   validator: (value: T) => boolean | string,
   message?: string
 ) => ({

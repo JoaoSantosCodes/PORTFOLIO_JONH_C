@@ -69,7 +69,7 @@ const BlogPostList = memo(() => {
 
       {/* Search and Filter */}
       <BlogSearch 
-        posts={blogPosts as any} 
+        posts={blogPosts} 
         onFilterChange={handleFilterChange}
         onSearchQueryChange={handleSearchQueryChange}
       />

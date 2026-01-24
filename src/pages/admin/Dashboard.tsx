@@ -120,7 +120,7 @@ const Dashboard = () => {
                   {filteredPosts.map((post, index) => (
                     <DashboardPostCard
                       key={post.id}
-                      post={post as any}
+                      post={post}
                       index={index}
                       onDeleteClick={handleDeleteClick}
                     />

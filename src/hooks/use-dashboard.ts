@@ -8,7 +8,9 @@ import { logError } from '@/lib/logger';
 import type { BlogPost } from '@/data/blog-posts';
 import { toast } from 'sonner';
 
-export interface DashboardPost extends Omit<BlogPost, 'content'> {}
+export interface DashboardPost extends Omit<BlogPost, 'content'> {
+  published?: boolean;
+}
 
 export interface DashboardDraft {
   slug: string | null;
@@ -18,6 +20,22 @@ export interface DashboardDraft {
 
 interface UseDashboardOptions {
   logout?: () => void;
+}
+
+// Type for Supabase post data transformation
+interface SupabasePostData {
+  id?: string;
+  slug: string;
+  title: string;
+  excerpt?: string;
+  category?: string;
+  date?: string;
+  read_time?: string;
+  published?: boolean;
+  seo_meta_description?: string;
+  seo_keywords?: string;
+  seo_og_image?: string;
+  seo_twitter_card?: string;
 }
 
 interface UseDashboardReturn {
@@ -200,9 +218,9 @@ export const useDashboard = (options?: UseDashboardOptions): UseDashboardReturn 
 
     // Status filter
     if (statusFilter === 'published') {
-      filtered = filtered.filter((post) => (post as any).published !== false);
+      filtered = filtered.filter((post) => post.published !== false);
     } else if (statusFilter === 'drafts') {
-      filtered = filtered.filter((post) => (post as any).published === false);
+      filtered = filtered.filter((post) => post.published === false);
     }
 
     // Sort

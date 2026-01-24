@@ -1,17 +1,17 @@
 import { useState, useCallback } from 'react';
 
-export interface ValidationRule<T = any> {
+export interface ValidationRule<T = unknown> {
   validate: (value: T) => boolean | string;
   message?: string;
 }
 
-export interface UseFormValidationOptions<T extends Record<string, any>> {
+export interface UseFormValidationOptions<T extends Record<string, unknown>> {
   initialValues: T;
   rules?: Partial<Record<keyof T, ValidationRule[]>>;
   onSubmit?: (values: T) => void | Promise<void>;
 }
 
-export interface UseFormValidationReturn<T extends Record<string, any>> {
+export interface UseFormValidationReturn<T extends Record<string, unknown>> {
   values: T;
   errors: Partial<Record<keyof T, string>>;
   touched: Partial<Record<keyof T, boolean>>;
@@ -30,7 +30,7 @@ export interface UseFormValidationReturn<T extends Record<string, any>> {
 /**
  * Custom hook for form validation
  */
-export function useFormValidation<T extends Record<string, any>>(
+export function useFormValidation<T extends Record<string, unknown>>(
   options: UseFormValidationOptions<T>
 ): UseFormValidationReturn<T> {
   const { initialValues, rules = {}, onSubmit } = options;

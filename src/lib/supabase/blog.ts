@@ -55,7 +55,20 @@ export const getAllBlogPostsFromSupabase = async (includeDrafts = false): Promis
     }
 
     // Transform Supabase data to BlogPost format
-    return (data || []).map((post: any) => ({
+    return (data || []).map((post: {
+      id?: string;
+      slug: string;
+      title: string;
+      excerpt?: string;
+      category?: string;
+      date?: string;
+      read_time?: string;
+      published?: boolean;
+      seo_meta_description?: string;
+      seo_keywords?: string;
+      seo_og_image?: string;
+      seo_twitter_card?: string;
+    }) => ({
       id: post.id || post.slug,
       title: post.title,
       slug: post.slug,
@@ -103,21 +116,37 @@ export const getBlogPostBySlugFromSupabase = async (slug: string): Promise<BlogP
     }
 
     // Transform Supabase data to BlogPost format
+    const postData = data as {
+      id?: string;
+      slug: string;
+      title: string;
+      excerpt?: string;
+      content?: string;
+      category?: string;
+      date?: string;
+      read_time?: string;
+      published?: boolean;
+      seo_meta_description?: string;
+      seo_keywords?: string;
+      seo_og_image?: string;
+      seo_twitter_card?: string;
+    };
+
     return {
-      id: data.id || data.slug,
-      title: data.title,
-      slug: data.slug,
-      excerpt: data.excerpt || '',
-      content: data.content || '',
-      category: data.category || '',
-      date: data.date || new Date().toISOString(),
-      readTime: data.read_time || '5 min',
-      published: data.published !== false,
+      id: postData.id || postData.slug,
+      title: postData.title,
+      slug: postData.slug,
+      excerpt: postData.excerpt || '',
+      content: postData.content || '',
+      category: postData.category || '',
+      date: postData.date || new Date().toISOString(),
+      readTime: postData.read_time || '5 min',
+      published: postData.published !== false,
       seo: {
-        metaDescription: data.seo_meta_description || '',
-        keywords: data.seo_keywords || '',
-        ogImage: data.seo_og_image || '',
-        twitterCard: data.seo_twitter_card || '',
+        metaDescription: postData.seo_meta_description || '',
+        keywords: postData.seo_keywords || '',
+        ogImage: postData.seo_og_image || '',
+        twitterCard: postData.seo_twitter_card || '',
       },
     };
   } catch (error) {

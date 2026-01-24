@@ -16,8 +16,8 @@ interface PostStatsProps {
 const PostStats = ({ posts }: PostStatsProps) => {
   const stats = useMemo(() => {
     const total = posts.length;
-    const published = posts.filter((p) => (p as any).published !== false).length;
-    const drafts = posts.filter((p) => (p as any).published === false).length;
+    const published = posts.filter((p) => p.published !== false).length;
+    const drafts = posts.filter((p) => p.published === false).length;
     const thisMonth = posts.filter((p) => {
       const postDate = new Date(p.date);
       const now = new Date();

@@ -27,13 +27,13 @@ export const DashboardDrafts = memo(({
   onLoadDraft,
   onDeleteDraft,
 }: DashboardDraftsProps) => {
-  if (drafts.length === 0) return null;
-
-  // Memoize animation variants
+  // Memoize animation variants (must be before early return)
   const containerVariants = useMemo(() => ({
     initial: { opacity: 0, y: 20 },
     animate: { opacity: 1, y: 0 },
   }), []);
+
+  if (drafts.length === 0) return null;
 
   return (
     <motion.div

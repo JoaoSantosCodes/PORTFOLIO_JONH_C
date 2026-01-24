@@ -9,9 +9,9 @@ declare global {
     gtag?: (
       command: 'config' | 'event' | 'set' | 'js',
       targetId: string | Date,
-      config?: Record<string, any>
+      config?: Record<string, unknown>
     ) => void;
-    dataLayer?: any[];
+    dataLayer?: unknown[];
   }
 }
 
@@ -30,8 +30,8 @@ export const initAnalytics = () => {
 
   // Initialize dataLayer
   window.dataLayer = window.dataLayer || [];
-  window.gtag = function (...args: any[]) {
-    window.dataLayer.push(args);
+  window.gtag = function (...args: unknown[]) {
+    window.dataLayer?.push(args);
   };
 
   // Set initial timestamp
@@ -73,7 +73,7 @@ export const trackEvent = (
     category?: string;
     label?: string;
     value?: number;
-    [key: string]: any;
+    [key: string]: unknown;
   }
 ) => {
   if (!window.gtag || !GA_MEASUREMENT_ID) return;
