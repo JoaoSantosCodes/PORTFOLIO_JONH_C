@@ -15,7 +15,6 @@ dist-ssr
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
-!.vscode/settings.json
 .idea
 .DS_Store
 *.suo
@@ -24,10 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 
-# Coverage
-coverage
-*.lcov
-
-# Test results
-test-results
-playwright-report
+# Playwright
+/test-results/
+/playwright-report/
+/playwright/.cache/
