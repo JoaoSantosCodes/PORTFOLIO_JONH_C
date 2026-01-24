@@ -54,7 +54,7 @@ const blogPosts: BlogPost[] = [
  * 
  * @returns List of blog post cards
  */
-const BlogPostList = () => {
+const BlogPostList = memo(() => {
   return (
     <div className="space-y-8">
       <motion.div
