@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { memo } from 'react';
 import { Calendar, Clock, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -120,6 +121,8 @@ const BlogPostList = () => {
       )}
     </div>
   );
-};
+});
+
+BlogPostList.displayName = 'BlogPostList';
 
 export default BlogPostList;

@@ -1,5 +1,7 @@
 import { lazy, Suspense } from 'react';
 import LoadingFallback from '@/components/LoadingFallback';
+import Navigation from '@/components/Navigation';
+import SkipToContent from '@/components/SkipToContent';
 import { motion } from 'framer-motion';
 
 // Lazy load blog components
@@ -16,7 +18,9 @@ const SocialFeed = lazy(() => import('@/components/blog/SocialFeed'));
 const Blog = () => {
   return (
     <div className="min-h-screen bg-textured text-foreground">
-      <div className="max-w-7xl mx-auto px-6 py-24">
+      <Navigation />
+      <SkipToContent />
+      <div className="max-w-7xl mx-auto px-6 py-24 pt-32">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

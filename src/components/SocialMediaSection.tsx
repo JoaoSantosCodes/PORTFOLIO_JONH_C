@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { memo, useMemo } from 'react';
 import { Youtube, Twitter, Instagram, ExternalLink, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -25,7 +26,7 @@ interface SocialPost {
  * 
  * @returns Social media section with latest posts
  */
-const SocialMediaSection = () => {
+const SocialMediaSection = memo(() => {
   const { data: socialData, isLoading } = useQuery({
     queryKey: ['socialPosts'],
     queryFn: fetchAllSocialPosts,
@@ -33,50 +34,54 @@ const SocialMediaSection = () => {
   });
 
   // Transformar dados da API em formato unificado e pegar apenas os 3 mais recentes
-  const posts: SocialPost[] = [];
-  
-  if (socialData) {
-    // YouTube videos
-    socialData.youtube?.slice(0, 1).forEach((video) => {
-      posts.push({
-        id: `yt-${video.id}`,
-        platform: 'youtube',
-        title: video.title,
-        url: video.url,
-        thumbnail: video.thumbnail,
-        date: video.publishedAt,
-        views: video.viewCount,
+  const posts: SocialPost[] = useMemo(() => {
+    const allPosts: SocialPost[] = [];
+    
+    if (socialData) {
+      // YouTube videos
+      socialData.youtube?.slice(0, 1).forEach((video) => {
+        allPosts.push({
+          id: `yt-${video.id}`,
+          platform: 'youtube',
+          title: video.title,
+          url: video.url,
+          thumbnail: video.thumbnail,
+          date: video.publishedAt,
+          views: video.viewCount,
+        });
       });
-    });
 
-    // Twitter posts
-    socialData.twitter?.slice(0, 1).forEach((post) => {
-      posts.push({
-        id: `tw-${post.id}`,
-        platform: 'twitter',
-        title: post.text,
-        url: post.url,
-        date: post.createdAt,
-        likes: post.likeCount.toString(),
+      // Twitter posts
+      socialData.twitter?.slice(0, 1).forEach((post) => {
+        allPosts.push({
+          id: `tw-${post.id}`,
+          platform: 'twitter',
+          title: post.text,
+          url: post.url,
+          date: post.createdAt,
+          likes: post.likeCount.toString(),
+        });
       });
-    });
 
-    // Instagram posts
-    socialData.instagram?.slice(0, 1).forEach((post) => {
-      posts.push({
-        id: `ig-${post.id}`,
-        platform: 'instagram',
-        title: post.caption,
-        url: post.url,
-        thumbnail: post.mediaUrl,
-        date: post.timestamp,
-        likes: post.likeCount.toString(),
+      // Instagram posts
+      socialData.instagram?.slice(0, 1).forEach((post) => {
+        allPosts.push({
+          id: `ig-${post.id}`,
+          platform: 'instagram',
+          title: post.caption,
+          url: post.url,
+          thumbnail: post.mediaUrl,
+          date: post.timestamp,
+          likes: post.likeCount.toString(),
+        });
       });
-    });
-  }
+    }
 
-  // Ordenar por data (mais recente primeiro)
-  posts.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    // Ordenar por data (mais recente primeiro) e pegar os 3 mais recentes
+    return allPosts
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+      .slice(0, 3);
+  }, [socialData]);
   
   const loading = isLoading;
 
@@ -206,6 +211,8 @@ const SocialMediaSection = () => {
       </div>
     </section>
   );
-};
+});
+
+SocialMediaSection.displayName = 'SocialMediaSection';
 
 export default SocialMediaSection;

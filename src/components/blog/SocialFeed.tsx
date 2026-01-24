@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
+import { memo } from 'react';
 import { Youtube, Twitter, Instagram, ExternalLink } from 'lucide-react';
-import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchAllSocialPosts } from '@/lib/social-apis';
 
@@ -25,58 +25,60 @@ interface SocialPost {
  * 
  * @returns Social media feed sidebar
  */
-const SocialFeed = () => {
+const SocialFeed = memo(() => {
   const { data: socialData, isLoading } = useQuery({
     queryKey: ['socialPosts'],
     queryFn: fetchAllSocialPosts,
     staleTime: 5 * 60 * 1000, // 5 minutos
   });
 
-  // Transformar dados da API em formato unificado
-  const posts: SocialPost[] = [];
-  
-  if (socialData) {
-    // YouTube videos
-    socialData.youtube?.forEach((video) => {
-      posts.push({
-        id: `yt-${video.id}`,
-        platform: 'youtube',
-        title: video.title,
-        url: video.url,
-        thumbnail: video.thumbnail,
-        date: video.publishedAt,
-        views: video.viewCount,
+  // Transformar dados da API em formato unificado e memoizar
+  const posts: SocialPost[] = useMemo(() => {
+    const allPosts: SocialPost[] = [];
+    
+    if (socialData) {
+      // YouTube videos
+      socialData.youtube?.forEach((video) => {
+        allPosts.push({
+          id: `yt-${video.id}`,
+          platform: 'youtube',
+          title: video.title,
+          url: video.url,
+          thumbnail: video.thumbnail,
+          date: video.publishedAt,
+          views: video.viewCount,
+        });
       });
-    });
 
-    // Twitter posts
-    socialData.twitter?.forEach((post) => {
-      posts.push({
-        id: `tw-${post.id}`,
-        platform: 'twitter',
-        title: post.text,
-        url: post.url,
-        date: post.createdAt,
-        likes: post.likeCount.toString(),
+      // Twitter posts
+      socialData.twitter?.forEach((post) => {
+        allPosts.push({
+          id: `tw-${post.id}`,
+          platform: 'twitter',
+          title: post.text,
+          url: post.url,
+          date: post.createdAt,
+          likes: post.likeCount.toString(),
+        });
       });
-    });
 
-    // Instagram posts
-    socialData.instagram?.forEach((post) => {
-      posts.push({
-        id: `ig-${post.id}`,
-        platform: 'instagram',
-        title: post.caption,
-        url: post.url,
-        thumbnail: post.mediaUrl,
-        date: post.timestamp,
-        likes: post.likeCount.toString(),
+      // Instagram posts
+      socialData.instagram?.forEach((post) => {
+        allPosts.push({
+          id: `ig-${post.id}`,
+          platform: 'instagram',
+          title: post.caption,
+          url: post.url,
+          thumbnail: post.mediaUrl,
+          date: post.timestamp,
+          likes: post.likeCount.toString(),
+        });
       });
-    });
-  }
+    }
 
-  // Ordenar por data (mais recente primeiro)
-  posts.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    // Ordenar por data (mais recente primeiro)
+    return allPosts.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  }, [socialData]);
   
   const loading = isLoading;
 
@@ -225,6 +227,8 @@ const SocialFeed = () => {
       </motion.div>
     </div>
   );
-};
+});
+
+SocialFeed.displayName = 'SocialFeed';
 
 export default SocialFeed;

@@ -1,6 +1,8 @@
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Calendar, Clock, ArrowLeft } from 'lucide-react';
+import Navigation from '@/components/Navigation';
+import SkipToContent from '@/components/SkipToContent';
 import NotFound from './NotFound';
 
 /**
@@ -82,7 +84,9 @@ const BlogPost = () => {
 
   return (
     <div className="min-h-screen bg-textured text-foreground">
-      <article className="max-w-4xl mx-auto px-6 py-24">
+      <Navigation />
+      <SkipToContent />
+      <article className="max-w-4xl mx-auto px-6 py-24 pt-32">
         {/* Back button */}
         <motion.div
           initial={{ opacity: 0, x: -20 }}

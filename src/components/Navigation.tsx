@@ -1,6 +1,7 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Home, BookOpen, Mail } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { memo } from 'react';
 
 /**
  * Navigation Component
@@ -9,7 +10,8 @@ import { motion } from 'framer-motion';
  * 
  * @returns Navigation component
  */
-const Navigation = () => {
+const Navigation = memo(() => {
+  const location = useLocation();
   const navItems = [
     { path: '/', label: 'Início', icon: Home },
     { path: '/blog', label: 'Blog', icon: BookOpen },
@@ -31,12 +33,15 @@ const Navigation = () => {
           <div className="flex items-center gap-6">
             {navItems.map((item) => {
               const Icon = item.icon;
+              const isActive = location.pathname === item.path;
               if (item.path.startsWith('#')) {
                 return (
                   <a
                     key={item.path}
                     href={item.path}
-                    className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+                    className={`flex items-center gap-2 text-sm transition-colors ${
+                      isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
+                    }`}
                   >
                     <Icon size={18} />
                     <span>{item.label}</span>
@@ -47,7 +52,9 @@ const Navigation = () => {
                 <Link
                   key={item.path}
                   to={item.path}
-                  className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+                  className={`flex items-center gap-2 text-sm transition-colors ${
+                    isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
+                  }`}
                 >
                   <Icon size={18} />
                   <span>{item.label}</span>
@@ -59,6 +66,8 @@ const Navigation = () => {
       </div>
     </nav>
   );
-};
+});
+
+Navigation.displayName = 'Navigation';
 
 export default Navigation;
