@@ -1,5 +1,12 @@
 # Portfolio Jonh C. - Arquitetura Digital & Criação Artística
 
+![License](https://img.shields.io/badge/license-Private-red)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.8-blue)
+![React](https://img.shields.io/badge/React-18.3-blue)
+![Vite](https://img.shields.io/badge/Vite-5.4-purple)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38bdf8)
+![CI/CD](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-success)
+
 Portfolio profissional de Jonh C. - Arquitetando fundações digitais robustas, narrando mundos imaginários e compondo a trilha sonora da inovação.
 
 ## 🚀 Tecnologias
@@ -109,12 +116,18 @@ Veja mais detalhes em:
 
 O projeto pode ser deployado em qualquer plataforma que suporte aplicações React/Vite:
 
-- **Vercel** (recomendado)
-- **Netlify**
-- **GitHub Pages**
-- **Cloudflare Pages**
+- **Vercel** (recomendado) - Deploy automático via GitHub
+- **Netlify** - Deploy automático via GitHub
+- **GitHub Pages** - Configurado via Actions (veja `.github/workflows/deploy.yml`)
+- **Cloudflare Pages** - Deploy via Git
 
-### Deploy na Vercel
+### Deploy Automático
+
+O projeto possui GitHub Actions configurado para:
+- ✅ **CI/CD Pipeline** - Lint, Build e Testes automáticos
+- ✅ **Deploy Automático** - Deploy para GitHub Pages no push para `main`
+
+### Deploy Manual na Vercel
 
 ```bash
 # Instale a CLI da Vercel
@@ -122,6 +135,15 @@ npm i -g vercel
 
 # Deploy
 vercel
+```
+
+### Deploy Manual no Netlify
+
+```bash
+# Build do projeto
+npm run build
+
+# A pasta dist/ pode ser deployada diretamente no Netlify
 ```
 
 ## 📄 Licença
