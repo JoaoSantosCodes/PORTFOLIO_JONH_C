@@ -41,18 +41,36 @@ async function testConnection() {
     const { data: buckets, error: bucketsError } = await supabase.storage.listBuckets();
 
     if (bucketsError) {
-      console.error('❌ Erro ao listar buckets:', bucketsError.message);
-      return false;
-    }
+      // Anon key pode não ter permissão para listar buckets
+      // Tentar acessar diretamente o bucket
+      console.log('ℹ️  Tentando acessar bucket diretamente...');
+      const { data: files, error: filesError } = await supabase.storage
+        .from('images')
+        .list('', { limit: 1 });
 
-    const imagesBucket = buckets?.find(b => b.name === 'images');
-    if (!imagesBucket) {
-      console.warn('⚠️  Bucket "images" não encontrado');
-      console.log('💡 Dica: Crie o bucket "images" no Supabase Dashboard → Storage');
-      return false;
-    }
+      if (filesError) {
+        if (filesError.message.includes('not found') || filesError.message.includes('does not exist')) {
+          console.warn('⚠️  Bucket "images" não encontrado');
+          console.log('💡 Dica: Execute "npm run supabase:create-bucket" para criar');
+          return false;
+        }
+        console.error('❌ Erro ao acessar bucket:', filesError.message);
+        return false;
+      }
 
-    console.log('✅ Bucket "images" encontrado!');
+      console.log('✅ Bucket "images" encontrado (acesso direto)!');
+    } else {
+      const imagesBucket = buckets?.find(b => b.name === 'images');
+      if (!imagesBucket) {
+        console.warn('⚠️  Bucket "images" não encontrado na lista');
+        console.log('💡 Dica: Execute "npm run supabase:create-bucket" para criar');
+        return false;
+      }
+
+      console.log('✅ Bucket "images" encontrado!');
+      console.log(`   ID: ${imagesBucket.id}`);
+      console.log(`   Público: ${imagesBucket.public ? 'Sim' : 'Não'}`);
+    }
 
     // Test 3: Verificar autenticação
     console.log('\n3️⃣ Testando autenticação...');
