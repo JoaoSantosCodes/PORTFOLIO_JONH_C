@@ -1,28 +1,18 @@
-import { useState, useMemo, useEffect, useRef } from 'react';
 import { Search, X, Filter } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { trackSearch } from '@/lib/analytics';
-
-/**
- * Blog post interface (for search component - without content)
- */
-interface BlogPost {
-  id: string;
-  title: string;
-  excerpt: string;
-  category: string;
-  slug: string;
-}
+import { useBlogSearch, type BlogPost } from '@/hooks/use-blog-search';
 
 /**
  * BlogSearch Component
  * 
  * Search and filter component for blog posts.
+ * Uses the useBlogSearch hook for modularized logic.
  * 
  * @param posts - Array of blog posts
  * @param onFilterChange - Callback when filter changes
+ * @param onSearchQueryChange - Callback when search query changes
  * @returns Search and filter UI
  */
 const BlogSearch = ({
@@ -34,67 +24,21 @@ const BlogSearch = ({
   onFilterChange: (filtered: BlogPost[]) => void;
   onSearchQueryChange?: (query: string) => void;
 }) => {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
-  // Get unique categories
-  const categories = useMemo(() => {
-    const cats = new Set(posts.map((post) => post.category));
-    return Array.from(cats);
-  }, [posts]);
-
-  // Filter posts based on search and category
-  const filteredPosts = useMemo(() => {
-    let filtered = posts;
-
-    // Filter by category
-    if (selectedCategory !== 'all') {
-      filtered = filtered.filter((post) => post.category === selectedCategory);
-    }
-
-    // Filter by search query
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(
-        (post) =>
-          post.title.toLowerCase().includes(query) ||
-          post.excerpt.toLowerCase().includes(query) ||
-          post.category.toLowerCase().includes(query)
-      );
-    }
-
-    return filtered;
-  }, [posts, searchQuery, selectedCategory]);
-
-  // Notify parent of filter changes
-  useMemo(() => {
-    onFilterChange(filteredPosts);
-  }, [filteredPosts, onFilterChange]);
-
-  // Notify parent of search query changes
-  useEffect(() => {
-    onSearchQueryChange?.(searchQuery);
-  }, [searchQuery, onSearchQueryChange]);
-
-  // Track search queries (debounced)
-  useEffect(() => {
-    if (searchTimeoutRef.current) {
-      clearTimeout(searchTimeoutRef.current);
-    }
-
-    if (searchQuery.trim()) {
-      searchTimeoutRef.current = setTimeout(() => {
-        trackSearch(searchQuery, filteredPosts.length);
-      }, 500); // Debounce for 500ms
-    }
-
-    return () => {
-      if (searchTimeoutRef.current) {
-        clearTimeout(searchTimeoutRef.current);
-      }
-    };
-  }, [searchQuery, filteredPosts.length]);
+  // Use the custom hook for all search and filter logic
+  const {
+    searchQuery,
+    setSearchQuery,
+    selectedCategory,
+    setSelectedCategory,
+    filteredPosts,
+    categories,
+    hasActiveFilters,
+    clearFilters,
+  } = useBlogSearch({
+    posts,
+    onFilterChange,
+    onSearchQueryChange,
+  });
 
 
   return (
@@ -182,14 +126,11 @@ const BlogSearch = ({
               <span>
                 {filteredPosts.length} {filteredPosts.length === 1 ? 'artigo encontrado' : 'artigos encontrados'}
               </span>
-              {(searchQuery || selectedCategory !== 'all') && (
+              {hasActiveFilters && (
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => {
-                    setSearchQuery('');
-                    setSelectedCategory('all');
-                  }}
+                  onClick={clearFilters}
                   className="h-auto p-0 text-xs text-primary hover:text-primary/80"
                   aria-label="Limpar todos os filtros"
                 >
