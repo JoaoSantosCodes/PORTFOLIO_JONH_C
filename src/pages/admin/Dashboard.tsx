@@ -11,6 +11,7 @@ import {
   DashboardPostCard,
   DashboardEmptyState,
 } from '@/components/admin/Dashboard';
+import { DashboardLoading } from '@/components/admin/DashboardLoading';
 import { useDashboard } from '@/hooks/use-dashboard';
 
 /**
@@ -74,73 +75,59 @@ const Dashboard = () => {
         {/* Main Content */}
         <main className="max-w-7xl mx-auto px-6 py-8">
 
-          {/* Statistics */}
           {loading ? (
-            <div className="grid gap-4 md:grid-cols-3 mb-8">
-              <div className="h-24 bg-muted rounded-lg animate-pulse" />
-              <div className="h-24 bg-muted rounded-lg animate-pulse" />
-              <div className="h-24 bg-muted rounded-lg animate-pulse" />
-            </div>
+            <DashboardLoading />
           ) : (
-            posts.length > 0 && <PostStats posts={posts} />
-          )}
+            <>
+              {/* Statistics */}
+              {posts.length > 0 && <PostStats posts={posts} />}
 
-          {/* Search and Filters */}
-          {!loading && posts.length > 0 && (
-            <DashboardFilters
-              searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
-              categoryFilter={categoryFilter}
-              onCategoryChange={setCategoryFilter}
-              statusFilter={statusFilter}
-              onStatusChange={setStatusFilter}
-              sortBy={sortBy}
-              onSortByChange={setSortBy}
-              sortOrder={sortOrder}
-              onSortOrderChange={setSortOrder}
-              categories={categories}
-              filteredCount={filteredPosts.length}
-              searchInputRef={searchInputRef}
-              onClearFilters={handleClearFilters}
-            />
-          )}
-
-          {/* Drafts Section */}
-          <DashboardDrafts
-            drafts={drafts}
-            onLoadDraft={handleLoadDraft}
-            onDeleteDraft={handleDeleteDraft}
-          />
-
-          {/* Posts List */}
-          {loading ? (
-            <div className="grid gap-4">
-              {[1, 2, 3].map((i) => (
-                <Card key={i} className="animate-pulse">
-                  <CardContent className="p-6">
-                    <div className="h-4 bg-secondary rounded w-3/4 mb-2" />
-                    <div className="h-3 bg-secondary rounded w-full mb-2" />
-                    <div className="h-3 bg-secondary rounded w-2/3" />
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          ) : filteredPosts.length === 0 ? (
-            <DashboardEmptyState
-              hasActiveFilters={hasActiveFilters}
-              onClearFilters={handleClearFilters}
-            />
-          ) : (
-            <div className="grid gap-4">
-              {filteredPosts.map((post, index) => (
-                <DashboardPostCard
-                  key={post.id}
-                  post={post as any}
-                  index={index}
-                  onDeleteClick={handleDeleteClick}
+              {/* Search and Filters */}
+              {posts.length > 0 && (
+                <DashboardFilters
+                  searchQuery={searchQuery}
+                  onSearchChange={setSearchQuery}
+                  categoryFilter={categoryFilter}
+                  onCategoryChange={setCategoryFilter}
+                  statusFilter={statusFilter}
+                  onStatusChange={setStatusFilter}
+                  sortBy={sortBy}
+                  onSortByChange={setSortBy}
+                  sortOrder={sortOrder}
+                  onSortOrderChange={setSortOrder}
+                  categories={categories}
+                  filteredCount={filteredPosts.length}
+                  searchInputRef={searchInputRef}
+                  onClearFilters={handleClearFilters}
                 />
-              ))}
-            </div>
+              )}
+
+              {/* Drafts Section */}
+              <DashboardDrafts
+                drafts={drafts}
+                onLoadDraft={handleLoadDraft}
+                onDeleteDraft={handleDeleteDraft}
+              />
+
+              {/* Posts List */}
+              {filteredPosts.length === 0 ? (
+                <DashboardEmptyState
+                  hasActiveFilters={hasActiveFilters}
+                  onClearFilters={handleClearFilters}
+                />
+              ) : (
+                <div className="grid gap-4">
+                  {filteredPosts.map((post, index) => (
+                    <DashboardPostCard
+                      key={post.id}
+                      post={post as any}
+                      index={index}
+                      onDeleteClick={handleDeleteClick}
+                    />
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </main>
 
