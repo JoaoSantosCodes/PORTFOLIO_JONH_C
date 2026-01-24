@@ -80,6 +80,16 @@
 
 ## 🚀 Melhorias Implementadas Recentemente
 
+### ✅ Melhorias de UX e Funcionalidades (24/01/2026)
+- [x] Preview em tempo real do post enquanto edita
+- [x] Auto-save de rascunhos a cada 30 segundos
+- [x] Seção de rascunhos no dashboard
+- [x] Validação completa de formulários
+- [x] Dialog de confirmação para exclusão
+- [x] SEO melhorado com structured data (Article)
+- [x] Meta tags dinâmicas por post
+- [x] Contadores de caracteres em tempo real
+
 ### ✅ Painel Administrativo (24/01/2026)
 - [x] Sistema completo de gerenciamento de posts
 - [x] Autenticação básica
@@ -97,9 +107,8 @@
 ## 🔄 Melhorias em Andamento
 
 ### 🟡 Em Progresso
-- [ ] **Validação de Formulários** - Melhorar validação no painel admin
-- [ ] **Preview em Tempo Real** - Preview do HTML enquanto digita
-- [ ] **Confirmação de Exclusão** - Dialog de confirmação melhorado
+- [ ] **Editor Rich Text** - Implementar editor WYSIWYG
+- [ ] **Upload de Imagens** - Sistema de upload e gerenciamento
 
 ---
 
@@ -122,19 +131,20 @@
   - **Prioridade:** 🔴 Alta
   - **Esforço:** Alto
 
-- [ ] **Sistema de Rascunhos**
-  - [ ] Salvar como rascunho
-  - [ ] Lista de rascunhos
+- [ ] **Sistema de Rascunhos** ✅ Parcialmente Implementado
+  - [x] Auto-save de rascunhos
+  - [x] Lista de rascunhos no dashboard
+  - [ ] Salvar manualmente como rascunho
   - [ ] Publicação agendada
   - **Prioridade:** 🟡 Média
-  - **Esforço:** Médio
+  - **Esforço:** Baixo (restante)
 
-- [ ] **Validação Avançada**
-  - [ ] Validação de campos
-  - [ ] Mensagens de erro claras
-  - [ ] Validação de slug único
-  - **Prioridade:** 🟡 Média
-  - **Esforço:** Baixo
+- [ ] **Validação Avançada** ✅ Implementado
+  - [x] Validação de campos
+  - [x] Mensagens de erro claras
+  - [x] Validação de slug único
+  - [x] Contadores de caracteres
+  - **Prioridade:** ✅ Completo
 
 ### 🎨 UI/UX
 - [ ] **Animações Melhoradas**
@@ -159,12 +169,13 @@
   - **Esforço:** Baixo
 
 ### 🔍 SEO & Performance
-- [ ] **SEO Avançado para Posts**
-  - [ ] Meta tags por post
-  - [ ] Imagens Open Graph por post
-  - [ ] Schema.org Article
-  - **Prioridade:** 🔴 Alta
-  - **Esforço:** Médio
+- [ ] **SEO Avançado para Posts** ✅ Parcialmente Implementado
+  - [x] Meta tags por post
+  - [x] Imagens Open Graph por post (extração automática)
+  - [x] Schema.org Article
+  - [ ] Campos customizados de SEO no formulário
+  - **Prioridade:** 🟡 Média (restante)
+  - **Esforço:** Baixo (restante)
 
 - [ ] **Otimização de Imagens**
   - [ ] Lazy loading melhorado
