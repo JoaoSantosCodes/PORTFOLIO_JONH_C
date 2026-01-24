@@ -1,8 +1,8 @@
-import { motion } from 'framer-motion';
-import { memo, useState, useEffect } from 'react';
-import { Calendar, Clock, ArrowRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { memo, useState, useEffect, useMemo, useCallback } from 'react';
+import { Search as SearchIcon } from 'lucide-react';
 import BlogSearch from './BlogSearch';
+import BlogPostCard from './BlogPostCard';
 import { BlogPostListSkeleton } from './BlogPostSkeleton';
 import { getAllBlogPosts as getAllBlogPostsStorage } from '@/lib/blog-storage';
 import type { BlogPost } from '@/data/blog-posts';
@@ -18,6 +18,7 @@ import type { BlogPost } from '@/data/blog-posts';
 const BlogPostList = memo(() => {
   const [blogPosts, setBlogPosts] = useState<Omit<BlogPost, 'content'>[]>([]);
   const [filteredPosts, setFilteredPosts] = useState<Omit<BlogPost, 'content'>[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -26,6 +27,28 @@ const BlogPostList = memo(() => {
     setFilteredPosts(posts);
     setLoading(false);
   }, []);
+
+  // Memoize callbacks to prevent unnecessary re-renders
+  const handleFilterChange = useCallback((filtered: Omit<BlogPost, 'content'>[]) => {
+    setFilteredPosts(filtered);
+  }, []);
+
+  const handleSearchQueryChange = useCallback((query: string) => {
+    setSearchQuery(query);
+  }, []);
+
+  // Memoize animation variants
+  const emptyStateVariants = useMemo(() => ({
+    initial: { opacity: 0, y: 20 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: -20 },
+  }), []);
+
+  const resultsVariants = useMemo(() => ({
+    initial: { opacity: 0 },
+    animate: { opacity: 1 },
+    exit: { opacity: 0 },
+  }), []);
 
   if (loading) {
     return <BlogPostListSkeleton />;
@@ -44,59 +67,48 @@ const BlogPostList = memo(() => {
       </motion.div>
 
       {/* Search and Filter */}
-      <BlogSearch posts={blogPosts as any} onFilterChange={setFilteredPosts} />
+      <BlogSearch 
+        posts={blogPosts as any} 
+        onFilterChange={handleFilterChange}
+        onSearchQueryChange={handleSearchQueryChange}
+      />
 
-      <div className="space-y-6">
+      <AnimatePresence mode="wait">
         {filteredPosts.length === 0 ? (
-          <div className="text-center py-12">
-            <p className="text-muted-foreground">Nenhum artigo encontrado.</p>
-          </div>
-        ) : (
-          filteredPosts.map((post, index) => (
-          <motion.article
-            key={post.id}
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: index * 0.1 }}
-            className="premium-card p-6 group hover:border-primary/30 transition-all duration-300"
+          <motion.div
+            key="empty"
+            initial={emptyStateVariants.initial}
+            animate={emptyStateVariants.animate}
+            exit={emptyStateVariants.exit}
+            transition={{ duration: 0.3 }}
+            className="text-center py-16"
           >
-            <div className="flex items-start justify-between gap-4 mb-4">
-              <span className="px-3 py-1 rounded-full text-xs font-mono bg-primary/10 text-primary border border-primary/20">
-                {post.category}
-              </span>
-              <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                <div className="flex items-center gap-1.5">
-                  <Calendar size={14} />
-                  <span>{new Date(post.date).toLocaleDateString('pt-BR')}</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Clock size={14} />
-                  <span>{post.readTime}</span>
-                </div>
-              </div>
-            </div>
-
-            <h2 className="font-serif text-2xl text-gold-gradient mb-3 group-hover:text-gold-light transition-colors">
-              {post.title}
-            </h2>
-
-            <p className="text-muted-foreground mb-6 leading-relaxed">
-              {post.excerpt}
+            <SearchIcon className="w-16 h-16 mx-auto mb-4 text-muted-foreground opacity-50" aria-hidden="true" />
+            <p className="text-lg font-medium text-foreground mb-2">Nenhum artigo encontrado</p>
+            <p className="text-sm text-muted-foreground">
+              Tente ajustar os filtros de busca ou categoria
             </p>
-
-            <Link
-              to={`/blog/${post.slug}`}
-              className="inline-flex items-center gap-2 text-primary hover:text-gold-light transition-colors group/link"
-              aria-label={`Ler artigo: ${post.title}`}
-            >
-              <span className="font-medium">Ler mais</span>
-              <ArrowRight size={16} className="group-hover/link:translate-x-1 transition-transform" />
-            </Link>
-          </motion.article>
-          ))
+          </motion.div>
+        ) : (
+          <motion.div
+            key="results"
+            initial={resultsVariants.initial}
+            animate={resultsVariants.animate}
+            exit={resultsVariants.exit}
+            transition={{ duration: 0.3 }}
+            className="space-y-6"
+          >
+            {filteredPosts.map((post, index) => (
+              <BlogPostCard
+                key={post.id}
+                post={post}
+                searchQuery={searchQuery}
+                index={index}
+              />
+            ))}
+          </motion.div>
         )}
-      </div>
+      </AnimatePresence>
     </div>
   );
 });

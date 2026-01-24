@@ -17,6 +17,44 @@ interface ErrorContext {
 }
 
 /**
+ * Log error (alias for trackError for consistency)
+ * @param error - Error object
+ * @param context - Additional context
+ */
+export const logError = (error: Error, context?: ErrorContext) => {
+  trackError(error, context);
+};
+
+/**
+ * Format error message for user display
+ * @param error - Error object or string
+ * @returns User-friendly error message
+ */
+export const formatErrorMessage = (error: Error | string): string => {
+  if (typeof error === 'string') {
+    return error;
+  }
+
+  // User-friendly error messages
+  const errorMessages: Record<string, string> = {
+    'NetworkError': 'Erro de conexão. Verifique sua internet.',
+    'TimeoutError': 'A operação demorou muito. Tente novamente.',
+    'ValidationError': 'Dados inválidos. Verifique os campos.',
+    'NotFoundError': 'Recurso não encontrado.',
+    'PermissionError': 'Você não tem permissão para esta ação.',
+    'StorageError': 'Erro ao salvar dados. Tente novamente.',
+  };
+
+  const errorName = error.name || '';
+  if (errorMessages[errorName]) {
+    return errorMessages[errorName];
+  }
+
+  // Fallback to error message or generic message
+  return error.message || 'Ocorreu um erro inesperado. Tente novamente.';
+};
+
+/**
  * Track error
  * @param error - Error object
  * @param context - Additional context

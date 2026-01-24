@@ -4,6 +4,8 @@
  * Functions to dynamically update meta tags for better SEO.
  */
 
+import { trackPageView } from './analytics';
+
 /**
  * Update page title
  * @param title - Page title
@@ -151,4 +153,7 @@ export const setPageSEO = (data: {
 
   // Update canonical
   updateCanonical(fullUrl);
+
+  // Track page view
+  trackPageView(fullUrl, data.title);
 };

@@ -1,6 +1,7 @@
 import { Share2, Twitter, Linkedin, Link as LinkIcon, Copy, Check } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { trackBlogPostShare } from '@/lib/analytics';
 
 /**
  * ShareButtons Component
@@ -24,6 +25,7 @@ const ShareButtons = ({ title, url }: { title: string; url: string }) => {
     if (navigator.share) {
       try {
         await navigator.share(shareData);
+        trackBlogPostShare('native', url);
       } catch (err) {
         // User cancelled or error occurred
         console.log('Error sharing:', err);
@@ -35,6 +37,7 @@ const ShareButtons = ({ title, url }: { title: string; url: string }) => {
     try {
       await navigator.clipboard.writeText(fullUrl);
       setCopied(true);
+      trackBlogPostShare('copy', url);
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {
       console.error('Failed to copy:', err);
@@ -42,12 +45,14 @@ const ShareButtons = ({ title, url }: { title: string; url: string }) => {
   };
 
   const shareToTwitter = () => {
+    trackBlogPostShare('twitter', url);
     const text = encodeURIComponent(title);
     const twitterUrl = `https://twitter.com/intent/tweet?text=${text}&url=${encodeURIComponent(fullUrl)}`;
     window.open(twitterUrl, '_blank', 'noopener,noreferrer');
   };
 
   const shareToLinkedIn = () => {
+    trackBlogPostShare('linkedin', url);
     const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(fullUrl)}`;
     window.open(linkedInUrl, '_blank', 'noopener,noreferrer');
   };

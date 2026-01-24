@@ -1,7 +1,7 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Plus, Edit, Trash2, LogOut, FileText, Calendar, Clock, Eye, EyeOff, Search, Filter, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
+import { Plus, Edit, Trash2, LogOut, FileText, Calendar, Clock, Eye, EyeOff, Search, Filter, ArrowUp, ArrowDown, Download, Image as ImageIcon } from 'lucide-react';
 import { useAdmin } from '@/contexts/AdminContext';
 import ProtectedRoute from '@/components/admin/ProtectedRoute';
 import DeleteConfirmDialog from '@/components/admin/DeleteConfirmDialog';
@@ -17,9 +17,17 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { getAllBlogPosts, deleteBlogPost, exportBlogPosts } from '@/lib/blog-storage';
+import { trackButtonClick, trackDownload } from '@/lib/analytics';
 import { getAllDrafts, loadDraft, clearDraft } from '@/lib/auto-save';
+import { useKeyboardShortcuts } from '@/hooks/use-keyboard-shortcuts';
 import type { BlogPost } from '@/data/blog-posts';
 import { toast } from 'sonner';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
+import MediaManager from '@/components/admin/MediaManager';
 
 /**
  * Admin Dashboard
@@ -46,6 +54,29 @@ const Dashboard = () => {
   });
   const { logout } = useAdmin();
   const navigate = useNavigate();
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const [showMediaManager, setShowMediaManager] = useState(false);
+
+  // Keyboard shortcuts
+  useKeyboardShortcuts([
+    {
+      key: 'n',
+      ctrl: true,
+      handler: () => {
+        trackButtonClick('new_post_shortcut', '/admin');
+        navigate('/admin/posts/new');
+      },
+      description: 'Criar novo post',
+    },
+    {
+      key: 'k',
+      ctrl: true,
+      handler: () => {
+        searchInputRef.current?.focus();
+      },
+      description: 'Focar na busca',
+    },
+  ]);
 
   useEffect(() => {
     loadPosts();
@@ -88,16 +119,19 @@ const Dashboard = () => {
 
   const handleExport = () => {
     try {
+      trackButtonClick('export_posts', '/admin');
       const json = exportBlogPosts();
       const blob = new Blob([json], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `blog-posts-${new Date().toISOString().split('T')[0]}.json`;
+      const fileName = `blog-posts-${new Date().toISOString().split('T')[0]}.json`;
+      a.download = fileName;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+      trackDownload(fileName, 'json');
       toast.success('Posts exportados com sucesso');
     } catch (error) {
       toast.error('Erro ao exportar posts');
@@ -166,11 +200,15 @@ const Dashboard = () => {
 
     try {
       deleteBlogPost(deleteDialog.slug);
-      toast.success('Post excluído com sucesso');
+      toast.success('Post excluído com sucesso', {
+        description: 'A ação não pode ser desfeita',
+      });
       loadPosts();
       setDeleteDialog({ open: false, slug: null, title: '' });
     } catch (error) {
-      toast.error('Erro ao excluir post');
+      toast.error('Erro ao excluir post', {
+        description: 'Tente novamente ou recarregue a página',
+      });
     }
   };
 
@@ -215,36 +253,79 @@ const Dashboard = () => {
               <p className="text-muted-foreground">Gerencie seus artigos e publicações</p>
             </div>
             <div className="flex items-center gap-2">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="outline" onClick={() => setShowMediaManager(true)}>
+                    <ImageIcon className="w-4 h-4 mr-2" />
+                    Mídia
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Gerenciar imagens e mídia</p>
+                </TooltipContent>
+              </Tooltip>
               {posts.length > 0 && (
-                <Button variant="outline" onClick={handleExport}>
-                  <Download className="w-4 h-4 mr-2" />
-                  Exportar
-                </Button>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button variant="outline" onClick={handleExport}>
+                      <Download className="w-4 h-4 mr-2" />
+                      Exportar
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Exportar todos os posts como JSON</p>
+                  </TooltipContent>
+                </Tooltip>
               )}
-              <Link to="/admin/posts/new">
-                <Button>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Novo Post
-                </Button>
-              </Link>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Link to="/admin/posts/new">
+                    <Button>
+                      <Plus className="w-4 h-4 mr-2" />
+                      Novo Post
+                    </Button>
+                  </Link>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Criar novo post (Ctrl+N)</p>
+                </TooltipContent>
+              </Tooltip>
             </div>
           </div>
 
           {/* Statistics */}
-          {!loading && posts.length > 0 && <PostStats posts={posts} />}
+          {loading ? (
+            <div className="grid gap-4 md:grid-cols-3 mb-8">
+              <div className="h-24 bg-muted rounded-lg animate-pulse" />
+              <div className="h-24 bg-muted rounded-lg animate-pulse" />
+              <div className="h-24 bg-muted rounded-lg animate-pulse" />
+            </div>
+          ) : (
+            posts.length > 0 && <PostStats posts={posts} />
+          )}
 
           {/* Search and Filters */}
-          {!loading && posts.length > 0 && (
+          {loading ? (
+            <div className="space-y-4 mb-8">
+              <div className="h-10 bg-muted rounded-lg animate-pulse" />
+              <div className="flex gap-2">
+                <div className="h-10 w-32 bg-muted rounded-lg animate-pulse" />
+                <div className="h-10 w-32 bg-muted rounded-lg animate-pulse" />
+              </div>
+            </div>
+          ) : posts.length > 0 ? (
             <Card className="mb-8">
               <CardContent className="pt-6">
                 <div className="grid md:grid-cols-4 gap-4">
                   <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input
-                      placeholder="Buscar posts..."
+                      ref={searchInputRef}
+                      placeholder="Buscar posts... (Ctrl+K)"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       className="pl-10"
+                      aria-label="Buscar posts"
                     />
                   </div>
                   <Select value={categoryFilter} onValueChange={setCategoryFilter}>
@@ -315,7 +396,7 @@ const Dashboard = () => {
                 ) : null}
               </CardContent>
             </Card>
-          )}
+          ) : null}
 
           {/* Drafts Section */}
           {drafts.length > 0 && (
@@ -450,20 +531,34 @@ const Dashboard = () => {
                           )}
                         </div>
                         <div className="flex items-center gap-2">
-                          <Link to={`/admin/posts/edit/${post.slug}`}>
-                            <Button variant="outline" size="sm">
-                              <Edit className="w-4 h-4 mr-2" />
-                              Editar
-                            </Button>
-                          </Link>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleDeleteClick(post.slug, post.title)}
-                          >
-                            <Trash2 className="w-4 h-4 mr-2" />
-                            Excluir
-                          </Button>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Link to={`/admin/posts/edit/${post.slug}`}>
+                                <Button variant="outline" size="sm">
+                                  <Edit className="w-4 h-4 mr-2" />
+                                  Editar
+                                </Button>
+                              </Link>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>Editar post</p>
+                            </TooltipContent>
+                          </Tooltip>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleDeleteClick(post.slug, post.title)}
+                              >
+                                <Trash2 className="w-4 h-4 mr-2" />
+                                Excluir
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>Excluir post permanentemente</p>
+                            </TooltipContent>
+                          </Tooltip>
                         </div>
                       </div>
                     </CardContent>
@@ -482,6 +577,15 @@ const Dashboard = () => {
           title={deleteDialog.title}
         />
       </div>
+
+      {/* Media Manager Dialog */}
+      {showMediaManager && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <MediaManager
+            onClose={() => setShowMediaManager(false)}
+          />
+        </div>
+      )}
     </ProtectedRoute>
   );
 };

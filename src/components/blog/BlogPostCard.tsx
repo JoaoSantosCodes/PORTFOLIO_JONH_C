@@ -1,0 +1,94 @@
+import { motion } from 'framer-motion';
+import { memo, useMemo } from 'react';
+import { Calendar, Clock, ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { highlightText } from '@/lib/search-utils';
+import type { BlogPost } from '@/data/blog-posts';
+
+interface BlogPostCardProps {
+  post: Omit<BlogPost, 'content'>;
+  searchQuery: string;
+  index: number;
+}
+
+/**
+ * BlogPostCard Component
+ * 
+ * Individual blog post card with optimized rendering.
+ * Memoized to prevent unnecessary re-renders.
+ * 
+ * @param post - Blog post data
+ * @param searchQuery - Current search query for highlighting
+ * @param index - Index for staggered animation
+ * @returns Blog post card component
+ */
+const BlogPostCard = memo(({ post, searchQuery, index }: BlogPostCardProps) => {
+  // Memoize highlighted content to avoid re-computation
+  const highlightedTitle = useMemo(
+    () => searchQuery ? highlightText(post.title, searchQuery) : post.title,
+    [post.title, searchQuery]
+  );
+
+  const highlightedExcerpt = useMemo(
+    () => searchQuery ? highlightText(post.excerpt, searchQuery) : post.excerpt,
+    [post.excerpt, searchQuery]
+  );
+
+  // Memoize formatted date
+  const formattedDate = useMemo(
+    () => new Date(post.date).toLocaleDateString('pt-BR'),
+    [post.date]
+  );
+
+  // Memoize animation variants
+  const itemVariants = useMemo(() => ({
+    initial: { opacity: 0, y: 30 },
+    animate: { opacity: 1, y: 0 },
+  }), []);
+
+  return (
+    <motion.article
+      initial={itemVariants.initial}
+      animate={itemVariants.animate}
+      transition={{ duration: 0.5, delay: index * 0.05 }}
+      className="premium-card p-6 group hover:border-primary/30 transition-all duration-300"
+    >
+      <div className="flex items-start justify-between gap-4 mb-4">
+        <span className="px-3 py-1 rounded-full text-xs font-mono bg-primary/10 text-primary border border-primary/20">
+          {post.category}
+        </span>
+        <div className="flex items-center gap-4 text-xs text-muted-foreground">
+          <div className="flex items-center gap-1.5">
+            <Calendar size={14} aria-hidden="true" />
+            <span>{formattedDate}</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Clock size={14} aria-hidden="true" />
+            <span>{post.readTime}</span>
+          </div>
+        </div>
+      </div>
+
+      <h2 className="font-serif text-2xl text-gold-gradient mb-3 group-hover:text-gold-light transition-colors">
+        {highlightedTitle}
+      </h2>
+
+      <p className="text-muted-foreground mb-6 leading-relaxed">
+        {highlightedExcerpt}
+      </p>
+
+      <Link
+        to={`/blog/${post.slug}`}
+        className="inline-flex items-center gap-2 text-primary hover:text-gold-light transition-colors group/link"
+        aria-label={`Ler artigo: ${post.title}`}
+      >
+        <span className="font-medium">Ler mais</span>
+        <ArrowRight size={16} className="group-hover/link:translate-x-1 transition-transform" aria-hidden="true" />
+      </Link>
+    </motion.article>
+  );
+});
+
+BlogPostCard.displayName = 'BlogPostCard';
+
+export default BlogPostCard;

@@ -6,9 +6,13 @@ import "./index.css";
 import { injectStructuredData } from "./lib/structured-data.ts";
 import { reportWebVitals } from "./lib/web-vitals.ts";
 import { initErrorTracking } from "./lib/error-tracking.ts";
+import { initAnalytics } from "./lib/analytics.ts";
 
 // Initialize error tracking
 initErrorTracking();
+
+// Initialize analytics
+initAnalytics();
 
 // Inject structured data for SEO
 injectStructuredData();

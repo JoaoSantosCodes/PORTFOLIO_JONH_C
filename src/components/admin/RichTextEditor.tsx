@@ -19,11 +19,13 @@ import {
   Redo,
 } from 'lucide-react';
 import { useCallback, useEffect } from 'react';
+import { useEditor as useEditorContext } from '@/contexts/EditorContext';
 
 interface RichTextEditorProps {
   content: string;
   onChange: (content: string) => void;
   placeholder?: string;
+  onImageButtonClick?: () => void;
 }
 
 /**
@@ -86,15 +88,34 @@ const RichTextEditor = ({ content, onChange, placeholder = 'Digite o conteúdo d
     editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
   }, [editor]);
 
+  // Register insert image callback
+  useEffect(() => {
+    if (editor) {
+      setInsertImageCallback((url: string) => {
+        editor.chain().focus().setImage({ src: url }).run();
+      });
+    }
+
+    return () => {
+      setInsertImageCallback(null);
+    };
+  }, [editor, setInsertImageCallback]);
+
   const addImage = useCallback(() => {
     if (!editor) return;
 
-    const url = window.prompt('URL da imagem');
+    // If onImageButtonClick is provided, use MediaManager
+    if (onImageButtonClick) {
+      onImageButtonClick();
+      return;
+    }
 
+    // Otherwise, fallback to prompt
+    const url = window.prompt('URL da imagem');
     if (url) {
       editor.chain().focus().setImage({ src: url }).run();
     }
-  }, [editor]);
+  }, [editor, onImageButtonClick]);
 
   if (!editor) {
     return <div className="border rounded-lg p-4 min-h-[400px] bg-background">Carregando editor...</div>;

@@ -27,6 +27,11 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { getBlogPostBySlug, saveBlogPost, generateSlug, calculateReadTime, getAllBlogPosts } from '@/lib/blog-storage';
 import { validateBlogPost, validateSlug } from '@/lib/validation';
 import { saveDraft, loadDraft, clearDraft } from '@/lib/auto-save';
+import { trackFormSubmission, trackButtonClick } from '@/lib/analytics';
+import { sanitizeHTML } from '@/lib/html-sanitizer';
+import MediaManager from '@/components/admin/MediaManager';
+import { FormError } from '@/components/ui/form-error';
+import { validateImageURL, sanitizeURL } from '@/lib/url-validation';
 import type { BlogPost } from '@/data/blog-posts';
 import { toast } from 'sonner';
 
@@ -57,6 +62,8 @@ const PostForm = () => {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [showPreview, setShowPreview] = useState(false);
+  const [showMediaManager, setShowMediaManager] = useState(false);
+  const { insertImage } = useEditor();
   const [editorMode, setEditorMode] = useState<'rich' | 'html'>('rich');
   const [published, setPublished] = useState(true);
   const [scheduledDate, setScheduledDate] = useState<string>('');
@@ -123,15 +130,76 @@ const PostForm = () => {
     return () => clearInterval(autoSaveInterval);
   }, [formData, customSlug, autoSlug, isEditing, slug]);
 
+  // Real-time validation
+  const validateField = (field: string, value: string) => {
+    const validation = validateBlogPost({
+      title: field === 'title' ? value : formData.title,
+      slug: field === 'slug' ? value : (autoSlug ? generateSlug(formData.title) : customSlug),
+      excerpt: field === 'excerpt' ? value : formData.excerpt,
+      content: field === 'content' ? value : formData.content,
+      date: formData.date,
+      category: formData.category,
+    });
+
+    if (validation.errors[field]) {
+      setErrors((prev) => ({ ...prev, [field]: validation.errors[field] }));
+    } else {
+      setErrors((prev) => {
+        const newErrors = { ...prev };
+        delete newErrors[field];
+        return newErrors;
+      });
+    }
+  };
+
   const handleTitleChange = (title: string) => {
     setFormData((prev) => ({ ...prev, title }));
     if (autoSlug) {
-      setCustomSlug(generateSlug(title));
+      const newSlug = generateSlug(title);
+      setCustomSlug(newSlug);
+      // Validate slug if auto-generated
+      if (title.trim().length >= 3) {
+        validateField('slug', newSlug);
+      }
+    }
+    // Validate title in real-time (debounced)
+    if (title.trim().length > 0) {
+      validateField('title', title);
+    } else {
+      setErrors((prev) => {
+        const newErrors = { ...prev };
+        delete newErrors.title;
+        return newErrors;
+      });
     }
   };
 
   const handleContentChange = (content: string) => {
     setFormData((prev) => ({ ...prev, content }));
+    // Validate content in real-time (only if user has started typing)
+    if (content.trim().length > 0) {
+      validateField('content', content);
+    } else {
+      setErrors((prev) => {
+        const newErrors = { ...prev };
+        delete newErrors.content;
+        return newErrors;
+      });
+    }
+  };
+
+  const handleExcerptChange = (excerpt: string) => {
+    setFormData((prev) => ({ ...prev, excerpt }));
+    // Validate excerpt in real-time
+    if (excerpt.trim().length > 0) {
+      validateField('excerpt', excerpt);
+    } else {
+      setErrors((prev) => {
+        const newErrors = { ...prev };
+        delete newErrors.excerpt;
+        return newErrors;
+      });
+    }
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -170,11 +238,26 @@ const PostForm = () => {
         return;
       }
 
+      // Validate SEO image URL if provided
+      if (formData.seoOgImage) {
+        const imageValidation = validateImageURL(formData.seoOgImage);
+        if (!imageValidation.valid) {
+          setErrors({ ...errors, seoOgImage: imageValidation.error });
+          toast.error('Por favor, corrija o erro na URL da imagem');
+          setLoading(false);
+          return;
+        }
+      }
+
       const readTime = calculateReadTime(formData.content);
+
+      // Sanitize HTML content before saving
+      const sanitizedContent = sanitizeHTML(formData.content);
 
       const post: BlogPost = {
         id: isEditing && slug ? getBlogPostBySlug(slug)?.id || Date.now().toString() : Date.now().toString(),
         ...formData,
+        content: sanitizedContent,
         slug: finalSlug,
         readTime,
       };
@@ -184,7 +267,15 @@ const PostForm = () => {
       // Clear draft after successful save
       clearDraft(isEditing ? slug || null : null);
       
-      toast.success(isEditing ? 'Post atualizado com sucesso!' : 'Post criado com sucesso!');
+      trackFormSubmission(isEditing ? 'edit_post' : 'create_post', true);
+      
+      toast.success(isEditing ? 'Post atualizado com sucesso!' : 'Post criado com sucesso!', {
+        description: published 
+          ? 'O post está visível no blog' 
+          : scheduledDate 
+            ? `Será publicado em ${new Date(scheduledDate).toLocaleString('pt-BR')}`
+            : 'Salvo como rascunho',
+      });
       navigate('/admin');
     } catch (error) {
       toast.error('Erro ao salvar post');
@@ -195,6 +286,7 @@ const PostForm = () => {
 
   const handlePreview = () => {
     const finalSlug = autoSlug ? generateSlug(formData.title) : customSlug;
+    trackButtonClick('preview_post', '/admin/posts');
     window.open(`/blog/${finalSlug}`, '_blank');
   };
 
@@ -256,18 +348,22 @@ const PostForm = () => {
                 <CardContent>
                   <Input
                     value={formData.title}
-                    onChange={(e) => {
-                      handleTitleChange(e.target.value);
-                      if (errors.title) setErrors({ ...errors, title: '' });
-                    }}
+                    onChange={(e) => handleTitleChange(e.target.value)}
                     placeholder="Digite o título do post..."
                     required
+                    aria-label="Título do post"
+                    aria-describedby={errors.title ? 'title-error' : 'title-description'}
+                    aria-invalid={!!errors.title}
                     className={`text-lg ${errors.title ? 'border-destructive' : ''}`}
                   />
-                  {errors.title && (
-                    <Alert variant="destructive" className="mt-2">
-                      <AlertDescription>{errors.title}</AlertDescription>
-                    </Alert>
+                  <p id="title-description" className="sr-only">
+                    Título do post que será exibido no blog
+                  </p>
+                  <FormError error={errors.title} />
+                  {formData.title && !errors.title && (
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {formData.title.length}/100 caracteres
+                    </p>
                   )}
                 </CardContent>
               </Card>
@@ -303,18 +399,28 @@ const PostForm = () => {
                       const newSlug = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-');
                       setCustomSlug(newSlug);
                       setAutoSlug(false);
-                      if (errors.slug) setErrors({ ...errors, slug: '' });
+                      if (newSlug.trim().length > 0) {
+                        validateField('slug', newSlug);
+                      } else {
+                        setErrors((prev) => {
+                          const newErrors = { ...prev };
+                          delete newErrors.slug;
+                          return newErrors;
+                        });
+                      }
                     }}
                     placeholder="url-do-post"
                     required
                     disabled={autoSlug}
+                    aria-label="URL do post (slug)"
+                    aria-describedby={errors.slug ? 'slug-error' : 'slug-description'}
+                    aria-invalid={!!errors.slug}
                     className={`font-mono ${errors.slug ? 'border-destructive' : ''}`}
                   />
-                  {errors.slug && (
-                    <Alert variant="destructive" className="mt-2">
-                      <AlertDescription>{errors.slug}</AlertDescription>
-                    </Alert>
-                  )}
+                  <p id="slug-description" className="sr-only">
+                    URL amigável do post, gerada automaticamente a partir do título
+                  </p>
+                  <FormError error={errors.slug} />
                   <p className="text-xs text-muted-foreground mt-2">
                     URL será: /blog/{customSlug || 'url-do-post'}
                   </p>
@@ -329,19 +435,23 @@ const PostForm = () => {
                 <CardContent>
                   <Textarea
                     value={formData.excerpt}
-                    onChange={(e) => {
-                      setFormData((prev) => ({ ...prev, excerpt: e.target.value }));
-                      if (errors.excerpt) setErrors({ ...errors, excerpt: '' });
-                    }}
+                    onChange={(e) => handleExcerptChange(e.target.value)}
                     placeholder="Breve descrição do post (aparece na listagem)..."
                     rows={3}
                     required
+                    aria-label="Resumo do post"
+                    aria-describedby={errors.excerpt ? 'excerpt-error' : 'excerpt-description'}
+                    aria-invalid={!!errors.excerpt}
                     className={errors.excerpt ? 'border-destructive' : ''}
                   />
-                  {errors.excerpt && (
-                    <Alert variant="destructive" className="mt-2">
-                      <AlertDescription>{errors.excerpt}</AlertDescription>
-                    </Alert>
+                  <p id="excerpt-description" className="sr-only">
+                    Breve resumo do post que será exibido na listagem do blog
+                  </p>
+                  <FormError error={errors.excerpt} />
+                  {formData.excerpt && !errors.excerpt && (
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {formData.excerpt.length}/300 caracteres
+                    </p>
                   )}
                   <p className="text-xs text-muted-foreground mt-2">
                     {formData.excerpt.length}/300 caracteres
@@ -360,7 +470,7 @@ const PostForm = () => {
                       value={formData.category}
                       onValueChange={(value) => setFormData((prev) => ({ ...prev, category: value }))}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger aria-label="Categoria do post">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -384,6 +494,7 @@ const PostForm = () => {
                       value={formData.date}
                       onChange={(e) => setFormData((prev) => ({ ...prev, date: e.target.value }))}
                       required
+                      aria-label="Data de publicação do post"
                     />
                   </CardContent>
                 </Card>
@@ -422,7 +533,12 @@ const PostForm = () => {
                         value={scheduledDate}
                         onChange={(e) => setScheduledDate(e.target.value)}
                         min={new Date().toISOString().slice(0, 16)}
+                        aria-label="Data e hora para agendar publicação"
+                        aria-describedby="scheduledDate-description"
                       />
+                      <p id="scheduledDate-description" className="sr-only">
+                        Data e hora em que o post será publicado automaticamente
+                      </p>
                       <p className="text-xs text-muted-foreground">
                         {scheduledDate
                           ? `Será publicado em ${new Date(scheduledDate).toLocaleString('pt-BR')}`
@@ -472,8 +588,13 @@ const PostForm = () => {
                       value={formData.seoKeywords}
                       onChange={(e) => setFormData((prev) => ({ ...prev, seoKeywords: e.target.value }))}
                       placeholder="palavra-chave1, palavra-chave2, palavra-chave3"
+                      aria-label="Palavras-chave para SEO"
+                      aria-describedby="seoKeywords-description"
                       className="mt-1"
                     />
+                    <p id="seoKeywords-description" className="sr-only">
+                      Palavras-chave separadas por vírgula para melhorar o SEO do post
+                    </p>
                     <p className="text-xs text-muted-foreground mt-1">
                       Separe as palavras-chave por vírgula
                     </p>
@@ -500,7 +621,7 @@ const PostForm = () => {
                       value={formData.seoTwitterCard}
                       onValueChange={(value) => setFormData((prev) => ({ ...prev, seoTwitterCard: value as 'summary' | 'summary_large_image' }))}
                     >
-                      <SelectTrigger className="mt-1">
+                      <SelectTrigger className="mt-1" aria-label="Tipo de card do Twitter">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -597,9 +718,9 @@ const PostForm = () => {
                   <div className="flex items-center justify-between">
                     <CardTitle>Conteúdo</CardTitle>
                     <Tabs value={editorMode} onValueChange={(v) => setEditorMode(v as 'rich' | 'html')}>
-                      <TabsList>
-                        <TabsTrigger value="rich">Editor Visual</TabsTrigger>
-                        <TabsTrigger value="html">
+                      <TabsList aria-label="Modo de edição do conteúdo">
+                        <TabsTrigger value="rich" aria-label="Editor visual">Editor Visual</TabsTrigger>
+                        <TabsTrigger value="html" aria-label="Editor HTML">
                           <Code className="w-4 h-4 mr-2" />
                           HTML
                         </TabsTrigger>
@@ -613,38 +734,31 @@ const PostForm = () => {
                       <Suspense fallback={<LoadingFallback />}>
                         <RichTextEditor
                           content={formData.content}
-                          onChange={(content) => {
-                            handleContentChange(content);
-                            if (errors.content) setErrors({ ...errors, content: '' });
-                          }}
+                          onChange={handleContentChange}
                           placeholder="Digite o conteúdo do post..."
+                          onImageButtonClick={handleImageButtonClick}
                         />
                       </Suspense>
-                      {errors.content && (
-                        <Alert variant="destructive" className="mt-2">
-                          <AlertDescription>{errors.content}</AlertDescription>
-                        </Alert>
-                      )}
+                      <FormError error={errors.content} />
                       <EditorStats content={formData.content} />
                     </div>
                   ) : (
                     <div>
                       <Textarea
                         value={formData.content}
-                        onChange={(e) => {
-                          handleContentChange(e.target.value);
-                          if (errors.content) setErrors({ ...errors, content: '' });
-                        }}
+                        onChange={(e) => handleContentChange(e.target.value)}
                         placeholder="<p>Conteúdo do post em HTML...</p>"
                         rows={20}
                         required
+                        aria-label="Conteúdo do post em HTML"
+                        aria-describedby={errors.content ? 'content-error' : 'content-description'}
+                        aria-invalid={!!errors.content}
                         className={`font-mono text-sm ${errors.content ? 'border-destructive' : ''}`}
                       />
-                      {errors.content && (
-                        <Alert variant="destructive" className="mt-2">
-                          <AlertDescription>{errors.content}</AlertDescription>
-                        </Alert>
-                      )}
+                      <p id="content-description" className="sr-only">
+                        Conteúdo completo do post em formato HTML
+                      </p>
+                      <FormError error={errors.content} />
                       <EditorStats content={formData.content} />
                     </div>
                   )}
@@ -654,23 +768,37 @@ const PostForm = () => {
               {/* Actions */}
               <div className="flex items-center justify-between pt-4 border-t border-border">
                 <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handlePreview}
-                    disabled={!formData.title || !formData.content}
-                  >
-                    <Eye className="w-4 h-4 mr-2" />
-                    Visualizar
-                  </Button>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={handlePreview}
+                        disabled={!formData.title || !formData.content}
+                      >
+                        <Eye className="w-4 h-4 mr-2" />
+                        Visualizar
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Visualizar post em nova aba</p>
+                    </TooltipContent>
+                  </Tooltip>
                   <div className="text-xs text-muted-foreground">
                     <kbd className="px-2 py-1 bg-muted rounded border border-border">Ctrl+B</kbd> Negrito • <kbd className="px-2 py-1 bg-muted rounded border border-border">Ctrl+I</kbd> Itálico • <kbd className="px-2 py-1 bg-muted rounded border border-border">Ctrl+Z</kbd> Desfazer
                   </div>
                 </div>
-                <Button type="submit" disabled={loading}>
-                  <Save className="w-4 h-4 mr-2" />
-                  {loading ? 'Salvando...' : isEditing ? 'Atualizar Post' : 'Criar Post'}
-                </Button>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button type="submit" disabled={loading}>
+                      <Save className="w-4 h-4 mr-2" />
+                      {loading ? 'Salvando...' : isEditing ? 'Atualizar Post' : 'Criar Post'}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>{loading ? 'Salvando...' : isEditing ? 'Atualizar post existente' : 'Criar novo post'}</p>
+                  </TooltipContent>
+                </Tooltip>
               </div>
             </div>
           </form>
@@ -701,6 +829,21 @@ const PostForm = () => {
         {/* Save Indicator */}
         <SaveIndicator isSaving={isSaving} isSaved={isSaved} />
       </div>
+
+      {/* Media Manager Dialog */}
+      {showMediaManager && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+            <MediaManager
+              onImageSelect={(url) => {
+                insertImage(url);
+                setShowMediaManager(false);
+              }}
+              onClose={() => {
+                setShowMediaManager(false);
+              }}
+            />
+        </div>
+      )}
     </ProtectedRoute>
   );
 };

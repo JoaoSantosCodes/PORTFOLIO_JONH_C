@@ -35,7 +35,7 @@ const Index = () => {
       <HeroSection />
       
       {/* Lazy loaded sections */}
-      <Suspense fallback={<LoadingFallback />}>
+      <Suspense fallback={<LoadingFallback variant="card" count={3} />}>
         {/* Obras Literárias */}
         <LiterarySection />
         

@@ -6,8 +6,10 @@ import Navigation from '@/components/Navigation';
 import SkipToContent from '@/components/SkipToContent';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import ShareButtons from '@/components/blog/ShareButtons';
+import BlogContent from '@/components/blog/BlogContent';
 import { setPageSEO } from '@/lib/seo';
 import { getBlogPostBySlug as getBlogPostBySlugStorage } from '@/lib/blog-storage';
+import { trackBlogPostView } from '@/lib/analytics';
 import NotFound from './NotFound';
 
 /**
@@ -89,6 +91,9 @@ const BlogPost = () => {
       script.setAttribute('data-article', 'true');
       script.textContent = JSON.stringify(articleSchema);
       document.head.appendChild(script);
+
+      // Track blog post view
+      trackBlogPostView(post.slug, post.title);
     }
   }, [post]);
 
@@ -158,17 +163,9 @@ const BlogPost = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="prose prose-invert prose-lg max-w-none
-            prose-headings:text-gold-gradient
-            prose-p:text-foreground/90
-            prose-a:text-primary
-            prose-strong:text-foreground
-            prose-code:text-primary
-            prose-pre:bg-secondary
-            prose-blockquote:border-primary/30
-            prose-blockquote:text-muted-foreground"
-          dangerouslySetInnerHTML={{ __html: post.content }}
-        />
+        >
+          <BlogContent content={post.content} />
+        </motion.div>
 
         {/* Share Buttons */}
         <motion.div

@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { validateUsername, sanitizeUsername, checkRateLimit, clearRateLimit } from '@/lib/auth-utils';
 
 /**
  * Admin Context
@@ -42,11 +43,32 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const login = async (username: string, password: string): Promise<boolean> => {
+    // Sanitize and validate username
+    const sanitized = sanitizeUsername(username);
+    const usernameValidation = validateUsername(sanitized);
+    
+    if (!usernameValidation.valid) {
+      return false;
+    }
+
+    // Check rate limiting (client-side, basic protection)
+    const rateLimit = checkRateLimit(sanitized);
+    if (!rateLimit.allowed) {
+      const minutesLeft = rateLimit.resetAt 
+        ? Math.ceil((rateLimit.resetAt - Date.now()) / 60000)
+        : 15;
+      throw new Error(`Muitas tentativas de login. Tente novamente em ${minutesLeft} minutos.`);
+    }
+
     // Simple authentication (in production, this would call an API)
     // Default credentials: admin / admin123
-    if (username === 'admin' && password === 'admin123') {
+    // In production, password should be hashed and compared server-side
+    if (sanitized === 'admin' && password === 'admin123') {
+      // Clear rate limit on successful login
+      clearRateLimit(sanitized);
+      
       const adminUser: AdminUser = {
-        username,
+        username: sanitized,
         isAuthenticated: true,
       };
       setUser(adminUser);

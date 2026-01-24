@@ -27,13 +27,19 @@ const Navigation = memo(() => {
     <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-sm border-b border-border">
       <div className="max-w-7xl mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
-          <Link
-            to="/"
-            className="font-serif text-xl text-gold-gradient hover:text-gold-light transition-colors"
-            aria-label="Voltar para o início"
+          <motion.div
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 17 }}
           >
-            Jonh C.
-          </Link>
+            <Link
+              to="/"
+              className="font-serif text-xl text-gold-gradient hover:text-gold-light transition-colors"
+              aria-label="Voltar para o início"
+            >
+              Jonh C.
+            </Link>
+          </motion.div>
 
           <div className="flex items-center gap-4">
             {/* Theme Toggle */}
@@ -68,34 +74,68 @@ const Navigation = memo(() => {
             </DropdownMenu>
 
             <div className="flex items-center gap-6">
-              {navItems.map((item) => {
+              {navItems.map((item, index) => {
                 const Icon = item.icon;
                 const isActive = location.pathname === item.path;
+                const linkContent = (
+                  <>
+                    <Icon size={18} />
+                    <span>{item.label}</span>
+                  </>
+                );
+                
                 if (item.path.startsWith('#')) {
                   return (
-                    <a
+                    <motion.a
                       key={item.path}
                       href={item.path}
-                      className={`flex items-center gap-2 text-sm transition-colors ${
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.1, duration: 0.3 }}
+                      whileHover={{ scale: 1.05, y: -2 }}
+                      whileTap={{ scale: 0.95 }}
+                      className={`flex items-center gap-2 text-sm transition-colors relative ${
                         isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
-                      <Icon size={18} />
-                      <span>{item.label}</span>
-                    </a>
+                      {linkContent}
+                      {isActive && (
+                        <motion.div
+                          layoutId="activeIndicator"
+                          className="absolute -bottom-1 left-0 right-0 h-0.5 bg-primary rounded-full"
+                          initial={false}
+                          transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                        />
+                      )}
+                    </motion.a>
                   );
                 }
                 return (
-                  <Link
+                  <motion.div
                     key={item.path}
-                    to={item.path}
-                    className={`flex items-center gap-2 text-sm transition-colors ${
-                      isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
-                    }`}
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.1, duration: 0.3 }}
+                    whileHover={{ scale: 1.05, y: -2 }}
+                    whileTap={{ scale: 0.95 }}
                   >
-                    <Icon size={18} />
-                    <span>{item.label}</span>
-                  </Link>
+                    <Link
+                      to={item.path}
+                      className={`flex items-center gap-2 text-sm transition-colors relative ${
+                        isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      {linkContent}
+                      {isActive && (
+                        <motion.div
+                          layoutId="activeIndicator"
+                          className="absolute -bottom-1 left-0 right-0 h-0.5 bg-primary rounded-full"
+                          initial={false}
+                          transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                        />
+                      )}
+                    </Link>
+                  </motion.div>
                 );
               })}
             </div>

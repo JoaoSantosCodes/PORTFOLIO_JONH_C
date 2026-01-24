@@ -1,6 +1,8 @@
-import { useLocation } from "react-router-dom";
+import { useLocation, Link } from "react-router-dom";
 import { useEffect } from "react";
-import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import { Home, ArrowLeft, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { track404 } from "@/lib/analytics";
 import { setPageSEO } from "@/lib/seo";
 
@@ -33,22 +35,76 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted">
-      <div className="text-center px-6">
-        <h1 className="mb-4 text-4xl font-bold">404</h1>
-        <p className="mb-4 text-xl text-muted-foreground">Oops! Página não encontrada</p>
-        <p className="mb-6 text-sm text-muted-foreground">
-          A página que você está procurando não existe.
-        </p>
-        <Link 
-          to="/" 
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-          aria-label="Voltar para a página inicial"
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+      className="flex min-h-screen items-center justify-center bg-textured px-6 py-12"
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.1 }}
+        className="text-center max-w-md w-full"
+      >
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ type: 'spring', stiffness: 200, damping: 15, delay: 0.2 }}
+          className="mb-6"
         >
-          Voltar para o Início
-        </Link>
-      </div>
-    </div>
+          <h1 className="text-8xl md:text-9xl font-serif font-bold text-gold-gradient mb-4">
+            404
+          </h1>
+          <motion.div
+            initial={{ width: 0 }}
+            animate={{ width: '100%' }}
+            transition={{ duration: 0.5, delay: 0.4 }}
+            className="h-1 bg-gradient-to-r from-primary via-gold-light to-primary mx-auto max-w-xs rounded-full"
+          />
+        </motion.div>
+        
+        <h2 className="mb-4 text-2xl md:text-3xl font-serif font-semibold text-foreground">
+          Página não encontrada
+        </h2>
+        <p className="mb-8 text-muted-foreground leading-relaxed">
+          A página que você está procurando não existe ou foi movida.
+        </p>
+        
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5 }}
+          className="flex flex-col sm:flex-row gap-4 justify-center"
+        >
+          <Button asChild className="inline-flex items-center gap-2">
+            <Link to="/" aria-label="Voltar para a página inicial">
+              <Home className="w-4 h-4" aria-hidden="true" />
+              Voltar ao Início
+            </Link>
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => window.history.back()}
+            className="inline-flex items-center gap-2"
+            aria-label="Voltar para a página anterior"
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            Voltar
+          </Button>
+          <Button
+            variant="ghost"
+            asChild
+            className="inline-flex items-center gap-2"
+          >
+            <Link to="/blog" aria-label="Ir para o blog">
+              <Search className="w-4 h-4" aria-hidden="true" />
+              Ver Blog
+            </Link>
+          </Button>
+        </motion.div>
+      </motion.div>
+    </motion.div>
   );
 };
 

@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Calendar, Clock } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import BlogContent from '@/components/blog/BlogContent';
 import type { BlogPost } from '@/data/blog-posts';
 
 interface PostPreviewProps {
@@ -68,21 +69,11 @@ const PostPreview = ({ post }: PostPreviewProps) => {
         )}
 
         {/* Content Preview */}
-        <div
-          className="prose prose-invert prose-lg max-w-none
-            prose-headings:text-gold-gradient
-            prose-p:text-foreground/90
-            prose-a:text-primary
-            prose-strong:text-foreground
-            prose-code:text-primary
-            prose-pre:bg-secondary
-            prose-blockquote:border-primary/30
-            prose-blockquote:text-muted-foreground
-            border-t border-border pt-4"
-          dangerouslySetInnerHTML={{
-            __html: post.content || '<p class="text-muted-foreground italic">Conteúdo aparecerá aqui...</p>',
-          }}
-        />
+        <div className="border-t border-border pt-4">
+          <BlogContent 
+            content={post.content || '<p class="text-muted-foreground italic">Conteúdo aparecerá aqui...</p>'} 
+          />
+        </div>
       </CardContent>
     </Card>
   );

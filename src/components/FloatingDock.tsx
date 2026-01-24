@@ -30,15 +30,21 @@ const FloatingDock = memo(() => {
           initial={{ opacity: 0, scale: 0.5 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 1.2 + index * 0.1 }}
+          whileHover={{ scale: 1.15, y: -4 }}
+          whileTap={{ scale: 0.95 }}
           className="dock-item-premium group relative"
         >
           {item.icon}
           
           {/* Tooltip */}
-          <span className="absolute -top-12 left-1/2 -translate-x-1/2 px-3 py-1.5 text-xs font-medium bg-card border border-border rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none shadow-xl">
+          <motion.span
+            initial={{ opacity: 0, y: 5 }}
+            whileHover={{ opacity: 1, y: 0 }}
+            className="absolute -top-12 left-1/2 -translate-x-1/2 px-3 py-1.5 text-xs font-medium bg-card border border-border rounded-lg whitespace-nowrap pointer-events-none shadow-xl"
+          >
             {item.label}
             <span className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-2 h-2 bg-card border-r border-b border-border rotate-45" />
-          </span>
+          </motion.span>
         </motion.a>
       ))}
     </motion.nav>

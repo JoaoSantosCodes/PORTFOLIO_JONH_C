@@ -1,5 +1,8 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
-import { AlertTriangle } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { logError } from '@/lib/error-tracking';
 
 /**
  * Props for ErrorBoundary component
@@ -55,37 +58,19 @@ class ErrorBoundary extends Component<Props, State> {
     };
   }
 
-         componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-           // Log error to error reporting service
-           if (import.meta.env.DEV) {
-             console.error('ErrorBoundary caught an error:', error, errorInfo);
-           }
-           
-           // Em produção, enviar para serviço de monitoramento
-           if (import.meta.env.PROD) {
-             // Uncomment and configure when ready to use error tracking
-             // Example with Sentry:
-             // import * as Sentry from '@sentry/react';
-             // Sentry.captureException(error, {
-             //   contexts: {
-             //     react: {
-             //       componentStack: errorInfo.componentStack,
-             //     },
-             //   },
-             // });
-             
-             // Example with custom error reporting:
-             // fetch('/api/errors', {
-             //   method: 'POST',
-             //   body: JSON.stringify({
-             //     error: error.message,
-             //     stack: error.stack,
-             //     componentStack: errorInfo.componentStack,
-             //   }),
-             //   headers: { 'Content-Type': 'application/json' },
-             // });
-           }
-         }
+  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    // Log error using centralized error tracking
+    logError(error, {
+      componentStack: errorInfo.componentStack,
+      errorBoundary: true,
+      context: 'ErrorBoundary',
+    });
+
+    // Log to console in development
+    if (import.meta.env.DEV) {
+      console.error('ErrorBoundary caught an error:', error, errorInfo);
+    }
+  }
 
   handleReset = () => {
     this.setState({
@@ -101,42 +86,88 @@ class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="flex min-h-screen items-center justify-center bg-muted px-6">
-          <div className="text-center max-w-md">
-            <div className="mb-6 flex justify-center">
-              <AlertTriangle className="w-16 h-16 text-destructive" />
-            </div>
-            <h1 className="mb-4 text-3xl font-bold">Algo deu errado</h1>
-            <p className="mb-6 text-muted-foreground">
-              Ocorreu um erro inesperado. Por favor, tente recarregar a página.
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.3 }}
+          className="flex min-h-screen items-center justify-center bg-textured px-6 py-12"
+          role="alert"
+          aria-live="assertive"
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.1 }}
+            className="text-center max-w-md w-full"
+          >
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ type: 'spring', stiffness: 200, damping: 15, delay: 0.2 }}
+              className="mb-6 flex justify-center"
+            >
+              <div className="relative">
+                <AlertTriangle className="w-20 h-20 text-destructive" aria-hidden="true" />
+                <motion.div
+                  className="absolute inset-0 bg-destructive/20 rounded-full blur-xl"
+                  animate={{ scale: [1, 1.2, 1] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                />
+              </div>
+            </motion.div>
+            
+            <h1 className="mb-4 text-3xl font-serif font-bold text-gold-gradient">
+              Algo deu errado
+            </h1>
+            <p className="mb-8 text-muted-foreground leading-relaxed">
+              Ocorreu um erro inesperado. Por favor, tente recarregar a página ou voltar ao início.
             </p>
+            
             {import.meta.env.DEV && this.state.error && (
-              <details className="mb-6 text-left">
-                <summary className="cursor-pointer text-sm text-muted-foreground mb-2">
+              <motion.details
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                transition={{ delay: 0.3 }}
+                className="mb-6 text-left bg-card border border-border rounded-lg overflow-hidden"
+              >
+                <summary className="cursor-pointer text-sm text-muted-foreground p-4 hover:bg-accent transition-colors">
                   Detalhes do erro (apenas em desenvolvimento)
                 </summary>
-                <pre className="text-xs bg-secondary p-4 rounded-lg overflow-auto">
+                <pre className="text-xs bg-secondary p-4 overflow-auto max-h-64 font-mono">
                   {this.state.error.toString()}
+                  {'\n\n'}
                   {this.state.error.stack}
                 </pre>
-              </details>
+              </motion.details>
             )}
-            <div className="flex gap-4 justify-center">
-              <button
+            
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+              className="flex flex-col sm:flex-row gap-4 justify-center"
+            >
+              <Button
                 onClick={this.handleReset}
-                className="px-6 py-3 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                className="inline-flex items-center gap-2"
+                aria-label="Tentar novamente após erro"
               >
+                <RefreshCw className="w-4 h-4" aria-hidden="true" />
                 Tentar Novamente
-              </button>
-              <a
-                href="/"
-                className="px-6 py-3 rounded-lg border border-border hover:bg-accent transition-colors"
+              </Button>
+              <Button
+                variant="outline"
+                asChild
+                className="inline-flex items-center gap-2"
               >
-                Voltar ao Início
-              </a>
-            </div>
-          </div>
-        </div>
+                <a href="/" aria-label="Voltar para a página inicial">
+                  <Home className="w-4 h-4" aria-hidden="true" />
+                  Voltar ao Início
+                </a>
+              </Button>
+            </motion.div>
+          </motion.div>
+        </motion.div>
       );
     }
 
