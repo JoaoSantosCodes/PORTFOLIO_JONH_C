@@ -114,8 +114,8 @@ Todas as melhorias críticas e importantes foram aplicadas:
 - ✅ Performance otimizada
 
 Veja mais detalhes em:
-- [MELHORIAS_APLICADAS.md](./MELHORIAS_APLICADAS.md)
-- [VALIDACAO_PENDENCIAS.md](./VALIDACAO_PENDENCIAS.md)
+- [docs/improvements/MELHORIAS_IMPLEMENTADAS.md](./docs/improvements/MELHORIAS_IMPLEMENTADAS.md)
+- [docs/status/VALIDACAO_PENDENCIAS.md](./docs/status/VALIDACAO_PENDENCIAS.md)
 
 ## 🚀 Deploy
 

@@ -1,15 +1,6 @@
 import { motion } from 'framer-motion';
-import { memo, useMemo } from 'react';
-import { FileDown, Linkedin, Github, Youtube, Mail } from 'lucide-react';
-
-/**
- * Dock item interface
- */
-interface DockItem {
-  icon: React.ReactNode;
-  label: string;
-  href: string;
-}
+import { memo } from 'react';
+import { dockItems } from '@/data/navigation';
 
 /**
  * FloatingDock Component
@@ -20,13 +11,6 @@ interface DockItem {
  * @returns Floating dock navigation component
  */
 const FloatingDock = memo(() => {
-  const dockItems: DockItem[] = useMemo(() => [
-    { icon: <FileDown size={20} />, label: 'Download CV', href: '/cv.pdf' },
-    { icon: <Linkedin size={20} />, label: 'LinkedIn', href: 'https://linkedin.com' },
-    { icon: <Github size={20} />, label: 'GitHub', href: 'https://github.com' },
-    { icon: <Youtube size={20} />, label: 'YouTube', href: 'https://youtube.com' },
-    { icon: <Mail size={20} />, label: 'E-mail', href: 'mailto:contato@exemplo.com' },
-  ], []);
   return (
     <motion.nav
       initial={{ y: 100, opacity: 0 }}

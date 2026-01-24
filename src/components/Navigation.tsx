@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Home, BookOpen, Mail } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { memo } from 'react';
+import { navItems } from '@/data/navigation';
 
 /**
  * Navigation Component
@@ -12,11 +12,6 @@ import { memo } from 'react';
  */
 const Navigation = memo(() => {
   const location = useLocation();
-  const navItems = [
-    { path: '/', label: 'Início', icon: Home },
-    { path: '/blog', label: 'Blog', icon: BookOpen },
-    { path: '#contact', label: 'Contato', icon: Mail },
-  ];
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-sm border-b border-border">

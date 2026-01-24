@@ -84,10 +84,10 @@ const LiterarySection = () => {
 
             <div className="pt-6 flex flex-wrap gap-4">
               <a
-                href="https://amazon.com"
+                href={books[0]?.amazonUrl || 'https://amazon.com'}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Adquirir obra 'O Relojoeiro e o Menino de Papel' na Amazon (nova aba)"
+                aria-label={`Adquirir obra '${books[0]?.title || 'O Relojoeiro e o Menino de Papel'}' na Amazon (nova aba)`}
                 className="btn-premium inline-flex items-center gap-3"
               >
                 <span>Adquirir Obra</span>
@@ -96,7 +96,7 @@ const LiterarySection = () => {
 
               <div className="flex items-center gap-3 text-sm text-muted-foreground">
                 <span className="w-px h-8 bg-border" />
-                <span>Disponível em e-book e físico</span>
+                <span>Disponível em {books[0]?.availableFormats.join(' e ') || 'e-book e físico'}</span>
               </div>
             </div>
           </motion.div>

@@ -7,69 +7,8 @@ import SkipToContent from '@/components/SkipToContent';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import ShareButtons from '@/components/blog/ShareButtons';
 import { setPageSEO } from '@/lib/seo';
+import { getBlogPostBySlug } from '@/data/blog-posts';
 import NotFound from './NotFound';
-
-/**
- * Blog post data interface
- */
-interface BlogPost {
-  id: string;
-  title: string;
-  content: string;
-  date: string;
-  readTime: string;
-  category: string;
-  slug: string;
-}
-
-// Mock data - substituir por API real
-const blogPosts: Record<string, BlogPost> = {
-  'arquitetando-solucoes-escalaveis': {
-    id: '1',
-    title: 'Arquitetando Soluções Escaláveis: Lições de Infraestrutura',
-    content: `
-      <p>Construir sistemas que crescem com as necessidades do negócio é um dos maiores desafios na arquitetura de software.</p>
-      
-      <h2>Princípios Fundamentais</h2>
-      <p>Neste artigo, exploramos os princípios fundamentais de escalabilidade, desde o design inicial até a implementação em produção.</p>
-      
-      <h2>Casos Práticos</h2>
-      <p>Através de exemplos reais de infraestrutura corporativa, demonstramos como aplicar esses conceitos na prática.</p>
-    `,
-    date: '2026-01-20',
-    readTime: '5 min',
-    category: 'Tecnologia',
-    slug: 'arquitetando-solucoes-escalaveis',
-  },
-  'processo-criativo-ideia-codigo': {
-    id: '2',
-    title: 'O Processo Criativo: Da Ideia ao Código',
-    content: `
-      <p>Como transformo ideias abstratas em soluções concretas de software.</p>
-      
-      <h2>Inspiração</h2>
-      <p>Todo projeto começa com uma ideia. Mas como transformar essa ideia em código funcional?</p>
-    `,
-    date: '2026-01-15',
-    readTime: '7 min',
-    category: 'Criatividade',
-    slug: 'processo-criativo-ideia-codigo',
-  },
-  'automacao-inteligente-n8n': {
-    id: '3',
-    title: 'Automação Inteligente com n8n: Casos de Uso Reais',
-    content: `
-      <p>Exemplos práticos de como a automação pode transformar processos empresariais.</p>
-      
-      <h2>Introdução ao n8n</h2>
-      <p>n8n é uma ferramenta poderosa para automação de workflows.</p>
-    `,
-    date: '2026-01-10',
-    readTime: '6 min',
-    category: 'Automação',
-    slug: 'automacao-inteligente-n8n',
-  },
-};
 
 /**
  * BlogPost Page
@@ -80,7 +19,7 @@ const blogPosts: Record<string, BlogPost> = {
  */
 const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
-  const post = slug ? blogPosts[slug] : null;
+  const post = slug ? getBlogPostBySlug(slug) : null;
 
   useEffect(() => {
     if (post) {

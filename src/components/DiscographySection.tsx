@@ -109,29 +109,33 @@ const DiscographySection = () => {
               </div>
             </div>
 
-            {/* External Links */}
-            <div className="flex flex-col gap-3">
-              <a
-                href="https://spotify.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Abrir no Spotify (nova aba)"
-                className="flex items-center gap-2 px-4 py-2 rounded-full border border-border hover:border-primary/50 hover:bg-primary/5 transition-all text-sm group"
-              >
-                <span className="text-muted-foreground group-hover:text-foreground transition-colors">Spotify</span>
-                <ExternalLink size={14} className="text-primary" aria-hidden="true" />
-              </a>
-              <a
-                href="https://soundcloud.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Abrir no SoundCloud (nova aba)"
-                className="flex items-center gap-2 px-4 py-2 rounded-full border border-border hover:border-primary/50 hover:bg-primary/5 transition-all text-sm group"
-              >
-                <span className="text-muted-foreground group-hover:text-foreground transition-colors">SoundCloud</span>
-                <ExternalLink size={14} className="text-primary" aria-hidden="true" />
-              </a>
-            </div>
+        {/* External Links */}
+        <div className="flex flex-col gap-3">
+          {albums[0]?.tracks[0]?.spotifyUrl && (
+            <a
+              href={albums[0].tracks[0].spotifyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Abrir no Spotify (nova aba)"
+              className="flex items-center gap-2 px-4 py-2 rounded-full border border-border hover:border-primary/50 hover:bg-primary/5 transition-all text-sm group"
+            >
+              <span className="text-muted-foreground group-hover:text-foreground transition-colors">Spotify</span>
+              <ExternalLink size={14} className="text-primary" aria-hidden="true" />
+            </a>
+          )}
+          {albums[0]?.tracks[0]?.soundcloudUrl && (
+            <a
+              href={albums[0].tracks[0].soundcloudUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Abrir no SoundCloud (nova aba)"
+              className="flex items-center gap-2 px-4 py-2 rounded-full border border-border hover:border-primary/50 hover:bg-primary/5 transition-all text-sm group"
+            >
+              <span className="text-muted-foreground group-hover:text-foreground transition-colors">SoundCloud</span>
+              <ExternalLink size={14} className="text-primary" aria-hidden="true" />
+            </a>
+          )}
+        </div>
           </div>
         </motion.div>
       </div>

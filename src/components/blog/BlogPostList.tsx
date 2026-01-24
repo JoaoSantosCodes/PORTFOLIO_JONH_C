@@ -4,6 +4,7 @@ import { Calendar, Clock, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import BlogSearch from './BlogSearch';
 import { BlogPostListSkeleton } from './BlogPostSkeleton';
+import { getAllBlogPosts } from '@/data/blog-posts';
 
 /**
  * Blog post interface
@@ -18,36 +19,8 @@ interface BlogPost {
   slug: string;
 }
 
-// Mock data - substituir por API real
-const blogPosts: BlogPost[] = [
-  {
-    id: '1',
-    title: 'Arquitetando Soluções Escaláveis: Lições de Infraestrutura',
-    excerpt: 'Reflexões sobre como construir sistemas que crescem com as necessidades do negócio, mantendo performance e confiabilidade.',
-    date: '2026-01-20',
-    readTime: '5 min',
-    category: 'Tecnologia',
-    slug: 'arquitetando-solucoes-escalaveis',
-  },
-  {
-    id: '2',
-    title: 'O Processo Criativo: Da Ideia ao Código',
-    excerpt: 'Como transformo ideias abstratas em soluções concretas, explorando o processo criativo no desenvolvimento de software.',
-    date: '2026-01-15',
-    readTime: '7 min',
-    category: 'Criatividade',
-    slug: 'processo-criativo-ideia-codigo',
-  },
-  {
-    id: '3',
-    title: 'Automação Inteligente com n8n: Casos de Uso Reais',
-    excerpt: 'Exemplos práticos de como a automação pode transformar processos empresariais, economizando tempo e recursos.',
-    date: '2026-01-10',
-    readTime: '6 min',
-    category: 'Automação',
-    slug: 'automacao-inteligente-n8n',
-  },
-];
+// Get blog posts from centralized data
+const blogPosts = getAllBlogPosts();
 
 /**
  * BlogPostList Component
