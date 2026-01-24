@@ -14,7 +14,8 @@ import Blog from "./pages/Blog";
 
 // Lazy load routes that are not immediately needed
 const BlogPost = lazy(() => import("./pages/BlogPost"));
-const Login = lazy(() => import("./pages/admin/Login"));
+// Import Login directly to avoid dynamic import issues
+import Login from "./pages/admin/Login";
 const Dashboard = lazy(() => import("./pages/admin/Dashboard"));
 const PostForm = lazy(() => import("./pages/admin/PostForm"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -64,11 +65,7 @@ const App = () => (
                   {/* Admin Routes - Lazy loaded */}
                   <Route
                     path="/admin/login"
-                    element={
-                      <Suspense fallback={<LoadingFallback />}>
-                        <Login />
-                      </Suspense>
-                    }
+                    element={<Login />}
                   />
                   <Route
                     path="/admin"
