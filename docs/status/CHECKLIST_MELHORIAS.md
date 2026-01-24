@@ -16,9 +16,9 @@
 | **Acessibilidade** | ✅ Boa | 8.5/10 |
 | **Testes** | ✅ Cobertura | 8/10 |
 | **Documentação** | ✅ Completa | 10/10 |
-| **Painel Admin** | ✅ Funcional | 8.5/10 |
+| **Painel Admin** | ✅ Avançado | 9.5/10 |
 
-**Score Geral:** 🏆 **9.2/10**
+**Score Geral:** 🏆 **9.4/10**
 
 ---
 
@@ -81,6 +81,9 @@
 ## 🚀 Melhorias Implementadas Recentemente
 
 ### ✅ Melhorias de UX e Funcionalidades (24/01/2026)
+- [x] **Editor Rich Text (WYSIWYG)** - TipTap integrado com toolbar completa
+- [x] **Publicação Agendada** - Sistema de agendamento de posts
+- [x] **Rascunhos** - Salvar posts como rascunho
 - [x] Preview em tempo real do post enquanto edita
 - [x] Auto-save de rascunhos a cada 30 segundos
 - [x] Seção de rascunhos no dashboard
@@ -115,13 +118,13 @@
 ## 💡 Melhorias Planejadas (Alta Prioridade)
 
 ### 📝 Painel Administrativo
-- [ ] **Editor Rich Text (WYSIWYG)**
-  - [ ] Integração com TipTap ou Quill
-  - [ ] Toolbar com formatação
-  - [ ] Inserção de imagens
-  - [ ] Preview em tempo real
-  - **Prioridade:** 🔴 Alta
-  - **Esforço:** Médio
+- [x] **Editor Rich Text (WYSIWYG)** ✅ Implementado
+  - [x] Integração com TipTap
+  - [x] Toolbar com formatação (Bold, Italic, Headings, Lists, Quote, Link, Image)
+  - [x] Inserção de imagens via URL
+  - [x] Modo HTML alternativo
+  - [x] Undo/Redo
+  - **Status:** ✅ Completo
 
 - [ ] **Upload de Imagens**
   - [ ] Sistema de upload
@@ -131,13 +134,13 @@
   - **Prioridade:** 🔴 Alta
   - **Esforço:** Alto
 
-- [ ] **Sistema de Rascunhos** ✅ Parcialmente Implementado
+- [x] **Sistema de Rascunhos** ✅ Implementado
   - [x] Auto-save de rascunhos
   - [x] Lista de rascunhos no dashboard
-  - [ ] Salvar manualmente como rascunho
-  - [ ] Publicação agendada
-  - **Prioridade:** 🟡 Média
-  - **Esforço:** Baixo (restante)
+  - [x] Salvar manualmente como rascunho (checkbox "Publicar imediatamente")
+  - [x] Publicação agendada (datetime-local)
+  - [x] Indicador visual de rascunho no dashboard
+  - **Status:** ✅ Completo
 
 - [ ] **Validação Avançada** ✅ Implementado
   - [x] Validação de campos
