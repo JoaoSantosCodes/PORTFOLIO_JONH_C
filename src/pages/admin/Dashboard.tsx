@@ -8,6 +8,7 @@ import DeleteConfirmDialog from '@/components/admin/DeleteConfirmDialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { getAllBlogPosts, deleteBlogPost } from '@/lib/blog-storage';
+import { getAllDrafts, loadDraft, clearDraft } from '@/lib/auto-save';
 import type { BlogPost } from '@/data/blog-posts';
 import { toast } from 'sonner';
 
@@ -18,6 +19,7 @@ import { toast } from 'sonner';
  */
 const Dashboard = () => {
   const [posts, setPosts] = useState<Omit<BlogPost, 'content'>[]>([]);
+  const [drafts, setDrafts] = useState<Array<{ slug: string | null; title: string; savedAt: string }>>([]);
   const [loading, setLoading] = useState(true);
   const [deleteDialog, setDeleteDialog] = useState<{
     open: boolean;
@@ -33,6 +35,7 @@ const Dashboard = () => {
 
   useEffect(() => {
     loadPosts();
+    loadDrafts();
   }, []);
 
   const loadPosts = () => {
@@ -44,6 +47,29 @@ const Dashboard = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const loadDrafts = () => {
+    try {
+      const allDrafts = getAllDrafts();
+      setDrafts(allDrafts);
+    } catch (error) {
+      console.error('Error loading drafts:', error);
+    }
+  };
+
+  const handleLoadDraft = (slug: string | null) => {
+    const draft = loadDraft(slug);
+    if (draft) {
+      navigate(slug ? `/admin/posts/edit/${slug}` : '/admin/posts/new');
+      toast.info('Rascunho carregado');
+    }
+  };
+
+  const handleDeleteDraft = (slug: string | null) => {
+    clearDraft(slug);
+    loadDrafts();
+    toast.success('Rascunho excluído');
   };
 
   const handleDeleteClick = (slug: string, title: string) => {
@@ -114,6 +140,55 @@ const Dashboard = () => {
               </Button>
             </Link>
           </div>
+
+          {/* Drafts Section */}
+          {drafts.length > 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-8"
+            >
+              <Card className="border-primary/20">
+                <CardHeader>
+                  <CardTitle className="text-lg">Rascunhos</CardTitle>
+                  <CardDescription>Posts salvos automaticamente</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-2">
+                    {drafts.map((draft) => (
+                      <div
+                        key={draft.slug || 'new'}
+                        className="flex items-center justify-between p-3 rounded-lg border border-border hover:border-primary/30 transition-colors"
+                      >
+                        <div className="flex-1">
+                          <p className="font-medium">{draft.title}</p>
+                          <p className="text-xs text-muted-foreground">
+                            Salvo em {new Date(draft.savedAt).toLocaleString('pt-BR')}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleLoadDraft(draft.slug)}
+                          >
+                            Continuar
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleDeleteDraft(draft.slug)}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
 
           {loading ? (
             <div className="grid gap-4">

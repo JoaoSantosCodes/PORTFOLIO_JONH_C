@@ -23,13 +23,54 @@ const BlogPost = () => {
 
   useEffect(() => {
     if (post) {
+      // Extract first image from content for OG image
+      const imageMatch = post.content.match(/<img[^>]+src=["']([^"']+)["']/i);
+      const ogImage = imageMatch ? imageMatch[1] : undefined;
+
       setPageSEO({
         title: `${post.title} | Blog Jonh C.`,
-        description: post.excerpt || post.content.substring(0, 160),
+        description: post.excerpt || post.content.replace(/<[^>]*>/g, '').substring(0, 160),
         url: `/blog/${post.slug}`,
         type: 'article',
         keywords: `blog, ${post.category.toLowerCase()}, ${post.title}`,
+        image: ogImage,
       });
+
+      // Add article structured data
+      const articleSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: post.title,
+        description: post.excerpt,
+        image: ogImage,
+        datePublished: post.date,
+        dateModified: post.date,
+        author: {
+          '@type': 'Person',
+          name: 'Jonh C.',
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'Jonh C.',
+        },
+        mainEntityOfPage: {
+          '@type': 'WebPage',
+          '@id': `${window.location.origin}/blog/${post.slug}`,
+        },
+      };
+
+      // Remove existing article schema if any
+      const existingSchema = document.querySelector('script[type="application/ld+json"][data-article]');
+      if (existingSchema) {
+        existingSchema.remove();
+      }
+
+      // Add new article schema
+      const script = document.createElement('script');
+      script.type = 'application/ld+json';
+      script.setAttribute('data-article', 'true');
+      script.textContent = JSON.stringify(articleSchema);
+      document.head.appendChild(script);
     }
   }, [post]);
 

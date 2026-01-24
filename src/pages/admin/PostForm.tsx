@@ -1,8 +1,9 @@
 import { useState, useEffect, FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Save, Eye } from 'lucide-react';
+import { ArrowLeft, Save, Eye, EyeOff } from 'lucide-react';
 import ProtectedRoute from '@/components/admin/ProtectedRoute';
+import PostPreview from '@/components/admin/PostPreview';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -18,6 +19,7 @@ import {
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { getBlogPostBySlug, saveBlogPost, generateSlug, calculateReadTime, getAllBlogPosts } from '@/lib/blog-storage';
 import { validateBlogPost, validateSlug } from '@/lib/validation';
+import { saveDraft, loadDraft, clearDraft } from '@/lib/auto-save';
 import type { BlogPost } from '@/data/blog-posts';
 import { toast } from 'sonner';
 
@@ -43,6 +45,7 @@ const PostForm = () => {
   const [customSlug, setCustomSlug] = useState('');
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [showPreview, setShowPreview] = useState(false);
 
   useEffect(() => {
     if (isEditing && slug) {
@@ -61,8 +64,40 @@ const PostForm = () => {
         toast.error('Post não encontrado');
         navigate('/admin');
       }
+    } else {
+      // Try to load draft for new post
+      const draft = loadDraft(null);
+      if (draft) {
+        setFormData({
+          title: draft.title,
+          excerpt: draft.excerpt,
+          content: draft.content,
+          date: draft.date,
+          category: draft.category,
+        });
+        if (draft.customSlug) {
+          setCustomSlug(draft.customSlug);
+          setAutoSlug(false);
+        }
+        toast.info('Rascunho recuperado automaticamente');
+      }
     }
   }, [isEditing, slug, navigate]);
+
+  // Auto-save draft every 30 seconds
+  useEffect(() => {
+    if (!formData.title && !formData.content) return;
+
+    const autoSaveInterval = setInterval(() => {
+      const finalSlug = autoSlug ? generateSlug(formData.title) : customSlug;
+      saveDraft(isEditing ? slug || null : null, {
+        ...formData,
+        customSlug: autoSlug ? undefined : customSlug,
+      });
+    }, 30000); // 30 seconds
+
+    return () => clearInterval(autoSaveInterval);
+  }, [formData, customSlug, autoSlug, isEditing, slug]);
 
   const handleTitleChange = (title: string) => {
     setFormData((prev) => ({ ...prev, title }));
@@ -121,6 +156,10 @@ const PostForm = () => {
       };
 
       saveBlogPost(post);
+      
+      // Clear draft after successful save
+      clearDraft(isEditing ? slug || null : null);
+      
       toast.success(isEditing ? 'Post atualizado com sucesso!' : 'Post criado com sucesso!');
       navigate('/admin');
     } catch (error) {
@@ -158,8 +197,32 @@ const PostForm = () => {
         </header>
 
         {/* Form */}
-        <main className="max-w-5xl mx-auto px-6 py-8">
-          <form onSubmit={handleSubmit}>
+        <main className="max-w-7xl mx-auto px-6 py-8">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="font-serif text-xl text-gold-gradient">
+              {isEditing ? 'Editar Post' : 'Criar Novo Post'}
+            </h2>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setShowPreview(!showPreview)}
+            >
+              {showPreview ? (
+                <>
+                  <EyeOff className="w-4 h-4 mr-2" />
+                  Ocultar Preview
+                </>
+              ) : (
+                <>
+                  <Eye className="w-4 h-4 mr-2" />
+                  Mostrar Preview
+                </>
+              )}
+            </Button>
+          </div>
+
+          <div className={showPreview ? 'grid lg:grid-cols-2 gap-6' : ''}>
+            <form onSubmit={handleSubmit} className={showPreview ? '' : 'max-w-5xl'}>
             <div className="grid gap-6">
               {/* Title */}
               <Card>
@@ -351,6 +414,28 @@ const PostForm = () => {
               </div>
             </div>
           </form>
+
+          {/* Live Preview */}
+          {showPreview && (
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.3 }}
+              className="sticky top-24"
+            >
+              <PostPreview
+                post={{
+                  title: formData.title,
+                  excerpt: formData.excerpt,
+                  content: formData.content,
+                  date: formData.date,
+                  category: formData.category,
+                  readTime: calculateReadTime(formData.content),
+                }}
+              />
+            </motion.div>
+          )}
+          </div>
         </main>
       </div>
     </ProtectedRoute>
