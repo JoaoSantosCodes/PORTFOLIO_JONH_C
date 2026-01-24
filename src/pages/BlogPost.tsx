@@ -1,7 +1,7 @@
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Calendar, Clock, ArrowLeft } from 'lucide-react';
-import { useEffect, useMemo, memo } from 'react';
+import { useEffect, useMemo, memo, useState } from 'react';
 import Navigation from '@/components/Navigation';
 import SkipToContent from '@/components/SkipToContent';
 import Breadcrumbs from '@/components/Breadcrumbs';
@@ -21,7 +21,20 @@ import NotFound from './NotFound';
  */
 const BlogPost = memo(() => {
   const { slug } = useParams<{ slug: string }>();
-  const post = slug ? getBlogPostBySlugStorage(slug) : null;
+  const [post, setPost] = useState<ReturnType<typeof getBlogPostBySlugStorage> extends Promise<infer T> ? T : null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (slug) {
+      setLoading(true);
+      getBlogPostBySlugStorage(slug).then((p) => {
+        setPost(p);
+        setLoading(false);
+      });
+    } else {
+      setLoading(false);
+    }
+  }, [slug]);
 
   // Memoize SEO data to avoid recalculations
   const seoData = useMemo(() => {
@@ -72,6 +85,10 @@ const BlogPost = memo(() => {
       trackBlogPostView(post.slug, post.title);
     }
   }, [post]);
+
+  if (loading) {
+    return <div className="min-h-screen flex items-center justify-center">Carregando...</div>;
+  }
 
   if (!post) {
     return <NotFound />;

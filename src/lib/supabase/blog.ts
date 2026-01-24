@@ -24,69 +24,169 @@
  * );
  */
 
-import { isSupabaseAvailable } from './client';
+import { getSupabaseClient, isSupabaseAvailable } from './client';
 import type { BlogPost } from '@/data/blog-posts';
+import { logError } from '@/lib/logger';
 
 /**
  * Get all blog posts from Supabase
- * 
- * Uncomment when Supabase is installed:
- * 
- * import { getSupabaseClient } from './client';
- * 
- * export const getAllBlogPostsFromSupabase = async (includeDrafts = false): Promise<Omit<BlogPost, 'content'>[]> => {
- *   const supabase = getSupabaseClient();
- *   if (!supabase) {
- *     return [];
- *   }
- * 
- *   let query = supabase
- *     .from('blog_posts')
- *     .select('id, title, slug, excerpt, category, date, read_time, published, seo_meta_description, seo_keywords, seo_og_image, seo_twitter_card')
- *     .order('date', { ascending: false });
- * 
- *   if (!includeDrafts) {
- *     query = query.eq('published', true);
- *   }
- * 
- *   const { data, error } = await query;
- * 
- *   if (error) {
- *     console.error('Error fetching blog posts:', error);
- *     return [];
- *   }
- * 
- *   return data || [];
- * };
  */
+export const getAllBlogPostsFromSupabase = async (includeDrafts = false): Promise<Omit<BlogPost, 'content'>[]> => {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    return [];
+  }
+
+  try {
+    let query = supabase
+      .from('blog_posts')
+      .select('id, title, slug, excerpt, category, date, read_time, published, seo_meta_description, seo_keywords, seo_og_image, seo_twitter_card')
+      .order('date', { ascending: false });
+
+    if (!includeDrafts) {
+      query = query.eq('published', true);
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+      logError(error, { context: 'getAllBlogPostsFromSupabase' });
+      return [];
+    }
+
+    // Transform Supabase data to BlogPost format
+    return (data || []).map((post: any) => ({
+      id: post.id || post.slug,
+      title: post.title,
+      slug: post.slug,
+      excerpt: post.excerpt || '',
+      category: post.category || '',
+      date: post.date || new Date().toISOString(),
+      readTime: post.read_time || '5 min',
+      published: post.published !== false,
+      seo: {
+        metaDescription: post.seo_meta_description || '',
+        keywords: post.seo_keywords || '',
+        ogImage: post.seo_og_image || '',
+        twitterCard: post.seo_twitter_card || '',
+      },
+    }));
+  } catch (error) {
+    logError(error as Error, { context: 'getAllBlogPostsFromSupabase' });
+    return [];
+  }
+};
 
 /**
  * Get blog post by slug from Supabase
  */
 export const getBlogPostBySlugFromSupabase = async (slug: string): Promise<BlogPost | null> => {
-  if (!isSupabaseAvailable()) {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
     return null;
   }
-  // Implementation when Supabase is installed
-  return null;
+
+  try {
+    const { data, error } = await supabase
+      .from('blog_posts')
+      .select('*')
+      .eq('slug', slug)
+      .single();
+
+    if (error) {
+      logError(error, { context: 'getBlogPostBySlugFromSupabase', slug });
+      return null;
+    }
+
+    if (!data) {
+      return null;
+    }
+
+    // Transform Supabase data to BlogPost format
+    return {
+      id: data.id || data.slug,
+      title: data.title,
+      slug: data.slug,
+      excerpt: data.excerpt || '',
+      content: data.content || '',
+      category: data.category || '',
+      date: data.date || new Date().toISOString(),
+      readTime: data.read_time || '5 min',
+      published: data.published !== false,
+      seo: {
+        metaDescription: data.seo_meta_description || '',
+        keywords: data.seo_keywords || '',
+        ogImage: data.seo_og_image || '',
+        twitterCard: data.seo_twitter_card || '',
+      },
+    };
+  } catch (error) {
+    logError(error as Error, { context: 'getBlogPostBySlugFromSupabase', slug });
+    return null;
+  }
 };
 
 /**
  * Save blog post to Supabase
  */
 export const saveBlogPostToSupabase = async (post: BlogPost): Promise<void> => {
-  if (!isSupabaseAvailable()) {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
     throw new Error('Supabase not configured');
   }
-  // Implementation when Supabase is installed
+
+  try {
+    const postData = {
+      id: post.id || crypto.randomUUID(),
+      title: post.title,
+      slug: post.slug,
+      excerpt: post.excerpt || '',
+      content: post.content || '',
+      category: post.category || '',
+      date: post.date || new Date().toISOString(),
+      read_time: post.readTime || '5 min',
+      published: post.published !== false,
+      seo_meta_description: post.seo?.metaDescription || '',
+      seo_keywords: post.seo?.keywords || '',
+      seo_og_image: post.seo?.ogImage || '',
+      seo_twitter_card: post.seo?.twitterCard || '',
+    };
+
+    const { error } = await supabase
+      .from('blog_posts')
+      .upsert(postData, {
+        onConflict: 'slug',
+      });
+
+    if (error) {
+      throw error;
+    }
+  } catch (error) {
+    logError(error as Error, { context: 'saveBlogPostToSupabase', slug: post.slug });
+    throw error;
+  }
 };
 
 /**
  * Delete blog post from Supabase
  */
 export const deleteBlogPostFromSupabase = async (slug: string): Promise<void> => {
-  if (!isSupabaseAvailable()) {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
     throw new Error('Supabase not configured');
   }
-  // Implementation when Supabase is installed
+
+  try {
+    const { error } = await supabase
+      .from('blog_posts')
+      .delete()
+      .eq('slug', slug);
+
+    if (error) {
+      throw error;
+    }
+  } catch (error) {
+    logError(error as Error, { context: 'deleteBlogPostFromSupabase', slug });
+    throw error;
+  }
 };

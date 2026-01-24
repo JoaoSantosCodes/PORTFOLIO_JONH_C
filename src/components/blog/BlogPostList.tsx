@@ -22,10 +22,11 @@ const BlogPostList = memo(() => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const posts = getAllBlogPostsStorage();
-    setBlogPosts(posts);
-    setFilteredPosts(posts);
-    setLoading(false);
+    getAllBlogPostsStorage().then((posts) => {
+      setBlogPosts(posts);
+      setFilteredPosts(posts);
+      setLoading(false);
+    });
   }, []);
 
   // Memoize callbacks to prevent unnecessary re-renders

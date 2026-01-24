@@ -11,44 +11,35 @@
  * 4. Update imports in other files
  */
 
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { isSupabaseConfigured, getSupabaseUrl, getSupabaseAnonKey } from './config';
 
 /**
  * Supabase client instance
- * 
- * Uncomment when @supabase/supabase-js is installed:
- * 
- * import { createClient } from '@supabase/supabase-js';
- * 
- * export const supabase = isSupabaseConfigured()
- *   ? createClient(getSupabaseUrl(), getSupabaseAnonKey(), {
- *       auth: {
- *         persistSession: true,
- *         autoRefreshToken: true,
- *         detectSessionInUrl: true,
- *       },
- *     })
- *   : null;
  */
+export const supabase: SupabaseClient | null = isSupabaseConfigured()
+  ? createClient(getSupabaseUrl(), getSupabaseAnonKey(), {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+      },
+    })
+  : null;
 
 /**
  * Check if Supabase client is available
  */
 export const isSupabaseAvailable = (): boolean => {
-  return isSupabaseConfigured();
-  // When Supabase is installed, also check:
-  // return isSupabaseConfigured() && supabase !== null;
+  return isSupabaseConfigured() && supabase !== null;
 };
 
 /**
  * Get Supabase client (returns null if not configured)
- * 
- * Uncomment when @supabase/supabase-js is installed:
- * 
- * export const getSupabaseClient = () => {
- *   if (!isSupabaseAvailable()) {
- *     return null;
- *   }
- *   return supabase;
- * };
  */
+export const getSupabaseClient = (): SupabaseClient | null => {
+  if (!isSupabaseAvailable()) {
+    return null;
+  }
+  return supabase;
+};

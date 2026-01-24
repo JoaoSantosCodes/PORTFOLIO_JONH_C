@@ -110,11 +110,13 @@ export const useDashboard = (options?: UseDashboardOptions): UseDashboardReturn 
   ]);
 
   // Load posts
-  const loadPosts = useCallback(() => {
+  const loadPosts = useCallback(async () => {
     try {
-      const allPosts = getAllBlogPosts(true); // Include drafts in admin
+      setLoading(true);
+      const allPosts = await getAllBlogPosts(true); // Include drafts in admin
       setPosts(allPosts);
     } catch (error) {
+      logError(error as Error, { context: 'loadPosts' });
       toast.error('Erro ao carregar posts');
     } finally {
       setLoading(false);
@@ -154,10 +156,10 @@ export const useDashboard = (options?: UseDashboardOptions): UseDashboardReturn 
   }, [loadDrafts]);
 
   // Handle export
-  const handleExport = useCallback(() => {
+  const handleExport = useCallback(async () => {
     try {
       trackButtonClick('export_posts', '/admin');
-      const json = exportBlogPosts();
+      const json = await exportBlogPosts();
       const blob = new Blob([json], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -171,6 +173,7 @@ export const useDashboard = (options?: UseDashboardOptions): UseDashboardReturn 
       trackDownload(fileName, 'json');
       toast.success('Posts exportados com sucesso');
     } catch (error) {
+      logError(error as Error, { context: 'handleExport' });
       toast.error('Erro ao exportar posts');
     }
   }, []);
@@ -234,17 +237,18 @@ export const useDashboard = (options?: UseDashboardOptions): UseDashboardReturn 
   }, []);
 
   // Handle delete confirm
-  const handleDeleteConfirm = useCallback(() => {
+  const handleDeleteConfirm = useCallback(async () => {
     if (!deleteDialog.slug) return;
 
     try {
-      deleteBlogPost(deleteDialog.slug);
+      await deleteBlogPost(deleteDialog.slug);
       toast.success('Post excluído com sucesso', {
         description: 'A ação não pode ser desfeita',
       });
-      loadPosts();
+      await loadPosts();
       setDeleteDialog({ open: false, slug: null, title: '' });
     } catch (error) {
+      logError(error as Error, { context: 'handleDeleteConfirm', slug: deleteDialog.slug });
       toast.error('Erro ao excluir post', {
         description: 'Tente novamente ou recarregue a página',
       });

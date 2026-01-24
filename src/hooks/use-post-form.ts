@@ -82,27 +82,30 @@ export const usePostForm = (options?: UsePostFormOptions): UsePostFormReturn => 
   // Load post data when editing
   useEffect(() => {
     if (isEditing && slug) {
-      const post = getBlogPostBySlug(slug);
-      if (post) {
-        setFormData({
-          title: post.title,
-          excerpt: post.excerpt,
-          content: post.content,
-          date: post.date,
-          category: post.category,
-          seoMetaDescription: post.seoMetaDescription || '',
-          seoKeywords: post.seoKeywords || '',
-          seoOgImage: post.seoOgImage || '',
-          seoTwitterCard: post.seoTwitterCard || 'summary_large_image',
-        });
-        setCustomSlug(post.slug);
-        setAutoSlug(false);
-        setPublished(post.published !== false);
-        setScheduledDate(post.scheduledDate || '');
-      } else {
-        toast.error('Post não encontrado');
-        navigate('/admin');
-      }
+      setLoading(true);
+      getBlogPostBySlug(slug).then((post) => {
+        if (post) {
+          setFormData({
+            title: post.title,
+            excerpt: post.excerpt,
+            content: post.content,
+            date: post.date,
+            category: post.category,
+            seoMetaDescription: post.seoMetaDescription || '',
+            seoKeywords: post.seoKeywords || '',
+            seoOgImage: post.seoOgImage || '',
+            seoTwitterCard: post.seoTwitterCard || 'summary_large_image',
+          });
+          setCustomSlug(post.slug);
+          setAutoSlug(false);
+          setPublished(post.published !== false);
+          setScheduledDate(post.scheduledDate || '');
+        } else {
+          toast.error('Post não encontrado');
+          navigate('/admin');
+        }
+        setLoading(false);
+      });
     } else {
       // Try to load draft for new post
       const draft = loadDraft(null);
@@ -225,7 +228,7 @@ export const usePostForm = (options?: UsePostFormOptions): UsePostFormReturn => 
 
       // Validate slug uniqueness
       if (!isEditing || (isEditing && slug !== finalSlug)) {
-        const existingPosts = getAllBlogPosts();
+        const existingPosts = await getAllBlogPosts();
         const slugExists = existingPosts.some((p) => p.slug === finalSlug);
         if (slugExists) {
           setErrors({ slug: 'Esta URL já está em uso. Escolha outra.' });
@@ -265,8 +268,15 @@ export const usePostForm = (options?: UsePostFormOptions): UsePostFormReturn => 
       const readTime = calculateReadTime(formData.content);
       const sanitizedContent = sanitizeHTML(formData.content);
 
+      // Get existing post ID if editing
+      let postId = Date.now().toString();
+      if (isEditing && slug) {
+        const existingPost = await getBlogPostBySlug(slug);
+        postId = existingPost?.id || postId;
+      }
+
       const post: BlogPost = {
-        id: isEditing && slug ? getBlogPostBySlug(slug)?.id || Date.now().toString() : Date.now().toString(),
+        id: postId,
         ...formData,
         content: sanitizedContent,
         slug: finalSlug,
@@ -275,7 +285,7 @@ export const usePostForm = (options?: UsePostFormOptions): UsePostFormReturn => 
         scheduledDate: scheduledDate || undefined,
       };
 
-      saveBlogPost(post);
+      await saveBlogPost(post);
       clearDraft(isEditing ? slug || null : null);
       trackFormSubmission(isEditing ? 'edit_post' : 'create_post', true);
 
