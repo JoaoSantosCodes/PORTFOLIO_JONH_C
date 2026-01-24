@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react';
 import HeroSection from '@/components/HeroSection';
 import LoadingFallback from '@/components/LoadingFallback';
+import ScrollToTop from '@/components/ScrollToTop';
+import SkipToContent from '@/components/SkipToContent';
 
 // Lazy load components below the fold
 const LiterarySection = lazy(() => import('@/components/LiterarySection'));
@@ -13,6 +15,8 @@ const FloatingDock = lazy(() => import('@/components/FloatingDock'));
 const Index = () => {
   return (
     <div className="min-h-screen bg-textured text-foreground">
+      <SkipToContent />
+      <main id="main-content">
       {/* Hero - O Manifesto - Loaded immediately */}
       <HeroSection />
       
@@ -39,6 +43,10 @@ const Index = () => {
       
       {/* Bottom padding for dock */}
       <div className="h-24" aria-hidden="true" />
+      
+      {/* Scroll to top button */}
+      <ScrollToTop />
+      </main>
     </div>
   );
 };

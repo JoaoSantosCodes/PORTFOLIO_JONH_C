@@ -1,8 +1,17 @@
 import { motion } from 'framer-motion';
+import { memo, useMemo } from 'react';
 import { Server, Cloud, Gamepad2, Brain, Cpu, Workflow, ExternalLink, Users } from 'lucide-react';
 
-const BentoProjects = () => {
-  const containerVariants = {
+/**
+ * BentoProjects Component
+ * 
+ * Displays multidisciplinary projects in a bento grid layout.
+ * Features animated cards with project information.
+ * 
+ * @returns Bento grid section with projects
+ */
+const BentoProjects = memo(() => {
+  const containerVariants = useMemo(() => ({
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
@@ -10,12 +19,12 @@ const BentoProjects = () => {
         staggerChildren: 0.15,
       },
     },
-  };
+  }), []);
 
-  const itemVariants = {
+  const itemVariants = useMemo(() => ({
     hidden: { opacity: 0, y: 30 },
     visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
-  };
+  }), []);
 
   return (
     <section className="py-24 px-6">
@@ -174,6 +183,8 @@ const BentoProjects = () => {
       </div>
     </section>
   );
-};
+});
+
+BentoProjects.displayName = 'BentoProjects';
 
 export default BentoProjects;

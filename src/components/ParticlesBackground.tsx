@@ -1,21 +1,39 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useMemo } from 'react';
 import { motion } from 'framer-motion';
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
 
+/**
+ * ParticlesBackground Component
+ * 
+ * Animated background with particles and ambient glow effects.
+ * Optimized for performance with reduced motion support.
+ * 
+ * @returns Animated background component
+ */
 const ParticlesBackground = () => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  // Reduce particles on mobile and when reduced motion is preferred
+  const particleCount = useMemo(() => {
+    if (prefersReducedMotion) return 0;
+    const isMobile = window.innerWidth < 768;
+    return isMobile ? 15 : 30;
+  }, [prefersReducedMotion]);
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container) return;
+    if (!container || particleCount === 0) return;
 
     // Create particles
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < particleCount; i++) {
       const particle = document.createElement('div');
       particle.className = 'particle';
       particle.style.left = `${Math.random() * 100}%`;
       particle.style.top = `${Math.random() * 100}%`;
       particle.style.animationDelay = `${Math.random() * 4}s`;
       particle.style.animationDuration = `${4 + Math.random() * 4}s`;
+      particle.style.willChange = 'transform, opacity';
       container.appendChild(particle);
     }
 
@@ -24,44 +42,50 @@ const ParticlesBackground = () => {
         container.removeChild(container.firstChild);
       }
     };
-  }, []);
+  }, [particleCount]);
 
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none">
       <div ref={containerRef} className="absolute inset-0" />
       
-      {/* Ambient glow */}
-      <motion.div
-        className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full"
-        style={{
-          background: 'radial-gradient(circle, hsl(38 60% 55% / 0.08) 0%, transparent 70%)',
-        }}
-        animate={{
-          scale: [1, 1.2, 1],
-          opacity: [0.5, 0.8, 0.5],
-        }}
-        transition={{
-          duration: 8,
-          repeat: Infinity,
-          ease: 'easeInOut',
-        }}
-      />
-      
-      <motion.div
-        className="absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full"
-        style={{
-          background: 'radial-gradient(circle, hsl(30 50% 45% / 0.06) 0%, transparent 70%)',
-        }}
-        animate={{
-          scale: [1.2, 1, 1.2],
-          opacity: [0.3, 0.6, 0.3],
-        }}
-        transition={{
-          duration: 10,
-          repeat: Infinity,
-          ease: 'easeInOut',
-        }}
-      />
+      {/* Ambient glow - disabled if reduced motion */}
+      {!prefersReducedMotion && (
+        <>
+          <motion.div
+            className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full"
+            style={{
+              background: 'radial-gradient(circle, hsl(38 60% 55% / 0.08) 0%, transparent 70%)',
+              willChange: 'transform, opacity',
+            }}
+            animate={{
+              scale: [1, 1.2, 1],
+              opacity: [0.5, 0.8, 0.5],
+            }}
+            transition={{
+              duration: 8,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
+          />
+          
+          <motion.div
+            className="absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full"
+            style={{
+              background: 'radial-gradient(circle, hsl(30 50% 45% / 0.06) 0%, transparent 70%)',
+              willChange: 'transform, opacity',
+            }}
+            animate={{
+              scale: [1.2, 1, 1.2],
+              opacity: [0.3, 0.6, 0.3],
+            }}
+            transition={{
+              duration: 10,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
+          />
+        </>
+      )}
 
       {/* Sound wave lines */}
       <svg className="absolute inset-0 w-full h-full opacity-10" xmlns="http://www.w3.org/2000/svg">
