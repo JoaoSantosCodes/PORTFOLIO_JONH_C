@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { ExternalLink, BookOpen } from 'lucide-react';
+import { books } from '@/data/literary';
 
 const LiterarySection = () => {
   return (
@@ -66,14 +67,12 @@ const LiterarySection = () => {
                 Romance
               </span>
               <h2 className="font-serif text-4xl md:text-5xl text-gold-gradient mb-6">
-                O Relojoeiro e o Menino de Papel
+                {books[0]?.title || 'O Relojoeiro e o Menino de Papel'}
               </h2>
             </div>
 
             <p className="text-lg leading-relaxed text-foreground/80">
-              Uma narrativa envolvente que entrelaça o tempo, a memória e os mecanismos invisíveis 
-              que movem nossas vidas. Acompanhe a jornada de um mestre relojoeiro que descobre 
-              que os ponteiros do destino podem ser recalibrados.
+              {books[0]?.description || 'Uma narrativa envolvente que entrelaça o tempo, a memória e os mecanismos invisíveis que movem nossas vidas.'}
             </p>
 
             <p className="text-muted-foreground leading-relaxed">

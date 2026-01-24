@@ -115,6 +115,8 @@ export const setPageSEO = (data: {
   type?: string;
   keywords?: string;
 }) => {
+  if (typeof window === 'undefined') return;
+  
   const fullUrl = data.url
     ? `${window.location.origin}${data.url}`
     : window.location.href;

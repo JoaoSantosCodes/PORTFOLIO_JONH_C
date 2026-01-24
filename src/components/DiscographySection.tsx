@@ -53,7 +53,7 @@ const DiscographySection = () => {
                 {albums[0]?.year || '2024'}
               </span>
               <h3 className="font-serif text-3xl text-gold-gradient mb-2">
-                {albums[0]?.title || 'Trilhas Digitais'}
+                {albums[0]?.tracks[0]?.title || 'Código e Melodia'}
               </h3>
               <p className="text-muted-foreground text-sm mb-6">
                 Uma coleção de trilhas que narram histórias sem palavras
@@ -99,7 +99,12 @@ const DiscographySection = () => {
                   <motion.div
                     className="h-full bg-gradient-to-r from-primary to-gold-dark"
                     animate={isPlaying ? { width: ['0%', '100%'] } : {}}
-                    transition={{ duration: 180, ease: 'linear' }}
+                    transition={{ 
+                      duration: albums[0]?.tracks[0]?.duration 
+                        ? parseInt(albums[0].tracks[0].duration.split(':')[0]) * 60 + parseInt(albums[0].tracks[0].duration.split(':')[1])
+                        : 180, 
+                      ease: 'linear' 
+                    }}
                   />
                 </div>
                 <div className="flex justify-between text-xs text-muted-foreground mt-2 font-mono" aria-label="Tempo da música">
