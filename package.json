@@ -1,7 +1,26 @@
 {
-  "name": "vite_react_shadcn_ts",
+  "name": "portfolio-jonh-c",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Portfolio profissional de Jonh C. - Arquitetura Digital & Criação Artística",
+  "author": "Jonh C.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JoaoSantosCodes/PORTFOLIO_JONH_C.git"
+  },
+  "homepage": "https://github.com/JoaoSantosCodes/PORTFOLIO_JONH_C#readme",
+  "bugs": {
+    "url": "https://github.com/JoaoSantosCodes/PORTFOLIO_JONH_C/issues"
+  },
+  "keywords": [
+    "portfolio",
+    "react",
+    "typescript",
+    "vite",
+    "tailwindcss",
+    "shadcn-ui"
+  ],
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",
