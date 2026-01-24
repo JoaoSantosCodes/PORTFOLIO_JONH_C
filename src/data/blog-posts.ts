@@ -16,6 +16,11 @@ export interface BlogPost {
   slug: string;
   published?: boolean;
   scheduledDate?: string;
+  // SEO fields
+  seoMetaDescription?: string;
+  seoKeywords?: string;
+  seoOgImage?: string;
+  seoTwitterCard?: 'summary' | 'summary_large_image';
 }
 
 /**

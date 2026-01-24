@@ -46,6 +46,10 @@ const PostForm = () => {
     content: '',
     date: new Date().toISOString().split('T')[0],
     category: 'Tecnologia',
+    seoMetaDescription: '',
+    seoKeywords: '',
+    seoOgImage: '',
+    seoTwitterCard: 'summary_large_image',
   });
 
   const [autoSlug, setAutoSlug] = useState(true);
@@ -67,6 +71,10 @@ const PostForm = () => {
           content: post.content,
           date: post.date,
           category: post.category,
+          seoMetaDescription: post.seoMetaDescription || '',
+          seoKeywords: post.seoKeywords || '',
+          seoOgImage: post.seoOgImage || '',
+          seoTwitterCard: post.seoTwitterCard || 'summary_large_image',
         });
         setCustomSlug(post.slug);
         setAutoSlug(false);
@@ -422,6 +430,164 @@ const PostForm = () => {
                       </p>
                     </div>
                   )}
+                </CardContent>
+              </Card>
+
+              {/* SEO Settings */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Configurações SEO</CardTitle>
+                  <p className="text-sm text-muted-foreground">
+                    Personalize as meta tags e informações de compartilhamento social
+                  </p>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <Label htmlFor="seoMetaDescription">
+                      Meta Description (opcional)
+                      <span className="text-xs text-muted-foreground ml-2">
+                        {formData.seoMetaDescription.length}/160 caracteres
+                      </span>
+                    </Label>
+                    <Textarea
+                      id="seoMetaDescription"
+                      value={formData.seoMetaDescription}
+                      onChange={(e) => {
+                        const value = e.target.value.slice(0, 160);
+                        setFormData((prev) => ({ ...prev, seoMetaDescription: value }));
+                      }}
+                      placeholder="Descrição otimizada para SEO (usada se não fornecer, será o excerpt)"
+                      rows={3}
+                      className="mt-1"
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Se deixado em branco, será usado o excerpt do post
+                    </p>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="seoKeywords">Keywords (opcional)</Label>
+                    <Input
+                      id="seoKeywords"
+                      value={formData.seoKeywords}
+                      onChange={(e) => setFormData((prev) => ({ ...prev, seoKeywords: e.target.value }))}
+                      placeholder="palavra-chave1, palavra-chave2, palavra-chave3"
+                      className="mt-1"
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Separe as palavras-chave por vírgula
+                    </p>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="seoOgImage">Imagem Open Graph (opcional)</Label>
+                    <Input
+                      id="seoOgImage"
+                      type="url"
+                      value={formData.seoOgImage}
+                      onChange={(e) => setFormData((prev) => ({ ...prev, seoOgImage: e.target.value }))}
+                      placeholder="https://exemplo.com/imagem.jpg"
+                      className="mt-1"
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      URL da imagem para compartilhamento em redes sociais (1200x630px recomendado)
+                    </p>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="seoTwitterCard">Tipo de Card Twitter</Label>
+                    <Select
+                      value={formData.seoTwitterCard}
+                      onValueChange={(value) => setFormData((prev) => ({ ...prev, seoTwitterCard: value as 'summary' | 'summary_large_image' }))}
+                    >
+                      <SelectTrigger className="mt-1">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="summary">Summary (pequeno)</SelectItem>
+                        <SelectItem value="summary_large_image">Summary Large Image (grande)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* SEO Settings */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Configurações SEO</CardTitle>
+                  <p className="text-sm text-muted-foreground">
+                    Personalize as meta tags e informações de compartilhamento social
+                  </p>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <Label htmlFor="seoMetaDescription">
+                      Meta Description (opcional)
+                      <span className="text-xs text-muted-foreground ml-2">
+                        {formData.seoMetaDescription?.length || 0}/160 caracteres
+                      </span>
+                    </Label>
+                    <Textarea
+                      id="seoMetaDescription"
+                      value={formData.seoMetaDescription || ''}
+                      onChange={(e) => {
+                        const value = e.target.value.slice(0, 160);
+                        setFormData((prev) => ({ ...prev, seoMetaDescription: value }));
+                      }}
+                      placeholder="Descrição otimizada para SEO (se não fornecer, será usado o excerpt)"
+                      rows={3}
+                      className="mt-1"
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Se deixado em branco, será usado o excerpt do post
+                    </p>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="seoKeywords">Keywords (opcional)</Label>
+                    <Input
+                      id="seoKeywords"
+                      value={formData.seoKeywords || ''}
+                      onChange={(e) => setFormData((prev) => ({ ...prev, seoKeywords: e.target.value }))}
+                      placeholder="palavra-chave1, palavra-chave2, palavra-chave3"
+                      className="mt-1"
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Separe as palavras-chave por vírgula
+                    </p>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="seoOgImage">Imagem Open Graph (opcional)</Label>
+                    <Input
+                      id="seoOgImage"
+                      type="url"
+                      value={formData.seoOgImage || ''}
+                      onChange={(e) => setFormData((prev) => ({ ...prev, seoOgImage: e.target.value }))}
+                      placeholder="https://exemplo.com/imagem.jpg"
+                      className="mt-1"
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      URL da imagem para compartilhamento em redes sociais (1200x630px recomendado)
+                    </p>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="seoTwitterCard">Tipo de Card Twitter</Label>
+                    <Select
+                      value={formData.seoTwitterCard || 'summary_large_image'}
+                      onValueChange={(value) => setFormData((prev) => ({ ...prev, seoTwitterCard: value as 'summary' | 'summary_large_image' }))}
+                    >
+                      <SelectTrigger className="mt-1">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="summary">Summary (pequeno)</SelectItem>
+                        <SelectItem value="summary_large_image">Summary Large Image (grande)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </CardContent>
               </Card>
 

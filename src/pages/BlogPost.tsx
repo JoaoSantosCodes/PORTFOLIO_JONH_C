@@ -27,14 +27,33 @@ const BlogPost = () => {
       const imageMatch = post.content.match(/<img[^>]+src=["']([^"']+)["']/i);
       const ogImage = imageMatch ? imageMatch[1] : undefined;
 
+      // Use custom SEO fields if available, otherwise fallback to defaults
+      const metaDescription = post.seoMetaDescription || post.excerpt || post.content.replace(/<[^>]*>/g, '').substring(0, 160);
+      const keywords = post.seoKeywords || `blog, ${post.category.toLowerCase()}, ${post.title}`;
+      const ogImage = post.seoOgImage || (imageMatch ? imageMatch[1] : undefined);
+
       setPageSEO({
         title: `${post.title} | Blog Jonh C.`,
-        description: post.excerpt || post.content.replace(/<[^>]*>/g, '').substring(0, 160),
+        description: metaDescription,
         url: `/blog/${post.slug}`,
         type: 'article',
-        keywords: `blog, ${post.category.toLowerCase()}, ${post.title}`,
+        keywords,
         image: ogImage,
       });
+
+      // Update Twitter Card type if custom
+      if (post.seoTwitterCard) {
+        const updateTwitterCard = (card: string) => {
+          let element = document.querySelector('meta[name="twitter:card"]');
+          if (!element) {
+            element = document.createElement('meta');
+            element.setAttribute('name', 'twitter:card');
+            document.head.appendChild(element);
+          }
+          element.setAttribute('content', card);
+        };
+        updateTwitterCard(post.seoTwitterCard);
+      }
 
       // Add article structured data
       const articleSchema = {
