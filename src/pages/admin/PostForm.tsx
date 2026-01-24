@@ -1,5 +1,5 @@
-import { useState, useEffect, FormEvent, lazy, Suspense } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useState, lazy, Suspense } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Save, Eye, EyeOff, Code } from 'lucide-react';
 import ProtectedRoute from '@/components/admin/ProtectedRoute';
@@ -23,271 +23,59 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { getBlogPostBySlug, saveBlogPost, generateSlug, calculateReadTime, getAllBlogPosts } from '@/lib/blog-storage';
-import { validateBlogPost, validateSlug } from '@/lib/validation';
-import { saveDraft, loadDraft, clearDraft } from '@/lib/auto-save';
-import { trackFormSubmission, trackButtonClick } from '@/lib/analytics';
-import { sanitizeHTML } from '@/lib/html-sanitizer';
+import { generateSlug } from '@/lib/blog-storage';
+import { trackButtonClick } from '@/lib/analytics';
 import MediaManager from '@/components/admin/MediaManager';
 import { FormError } from '@/components/ui/form-error';
-import { validateImageURL, sanitizeURL } from '@/lib/url-validation';
-import type { BlogPost } from '@/data/blog-posts';
-import { toast } from 'sonner';
+import { usePostForm } from '@/hooks/use-post-form';
+import { useEditor } from '@/contexts/EditorContext';
 
 /**
  * Post Form Component
  * 
  * Form for creating and editing blog posts.
+ * Uses the usePostForm hook for modularized logic.
  */
 const PostForm = () => {
-  const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const isEditing = !!slug;
+  const { insertImage } = useEditor();
 
-  const [formData, setFormData] = useState<Omit<BlogPost, 'id' | 'slug' | 'readTime'>>({
-    title: '',
-    excerpt: '',
-    content: '',
-    date: new Date().toISOString().split('T')[0],
-    category: 'Tecnologia',
-    seoMetaDescription: '',
-    seoKeywords: '',
-    seoOgImage: '',
-    seoTwitterCard: 'summary_large_image',
-  });
+  // Use the custom hook for all form logic
+  const {
+    formData,
+    setFormData,
+    autoSlug,
+    setAutoSlug,
+    customSlug,
+    setCustomSlug,
+    loading,
+    errors,
+    published,
+    setPublished,
+    scheduledDate,
+    setScheduledDate,
+    isEditing,
+    isSaving,
+    isSaved,
+    handleSubmit,
+    handleTitleChange,
+    handleContentChange,
+    handleExcerptChange,
+  } = usePostForm();
 
-  const [autoSlug, setAutoSlug] = useState(true);
-  const [customSlug, setCustomSlug] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  // UI-specific state (not related to form logic)
   const [showPreview, setShowPreview] = useState(false);
   const [showMediaManager, setShowMediaManager] = useState(false);
-  const { insertImage } = useEditor();
   const [editorMode, setEditorMode] = useState<'rich' | 'html'>('rich');
-  const [published, setPublished] = useState(true);
-  const [scheduledDate, setScheduledDate] = useState<string>('');
-
-  useEffect(() => {
-    if (isEditing && slug) {
-      const post = getBlogPostBySlug(slug);
-      if (post) {
-        setFormData({
-          title: post.title,
-          excerpt: post.excerpt,
-          content: post.content,
-          date: post.date,
-          category: post.category,
-          seoMetaDescription: post.seoMetaDescription || '',
-          seoKeywords: post.seoKeywords || '',
-          seoOgImage: post.seoOgImage || '',
-          seoTwitterCard: post.seoTwitterCard || 'summary_large_image',
-        });
-        setCustomSlug(post.slug);
-        setAutoSlug(false);
-        setPublished(post.published !== false);
-        setScheduledDate(post.scheduledDate || '');
-      } else {
-        toast.error('Post não encontrado');
-        navigate('/admin');
-      }
-    } else {
-      // Try to load draft for new post
-      const draft = loadDraft(null);
-      if (draft) {
-        setFormData({
-          title: draft.title,
-          excerpt: draft.excerpt,
-          content: draft.content,
-          date: draft.date,
-          category: draft.category,
-        });
-        if (draft.customSlug) {
-          setCustomSlug(draft.customSlug);
-          setAutoSlug(false);
-        }
-        toast.info('Rascunho recuperado automaticamente');
-      }
-    }
-  }, [isEditing, slug, navigate]);
-
-  // Auto-save draft every 30 seconds
-  useEffect(() => {
-    if (!formData.title && !formData.content) return;
-
-    const autoSaveInterval = setInterval(() => {
-      setIsSaving(true);
-      const finalSlug = autoSlug ? generateSlug(formData.title) : customSlug;
-      saveDraft(isEditing ? slug || null : null, {
-        ...formData,
-        customSlug: autoSlug ? undefined : customSlug,
-      });
-      setIsSaving(false);
-      setIsSaved(true);
-      setTimeout(() => setIsSaved(false), 2000);
-    }, 30000); // 30 seconds
-
-    return () => clearInterval(autoSaveInterval);
-  }, [formData, customSlug, autoSlug, isEditing, slug]);
-
-  // Real-time validation
-  const validateField = (field: string, value: string) => {
-    const validation = validateBlogPost({
-      title: field === 'title' ? value : formData.title,
-      slug: field === 'slug' ? value : (autoSlug ? generateSlug(formData.title) : customSlug),
-      excerpt: field === 'excerpt' ? value : formData.excerpt,
-      content: field === 'content' ? value : formData.content,
-      date: formData.date,
-      category: formData.category,
-    });
-
-    if (validation.errors[field]) {
-      setErrors((prev) => ({ ...prev, [field]: validation.errors[field] }));
-    } else {
-      setErrors((prev) => {
-        const newErrors = { ...prev };
-        delete newErrors[field];
-        return newErrors;
-      });
-    }
-  };
-
-  const handleTitleChange = (title: string) => {
-    setFormData((prev) => ({ ...prev, title }));
-    if (autoSlug) {
-      const newSlug = generateSlug(title);
-      setCustomSlug(newSlug);
-      // Validate slug if auto-generated
-      if (title.trim().length >= 3) {
-        validateField('slug', newSlug);
-      }
-    }
-    // Validate title in real-time (debounced)
-    if (title.trim().length > 0) {
-      validateField('title', title);
-    } else {
-      setErrors((prev) => {
-        const newErrors = { ...prev };
-        delete newErrors.title;
-        return newErrors;
-      });
-    }
-  };
-
-  const handleContentChange = (content: string) => {
-    setFormData((prev) => ({ ...prev, content }));
-    // Validate content in real-time (only if user has started typing)
-    if (content.trim().length > 0) {
-      validateField('content', content);
-    } else {
-      setErrors((prev) => {
-        const newErrors = { ...prev };
-        delete newErrors.content;
-        return newErrors;
-      });
-    }
-  };
-
-  const handleExcerptChange = (excerpt: string) => {
-    setFormData((prev) => ({ ...prev, excerpt }));
-    // Validate excerpt in real-time
-    if (excerpt.trim().length > 0) {
-      validateField('excerpt', excerpt);
-    } else {
-      setErrors((prev) => {
-        const newErrors = { ...prev };
-        delete newErrors.excerpt;
-        return newErrors;
-      });
-    }
-  };
-
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setErrors({});
-    setLoading(true);
-
-    try {
-      const finalSlug = autoSlug ? generateSlug(formData.title) : customSlug;
-
-      // Validate slug uniqueness (if editing, allow same slug)
-      if (!isEditing || (isEditing && slug !== finalSlug)) {
-        const existingPosts = getAllBlogPosts();
-        const slugExists = existingPosts.some((p) => p.slug === finalSlug);
-        if (slugExists) {
-          setErrors({ slug: 'Esta URL já está em uso. Escolha outra.' });
-          setLoading(false);
-          return;
-        }
-      }
-
-      // Validate all fields
-      const validation = validateBlogPost({
-        title: formData.title,
-        slug: finalSlug,
-        excerpt: formData.excerpt,
-        content: formData.content,
-        date: formData.date,
-        category: formData.category,
-      });
-
-      if (!validation.valid) {
-        setErrors(validation.errors);
-        toast.error('Por favor, corrija os erros no formulário');
-        setLoading(false);
-        return;
-      }
-
-      // Validate SEO image URL if provided
-      if (formData.seoOgImage) {
-        const imageValidation = validateImageURL(formData.seoOgImage);
-        if (!imageValidation.valid) {
-          setErrors({ ...errors, seoOgImage: imageValidation.error });
-          toast.error('Por favor, corrija o erro na URL da imagem');
-          setLoading(false);
-          return;
-        }
-      }
-
-      const readTime = calculateReadTime(formData.content);
-
-      // Sanitize HTML content before saving
-      const sanitizedContent = sanitizeHTML(formData.content);
-
-      const post: BlogPost = {
-        id: isEditing && slug ? getBlogPostBySlug(slug)?.id || Date.now().toString() : Date.now().toString(),
-        ...formData,
-        content: sanitizedContent,
-        slug: finalSlug,
-        readTime,
-      };
-
-      saveBlogPost(post);
-      
-      // Clear draft after successful save
-      clearDraft(isEditing ? slug || null : null);
-      
-      trackFormSubmission(isEditing ? 'edit_post' : 'create_post', true);
-      
-      toast.success(isEditing ? 'Post atualizado com sucesso!' : 'Post criado com sucesso!', {
-        description: published 
-          ? 'O post está visível no blog' 
-          : scheduledDate 
-            ? `Será publicado em ${new Date(scheduledDate).toLocaleString('pt-BR')}`
-            : 'Salvo como rascunho',
-      });
-      navigate('/admin');
-    } catch (error) {
-      toast.error('Erro ao salvar post');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handlePreview = () => {
     const finalSlug = autoSlug ? generateSlug(formData.title) : customSlug;
     trackButtonClick('preview_post', '/admin/posts');
     window.open(`/blog/${finalSlug}`, '_blank');
+  };
+
+  const handleImageButtonClick = () => {
+    setShowMediaManager(true);
   };
 
   return (

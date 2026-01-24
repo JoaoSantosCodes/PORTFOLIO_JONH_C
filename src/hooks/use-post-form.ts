@@ -40,6 +40,8 @@ interface UsePostFormReturn {
   scheduledDate: string;
   setScheduledDate: (value: string) => void;
   isEditing: boolean;
+  isSaving: boolean;
+  isSaved: boolean;
   handleSubmit: (e: React.FormEvent) => Promise<void>;
   handleTitleChange: (title: string) => void;
   handleContentChange: (content: string) => void;
@@ -74,6 +76,8 @@ export const usePostForm = (options?: UsePostFormOptions): UsePostFormReturn => 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [published, setPublished] = useState(true);
   const [scheduledDate, setScheduledDate] = useState<string>('');
+  const [isSaving, setIsSaving] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
 
   // Load post data when editing
   useEffect(() => {
@@ -124,16 +128,20 @@ export const usePostForm = (options?: UsePostFormOptions): UsePostFormReturn => 
 
   // Auto-save draft
   useEffect(() => {
+    if (!formData.title && !formData.content) return;
+
     const autoSaveInterval = setInterval(() => {
-      if (formData.title || formData.content) {
-        const draft = {
-          ...formData,
-          slug: autoSlug ? generateSlug(formData.title) : customSlug,
-          published,
-          scheduledDate,
-        };
-        saveDraft(isEditing ? slug || null : null, draft);
-      }
+      setIsSaving(true);
+      const draft = {
+        ...formData,
+        slug: autoSlug ? generateSlug(formData.title) : customSlug,
+        published,
+        scheduledDate,
+      };
+      saveDraft(isEditing ? slug || null : null, draft);
+      setIsSaving(false);
+      setIsSaved(true);
+      setTimeout(() => setIsSaved(false), 2000);
     }, 30000); // Auto-save every 30 seconds
 
     return () => clearInterval(autoSaveInterval);
@@ -305,6 +313,8 @@ export const usePostForm = (options?: UsePostFormOptions): UsePostFormReturn => 
     scheduledDate,
     setScheduledDate,
     isEditing,
+    isSaving,
+    isSaved,
     handleSubmit,
     handleTitleChange,
     handleContentChange,
