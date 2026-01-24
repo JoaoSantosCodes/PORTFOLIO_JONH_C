@@ -55,14 +55,37 @@ class ErrorBoundary extends Component<Props, State> {
     };
   }
 
-  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    // Log error to error reporting service
-    if (import.meta.env.DEV) {
-      console.error('ErrorBoundary caught an error:', error, errorInfo);
-    }
-    // Em produção, enviar para serviço de monitoramento (ex: Sentry)
-    // errorReportingService.captureException(error, { extra: errorInfo });
-  }
+         componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+           // Log error to error reporting service
+           if (import.meta.env.DEV) {
+             console.error('ErrorBoundary caught an error:', error, errorInfo);
+           }
+           
+           // Em produção, enviar para serviço de monitoramento
+           if (import.meta.env.PROD) {
+             // Uncomment and configure when ready to use error tracking
+             // Example with Sentry:
+             // import * as Sentry from '@sentry/react';
+             // Sentry.captureException(error, {
+             //   contexts: {
+             //     react: {
+             //       componentStack: errorInfo.componentStack,
+             //     },
+             //   },
+             // });
+             
+             // Example with custom error reporting:
+             // fetch('/api/errors', {
+             //   method: 'POST',
+             //   body: JSON.stringify({
+             //     error: error.message,
+             //     stack: error.stack,
+             //     componentStack: errorInfo.componentStack,
+             //   }),
+             //   headers: { 'Content-Type': 'application/json' },
+             // });
+           }
+         }
 
   handleReset = () => {
     this.setState({

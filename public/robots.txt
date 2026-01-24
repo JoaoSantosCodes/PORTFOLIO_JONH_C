@@ -2,8 +2,8 @@
 User-agent: *
 Allow: /
 
-# Sitemap (quando disponível)
-# Sitemap: https://yourdomain.com/sitemap.xml
+# Sitemap
+Sitemap: https://joaosantoscodes.github.io/PORTFOLIO_JONH_C/sitemap.xml
 
 # Disallow admin or private areas if any
 # Disallow: /admin/

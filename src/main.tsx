@@ -2,9 +2,17 @@ import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
 import { injectStructuredData } from "./lib/structured-data.ts";
+import { reportWebVitals } from "./lib/web-vitals.ts";
+import { initErrorTracking } from "./lib/error-tracking.ts";
+
+// Initialize error tracking
+initErrorTracking();
 
 // Inject structured data for SEO
 injectStructuredData();
+
+// Report Web Vitals
+reportWebVitals();
 
 // Register service worker for PWA
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
