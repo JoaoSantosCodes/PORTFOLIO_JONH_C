@@ -7,7 +7,7 @@ import SkipToContent from '@/components/SkipToContent';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import ShareButtons from '@/components/blog/ShareButtons';
 import { setPageSEO } from '@/lib/seo';
-import { getBlogPostBySlug } from '@/data/blog-posts';
+import { getBlogPostBySlug as getBlogPostBySlugStorage } from '@/lib/blog-storage';
 import NotFound from './NotFound';
 
 /**
@@ -19,7 +19,7 @@ import NotFound from './NotFound';
  */
 const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
-  const post = slug ? getBlogPostBySlug(slug) : null;
+  const post = slug ? getBlogPostBySlugStorage(slug) : null;
 
   useEffect(() => {
     if (post) {

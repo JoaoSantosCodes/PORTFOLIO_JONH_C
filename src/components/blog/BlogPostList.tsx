@@ -1,13 +1,11 @@
 import { motion } from 'framer-motion';
-import { memo, useState } from 'react';
+import { memo, useState, useEffect } from 'react';
 import { Calendar, Clock, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import BlogSearch from './BlogSearch';
 import { BlogPostListSkeleton } from './BlogPostSkeleton';
-import { getAllBlogPosts, type BlogPost } from '@/data/blog-posts';
-
-// Get blog posts from centralized data
-const blogPosts = getAllBlogPosts();
+import { getAllBlogPosts as getAllBlogPostsStorage } from '@/lib/blog-storage';
+import type { BlogPost } from '@/data/blog-posts';
 
 /**
  * BlogPostList Component
@@ -18,7 +16,16 @@ const blogPosts = getAllBlogPosts();
  * @returns List of blog post cards
  */
 const BlogPostList = memo(() => {
-  const [filteredPosts, setFilteredPosts] = useState(blogPosts);
+  const [blogPosts, setBlogPosts] = useState<Omit<BlogPost, 'content'>[]>([]);
+  const [filteredPosts, setFilteredPosts] = useState<Omit<BlogPost, 'content'>[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const posts = getAllBlogPostsStorage();
+    setBlogPosts(posts);
+    setFilteredPosts(posts);
+    setLoading(false);
+  }, []);
 
   return (
     <div className="space-y-8">

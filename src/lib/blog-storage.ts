@@ -1,0 +1,130 @@
+/**
+ * Blog Storage
+ * 
+ * Manages blog posts storage (localStorage + API ready)
+ */
+
+import type { BlogPost } from '@/data/blog-posts';
+import { blogPostsList, blogPosts } from '@/data/blog-posts';
+
+const STORAGE_KEY = 'blog_posts_custom';
+const STORAGE_KEY_FULL = 'blog_posts_full_custom';
+
+/**
+ * Get all blog posts (from localStorage or default data)
+ */
+export const getAllBlogPosts = (): Omit<BlogPost, 'content'>[] => {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored) {
+      return JSON.parse(stored);
+    }
+  } catch (error) {
+    console.error('Error loading blog posts from storage:', error);
+  }
+  return blogPostsList;
+};
+
+/**
+ * Get blog post by slug (from localStorage or default data)
+ */
+export const getBlogPostBySlug = (slug: string): BlogPost | null => {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY_FULL);
+    if (stored) {
+      const posts: Record<string, BlogPost> = JSON.parse(stored);
+      if (posts[slug]) {
+        return posts[slug];
+      }
+    }
+  } catch (error) {
+    console.error('Error loading blog post from storage:', error);
+  }
+  return blogPosts[slug] || null;
+};
+
+/**
+ * Save blog post
+ */
+export const saveBlogPost = (post: BlogPost): void => {
+  try {
+    // Save to list (without content)
+    const list = getAllBlogPosts();
+    const existingIndex = list.findIndex((p) => p.id === post.id);
+    const postWithoutContent: Omit<BlogPost, 'content'> = {
+      id: post.id,
+      title: post.title,
+      excerpt: post.excerpt,
+      date: post.date,
+      readTime: post.readTime,
+      category: post.category,
+      slug: post.slug,
+    };
+
+    if (existingIndex >= 0) {
+      list[existingIndex] = postWithoutContent;
+    } else {
+      list.push(postWithoutContent);
+    }
+
+    // Sort by date (newest first)
+    list.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+
+    // Save full post (with content)
+    const storedFull = localStorage.getItem(STORAGE_KEY_FULL);
+    const fullPosts: Record<string, BlogPost> = storedFull ? JSON.parse(storedFull) : {};
+    fullPosts[post.slug] = post;
+    localStorage.setItem(STORAGE_KEY_FULL, JSON.stringify(fullPosts));
+  } catch (error) {
+    console.error('Error saving blog post:', error);
+    throw error;
+  }
+};
+
+/**
+ * Delete blog post
+ */
+export const deleteBlogPost = (slug: string): void => {
+  try {
+    // Remove from list
+    const list = getAllBlogPosts();
+    const filtered = list.filter((p) => p.slug !== slug);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
+
+    // Remove from full posts
+    const storedFull = localStorage.getItem(STORAGE_KEY_FULL);
+    if (storedFull) {
+      const fullPosts: Record<string, BlogPost> = JSON.parse(storedFull);
+      delete fullPosts[slug];
+      localStorage.setItem(STORAGE_KEY_FULL, JSON.stringify(fullPosts));
+    }
+  } catch (error) {
+    console.error('Error deleting blog post:', error);
+    throw error;
+  }
+};
+
+/**
+ * Generate slug from title
+ */
+export const generateSlug = (title: string): string => {
+  return title
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '') // Remove accents
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+};
+
+/**
+ * Calculate read time from content
+ */
+export const calculateReadTime = (content: string): string => {
+  const wordsPerMinute = 200;
+  const text = content.replace(/<[^>]*>/g, ''); // Remove HTML tags
+  const wordCount = text.split(/\s+/).length;
+  const minutes = Math.ceil(wordCount / wordsPerMinute);
+  return `${minutes} min`;
+};
