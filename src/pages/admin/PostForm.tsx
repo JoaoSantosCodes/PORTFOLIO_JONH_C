@@ -459,9 +459,7 @@ const PostForm = () => {
                           <AlertDescription>{errors.content}</AlertDescription>
                         </Alert>
                       )}
-                      <p className="text-xs text-muted-foreground mt-2">
-                        {formData.content.replace(/<[^>]*>/g, '').length} caracteres (sem HTML)
-                      </p>
+                      <EditorStats content={formData.content} />
                     </div>
                   ) : (
                     <div>
@@ -481,9 +479,7 @@ const PostForm = () => {
                           <AlertDescription>{errors.content}</AlertDescription>
                         </Alert>
                       )}
-                      <p className="text-xs text-muted-foreground mt-2">
-                        {formData.content.replace(/<[^>]*>/g, '').length} caracteres (sem HTML)
-                      </p>
+                      <EditorStats content={formData.content} />
                     </div>
                   )}
                 </CardContent>

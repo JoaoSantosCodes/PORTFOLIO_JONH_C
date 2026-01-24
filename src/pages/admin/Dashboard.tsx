@@ -86,6 +86,24 @@ const Dashboard = () => {
     toast.success('Rascunho excluído');
   };
 
+  const handleExport = () => {
+    try {
+      const json = exportBlogPosts();
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `blog-posts-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast.success('Posts exportados com sucesso');
+    } catch (error) {
+      toast.error('Erro ao exportar posts');
+    }
+  };
+
   // Filter posts
   const filteredPosts = useMemo(() => {
     let filtered = [...posts];
@@ -197,10 +215,12 @@ const Dashboard = () => {
               <p className="text-muted-foreground">Gerencie seus artigos e publicações</p>
             </div>
             <div className="flex items-center gap-2">
-              <Button variant="outline" onClick={handleExport}>
-                <Download className="w-4 h-4 mr-2" />
-                Exportar
-              </Button>
+              {posts.length > 0 && (
+                <Button variant="outline" onClick={handleExport}>
+                  <Download className="w-4 h-4 mr-2" />
+                  Exportar
+                </Button>
+              )}
               <Link to="/admin/posts/new">
                 <Button>
                   <Plus className="w-4 h-4 mr-2" />
