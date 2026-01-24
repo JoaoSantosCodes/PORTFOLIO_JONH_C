@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { FileText, Eye, EyeOff, Calendar } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { StatCard } from './StatCard';
 import type { BlogPost } from '@/data/blog-posts';
 
 interface PostStatsProps {
@@ -11,6 +11,7 @@ interface PostStatsProps {
  * Post Stats Component
  * 
  * Displays statistics about blog posts.
+ * Uses StatCard component for better accessibility and reusability.
  */
 const PostStats = ({ posts }: PostStatsProps) => {
   const stats = useMemo(() => {
@@ -27,50 +28,48 @@ const PostStats = ({ posts }: PostStatsProps) => {
   }, [posts]);
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Total de Posts</CardTitle>
-          <FileText className="h-4 w-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold">{stats.total}</div>
-          <p className="text-xs text-muted-foreground">Todos os posts</p>
-        </CardContent>
-      </Card>
+    <div 
+      className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8"
+      role="group"
+      aria-label="Estatísticas de posts do blog"
+    >
+      <StatCard
+        title="Total de Posts"
+        value={stats.total}
+        description="Todos os posts"
+        icon={FileText}
+        iconAriaLabel="Ícone de documento"
+        valueAriaLabel={`Total de ${stats.total} posts`}
+      />
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Publicados</CardTitle>
-          <Eye className="h-4 w-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold text-primary">{stats.published}</div>
-          <p className="text-xs text-muted-foreground">Visíveis no blog</p>
-        </CardContent>
-      </Card>
+      <StatCard
+        title="Publicados"
+        value={stats.published}
+        description="Visíveis no blog"
+        icon={Eye}
+        iconAriaLabel="Ícone de olho"
+        valueAriaLabel={`${stats.published} posts publicados`}
+        className="[&>div>div]:text-primary"
+      />
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Rascunhos</CardTitle>
-          <EyeOff className="h-4 w-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold text-yellow-500">{stats.drafts}</div>
-          <p className="text-xs text-muted-foreground">Não publicados</p>
-        </CardContent>
-      </Card>
+      <StatCard
+        title="Rascunhos"
+        value={stats.drafts}
+        description="Não publicados"
+        icon={EyeOff}
+        iconAriaLabel="Ícone de olho fechado"
+        valueAriaLabel={`${stats.drafts} rascunhos`}
+        className="[&>div>div]:text-yellow-500"
+      />
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Este Mês</CardTitle>
-          <Calendar className="h-4 w-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold">{stats.thisMonth}</div>
-          <p className="text-xs text-muted-foreground">Publicados este mês</p>
-        </CardContent>
-      </Card>
+      <StatCard
+        title="Este Mês"
+        value={stats.thisMonth}
+        description="Publicados este mês"
+        icon={Calendar}
+        iconAriaLabel="Ícone de calendário"
+        valueAriaLabel={`${stats.thisMonth} posts publicados este mês`}
+      />
     </div>
   );
 };

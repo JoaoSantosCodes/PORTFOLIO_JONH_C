@@ -52,38 +52,58 @@ const BlogPostCard = memo(({ post, searchQuery, index }: BlogPostCardProps) => {
       animate={itemVariants.animate}
       transition={{ duration: 0.5, delay: index * 0.05 }}
       className="premium-card p-6 group hover:border-primary/30 transition-all duration-300"
+      aria-labelledby={`post-title-${post.id}`}
+      aria-describedby={`post-excerpt-${post.id}`}
     >
       <div className="flex items-start justify-between gap-4 mb-4">
-        <span className="px-3 py-1 rounded-full text-xs font-mono bg-primary/10 text-primary border border-primary/20">
+        <span 
+          className="px-3 py-1 rounded-full text-xs font-mono bg-primary/10 text-primary border border-primary/20"
+          aria-label={`Categoria: ${post.category}`}
+        >
           {post.category}
         </span>
-        <div className="flex items-center gap-4 text-xs text-muted-foreground">
-          <div className="flex items-center gap-1.5">
+        <div 
+          className="flex items-center gap-4 text-xs text-muted-foreground"
+          role="group"
+          aria-label="Informações do post"
+        >
+          <div className="flex items-center gap-1.5" aria-label={`Data de publicação: ${formattedDate}`}>
             <Calendar size={14} aria-hidden="true" />
-            <span>{formattedDate}</span>
+            <time dateTime={post.date}>{formattedDate}</time>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5" aria-label={`Tempo de leitura: ${post.readTime} minutos`}>
             <Clock size={14} aria-hidden="true" />
-            <span>{post.readTime}</span>
+            <span>{post.readTime} min</span>
           </div>
         </div>
       </div>
 
-      <h2 className="font-serif text-2xl text-gold-gradient mb-3 group-hover:text-gold-light transition-colors">
+      <h2 
+        id={`post-title-${post.id}`}
+        className="font-serif text-2xl text-gold-gradient mb-3 group-hover:text-gold-light transition-colors"
+      >
         {highlightedTitle}
       </h2>
 
-      <p className="text-muted-foreground mb-6 leading-relaxed">
+      <p 
+        id={`post-excerpt-${post.id}`}
+        className="text-muted-foreground mb-6 leading-relaxed"
+      >
         {highlightedExcerpt}
       </p>
 
       <Link
         to={`/blog/${post.slug}`}
         className="inline-flex items-center gap-2 text-primary hover:text-gold-light transition-colors group/link"
-        aria-label={`Ler artigo: ${post.title}`}
+        aria-label={`Ler artigo completo: ${post.title}`}
+        aria-describedby={`post-excerpt-${post.id}`}
       >
         <span className="font-medium">Ler mais</span>
-        <ArrowRight size={16} className="group-hover/link:translate-x-1 transition-transform" aria-hidden="true" />
+        <ArrowRight 
+          size={16} 
+          className="group-hover/link:translate-x-1 transition-transform" 
+          aria-hidden="true" 
+        />
       </Link>
     </motion.article>
   );
