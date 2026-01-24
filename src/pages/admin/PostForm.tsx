@@ -1,10 +1,14 @@
-import { useState, useEffect, FormEvent } from 'react';
+import { useState, useEffect, FormEvent, lazy, Suspense } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Save, Eye, EyeOff, Code } from 'lucide-react';
 import ProtectedRoute from '@/components/admin/ProtectedRoute';
 import PostPreview from '@/components/admin/PostPreview';
-import RichTextEditor from '@/components/admin/RichTextEditor';
+import SaveIndicator from '@/components/admin/SaveIndicator';
+import LoadingFallback from '@/components/LoadingFallback';
+
+// Lazy load Rich Text Editor for better performance
+const RichTextEditor = lazy(() => import('@/components/admin/RichTextEditor'));
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -96,11 +100,15 @@ const PostForm = () => {
     if (!formData.title && !formData.content) return;
 
     const autoSaveInterval = setInterval(() => {
+      setIsSaving(true);
       const finalSlug = autoSlug ? generateSlug(formData.title) : customSlug;
       saveDraft(isEditing ? slug || null : null, {
         ...formData,
         customSlug: autoSlug ? undefined : customSlug,
       });
+      setIsSaving(false);
+      setIsSaved(true);
+      setTimeout(() => setIsSaved(false), 2000);
     }, 30000); // 30 seconds
 
     return () => clearInterval(autoSaveInterval);
@@ -435,14 +443,16 @@ const PostForm = () => {
                 <CardContent>
                   {editorMode === 'rich' ? (
                     <div>
-                      <RichTextEditor
-                        content={formData.content}
-                        onChange={(content) => {
-                          handleContentChange(content);
-                          if (errors.content) setErrors({ ...errors, content: '' });
-                        }}
-                        placeholder="Digite o conteúdo do post..."
-                      />
+                      <Suspense fallback={<LoadingFallback />}>
+                        <RichTextEditor
+                          content={formData.content}
+                          onChange={(content) => {
+                            handleContentChange(content);
+                            if (errors.content) setErrors({ ...errors, content: '' });
+                          }}
+                          placeholder="Digite o conteúdo do post..."
+                        />
+                      </Suspense>
                       {errors.content && (
                         <Alert variant="destructive" className="mt-2">
                           <AlertDescription>{errors.content}</AlertDescription>
@@ -519,6 +529,9 @@ const PostForm = () => {
           )}
           </div>
         </main>
+
+        {/* Save Indicator */}
+        <SaveIndicator isSaving={isSaving} isSaved={isSaved} />
       </div>
     </ProtectedRoute>
   );

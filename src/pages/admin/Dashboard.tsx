@@ -1,12 +1,21 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Plus, Edit, Trash2, LogOut, FileText, Calendar, Clock, Eye, EyeOff } from 'lucide-react';
+import { Plus, Edit, Trash2, LogOut, FileText, Calendar, Clock, Eye, EyeOff, Search, Filter } from 'lucide-react';
 import { useAdmin } from '@/contexts/AdminContext';
 import ProtectedRoute from '@/components/admin/ProtectedRoute';
 import DeleteConfirmDialog from '@/components/admin/DeleteConfirmDialog';
+import PostStats from '@/components/admin/PostStats';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { getAllBlogPosts, deleteBlogPost } from '@/lib/blog-storage';
 import { getAllDrafts, loadDraft, clearDraft } from '@/lib/auto-save';
 import type { BlogPost } from '@/data/blog-posts';
@@ -21,6 +30,9 @@ const Dashboard = () => {
   const [posts, setPosts] = useState<Omit<BlogPost, 'content'>[]>([]);
   const [drafts, setDrafts] = useState<Array<{ slug: string | null; title: string; savedAt: string }>>([]);
   const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
   const [deleteDialog, setDeleteDialog] = useState<{
     open: boolean;
     slug: string | null;
@@ -71,6 +83,42 @@ const Dashboard = () => {
     loadDrafts();
     toast.success('Rascunho excluído');
   };
+
+  // Filter posts
+  const filteredPosts = useMemo(() => {
+    let filtered = [...posts];
+
+    // Search filter
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter(
+        (post) =>
+          post.title.toLowerCase().includes(query) ||
+          post.excerpt.toLowerCase().includes(query) ||
+          post.category.toLowerCase().includes(query)
+      );
+    }
+
+    // Category filter
+    if (categoryFilter !== 'all') {
+      filtered = filtered.filter((post) => post.category === categoryFilter);
+    }
+
+    // Status filter
+    if (statusFilter === 'published') {
+      filtered = filtered.filter((post) => (post as any).published !== false);
+    } else if (statusFilter === 'drafts') {
+      filtered = filtered.filter((post) => (post as any).published === false);
+    }
+
+    return filtered;
+  }, [posts, searchQuery, categoryFilter, statusFilter]);
+
+  // Get unique categories
+  const categories = useMemo(() => {
+    const cats = new Set(posts.map((p) => p.category));
+    return Array.from(cats).sort();
+  }, [posts]);
 
   const handleDeleteClick = (slug: string, title: string) => {
     setDeleteDialog({
@@ -141,6 +189,73 @@ const Dashboard = () => {
             </Link>
           </div>
 
+          {/* Statistics */}
+          {!loading && posts.length > 0 && <PostStats posts={posts} />}
+
+          {/* Search and Filters */}
+          {!loading && posts.length > 0 && (
+            <Card className="mb-8">
+              <CardContent className="pt-6">
+                <div className="grid md:grid-cols-3 gap-4">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <Input
+                      placeholder="Buscar posts..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="pl-10"
+                    />
+                  </div>
+                  <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Todas as categorias" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Todas as categorias</SelectItem>
+                      {categories.map((cat) => (
+                        <SelectItem key={cat} value={cat}>
+                          {cat}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Select value={statusFilter} onValueChange={setStatusFilter}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Todos os status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Todos os status</SelectItem>
+                      <SelectItem value="published">Publicados</SelectItem>
+                      <SelectItem value="drafts">Rascunhos</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                {searchQuery || categoryFilter !== 'all' || statusFilter !== 'all' ? (
+                  <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
+                    <Filter className="w-4 h-4" />
+                    <span>
+                      {filteredPosts.length} {filteredPosts.length === 1 ? 'post encontrado' : 'posts encontrados'}
+                    </span>
+                    {(searchQuery || categoryFilter !== 'all' || statusFilter !== 'all') && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setSearchQuery('');
+                          setCategoryFilter('all');
+                          setStatusFilter('all');
+                        }}
+                        className="ml-auto"
+                      >
+                        Limpar filtros
+                      </Button>
+                    )}
+                  </div>
+                ) : null}
+              </CardContent>
+            </Card>
+          )}
+
           {/* Drafts Section */}
           {drafts.length > 0 && (
             <motion.div
@@ -202,25 +317,33 @@ const Dashboard = () => {
                 </Card>
               ))}
             </div>
-          ) : posts.length === 0 ? (
+          ) : filteredPosts.length === 0 ? (
             <Card>
               <CardContent className="p-12 text-center">
                 <FileText className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
-                <h3 className="font-serif text-xl mb-2">Nenhum post encontrado</h3>
+                <h3 className="font-serif text-xl mb-2">
+                  {searchQuery || categoryFilter !== 'all' || statusFilter !== 'all'
+                    ? 'Nenhum post encontrado'
+                    : 'Nenhum post encontrado'}
+                </h3>
                 <p className="text-muted-foreground mb-6">
-                  Comece criando seu primeiro post do blog
+                  {searchQuery || categoryFilter !== 'all' || statusFilter !== 'all'
+                    ? 'Tente ajustar os filtros de busca'
+                    : 'Comece criando seu primeiro post do blog'}
                 </p>
-                <Link to="/admin/posts/new">
-                  <Button>
-                    <Plus className="w-4 h-4 mr-2" />
-                    Criar Primeiro Post
-                  </Button>
-                </Link>
+                {!(searchQuery || categoryFilter !== 'all' || statusFilter !== 'all') && (
+                  <Link to="/admin/posts/new">
+                    <Button>
+                      <Plus className="w-4 h-4 mr-2" />
+                      Criar Primeiro Post
+                    </Button>
+                  </Link>
+                )}
               </CardContent>
             </Card>
           ) : (
             <div className="grid gap-4">
-              {posts.map((post, index) => (
+              {filteredPosts.map((post, index) => (
                 <motion.div
                   key={post.id}
                   initial={{ opacity: 0, y: 20 }}
