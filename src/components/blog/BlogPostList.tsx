@@ -27,6 +27,10 @@ const BlogPostList = memo(() => {
     setLoading(false);
   }, []);
 
+  if (loading) {
+    return <BlogPostListSkeleton />;
+  }
+
   return (
     <div className="space-y-8">
       <motion.div
