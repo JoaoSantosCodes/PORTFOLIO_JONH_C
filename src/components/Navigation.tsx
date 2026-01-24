@@ -1,6 +1,15 @@
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { memo } from 'react';
+import { Sun, Moon, Monitor } from 'lucide-react';
+import { useTheme } from '@/contexts/ThemeContext';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { navItems } from '@/data/navigation';
 
 /**
@@ -12,6 +21,7 @@ import { navItems } from '@/data/navigation';
  */
 const Navigation = memo(() => {
   const location = useLocation();
+  const { theme, resolvedTheme, setTheme } = useTheme();
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-sm border-b border-border">
@@ -56,6 +66,7 @@ const Navigation = memo(() => {
                 </Link>
               );
             })}
+            </div>
           </div>
         </div>
       </div>

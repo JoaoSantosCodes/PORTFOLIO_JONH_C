@@ -68,6 +68,36 @@
     --background: 20 10% 5%;
     --foreground: 40 20% 92%;
   }
+
+  .light {
+    --background: 0 0% 100%;
+    --foreground: 20 10% 10%;
+    
+    --card: 0 0% 98%;
+    --card-foreground: 20 10% 10%;
+    
+    --popover: 0 0% 98%;
+    --popover-foreground: 20 10% 10%;
+    
+    --primary: 38 60% 55%;
+    --primary-foreground: 0 0% 100%;
+    
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 20 10% 10%;
+    
+    --muted: 0 0% 96%;
+    --muted-foreground: 20 10% 40%;
+    
+    --accent: 30 50% 45%;
+    --accent-foreground: 0 0% 100%;
+    
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 0 0% 100%;
+    
+    --border: 0 0% 90%;
+    --input: 0 0% 90%;
+    --ring: 38 60% 55%;
+  }
 }
 
 @layer base {
