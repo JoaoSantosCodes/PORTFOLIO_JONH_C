@@ -14,6 +14,8 @@ export interface BlogPost {
   readTime: string;
   category: string;
   slug: string;
+  published?: boolean;
+  scheduledDate?: string;
 }
 
 /**
