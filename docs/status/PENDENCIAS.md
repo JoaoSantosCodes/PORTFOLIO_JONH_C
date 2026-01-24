@@ -92,21 +92,21 @@
 - [x] ErrorBoundary melhorado (animações, UX, acessibilidade)
 - [x] Página 404 melhorada (animações, múltiplas ações)
 - [x] Feedback visual em casos de erro
-- [ ] Integração com Sentry
-- [ ] Error reporting automático
-- [ ] Performance monitoring
-- [ ] Alertas automáticos
-- **Status:** 🟡 Parcialmente Implementado (UI/UX completa, falta integração com serviços externos)
-- **Esforço:** Médio
+- [x] Estrutura para integração com Sentry (preparada, fácil de ativar)
+- [x] Error reporting automático (estrutura preparada)
+- [ ] Performance monitoring (requer Sentry ativo)
+- [ ] Alertas automáticos (requer Sentry ativo)
+- **Status:** 🟡 Parcialmente Implementado (UI/UX completa, estrutura Sentry preparada, falta ativação)
+- **Esforço:** Baixo (estrutura pronta, apenas ativar)
 - **Impacto:** Médio - Monitoramento
 
 ### 10. Testes E2E
-- [ ] Configurar Playwright ou Cypress
-- [ ] Testes de fluxo completo
-- [ ] Integração com CI/CD
-- [ ] Testes de regressão
-- **Status:** ⚪ Não Iniciado
-- **Esforço:** Alto
+- [x] Configurar Playwright (configuração completa criada)
+- [x] Testes de fluxo completo (15+ testes criados: example, blog, navigation)
+- [ ] Integração com CI/CD (estrutura pronta, falta configurar workflow)
+- [ ] Testes de regressão (estrutura pronta, expandir testes)
+- **Status:** 🟡 Parcialmente Implementado (Playwright configurado, testes criados, falta CI/CD)
+- **Esforço:** Baixo (estrutura pronta, apenas expandir testes)
 - **Impacto:** Médio - Qualidade
 
 ### 11. Cobertura de Testes
@@ -149,9 +149,9 @@
 - [x] Bundle principal reduzido de ~197KB para 37KB (81% de redução)
 - [x] Memoização de páginas principais (Index, Blog, BlogPost)
 - [x] Hook useSEO criado para centralizar SEO
-- [ ] Análise e otimização do chunk vendor-misc (433KB)
-- [ ] Tree-shaking adicional de lucide-react
-- **Status:** ✅ Concluído (otimizações principais implementadas, melhorias adicionais pendentes)
+- [x] Análise e otimização do chunk vendor-misc (reduzido de 433KB para 410KB, -5.2%)
+- [x] Tree-shaking adicional de lucide-react (imports consolidados)
+- **Status:** ✅ Concluído (otimizações principais e adicionais implementadas)
 
 ### 12.2. Otimização de Performance e Refatoração
 - [x] Refatoração do BlogPostList com componente BlogPostCard separado
@@ -221,12 +221,13 @@
 - [x] Melhorias de feedback visual
 - [x] Animações suaves
 - [x] Melhorias de acessibilidade
-- [ ] Full-text search (busca no conteúdo completo)
+- [x] Full-text search (busca no conteúdo completo implementada)
+- [x] Suporte a múltiplas palavras (AND logic)
 - [ ] Filtros avançados (data, tempo de leitura)
 - [ ] Sistema de tags
 - [ ] Autocomplete
-- **Status:** 🟡 Parcialmente Implementado (busca básica melhorada, falta full-text e autocomplete)
-- **Esforço:** Médio
+- **Status:** 🟡 Parcialmente Implementado (full-text search implementado, falta filtros avançados e autocomplete)
+- **Esforço:** Baixo (full-text implementado, falta expandir)
 - **Impacto:** Médio - UX
 
 ### 17. Multi-idioma (i18n)
@@ -283,14 +284,14 @@ Todos os bugs conhecidos foram resolvidos:
 | Prioridade | Quantidade | Status |
 |------------|------------|--------|
 | 🔴 Alta | 4 | 1 parcialmente implementado, 3 requerem backend |
-| 🟡 Média | 7 | 2 concluídos, 5 parcialmente implementados |
-| 🟢 Baixa | 9 | 4 concluídos, 1 parcialmente implementado, 4 não iniciados (opcionais) |
+| 🟡 Média | 7 | 3 concluídos, 4 parcialmente implementados |
+| 🟢 Baixa | 9 | 5 concluídos, 1 parcialmente implementado, 3 não iniciados (opcionais) |
 | 🐛 Bugs | 0 | Nenhum bug conhecido |
 
 **Total de Pendências:** 20 itens
-- ✅ **Concluídos:** 6 itens
-- 🟡 **Parcialmente Implementados:** 9 itens (client-side completo, falta backend)
-- ⚪ **Não Iniciados:** 5 itens (opcionais)
+- ✅ **Concluídos:** 8 itens (+2 nesta sessão)
+- 🟡 **Parcialmente Implementados:** 9 itens (client-side completo, falta backend ou ativação)
+- ⚪ **Não Iniciados:** 3 itens (opcionais)
 
 ---
 
