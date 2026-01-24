@@ -18,7 +18,7 @@ import {
   Undo,
   Redo,
 } from 'lucide-react';
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 
 interface RichTextEditorProps {
   content: string;
@@ -61,6 +61,9 @@ const RichTextEditor = ({ content, onChange, placeholder = 'Digite o conteúdo d
     editorProps: {
       attributes: {
         class: 'prose prose-invert prose-lg max-w-none min-h-[400px] p-4 focus:outline-none prose-headings:text-gold-gradient prose-p:text-foreground/90 prose-a:text-primary prose-strong:text-foreground prose-code:text-primary prose-pre:bg-secondary prose-blockquote:border-primary/30 prose-blockquote:text-muted-foreground',
+        'aria-label': 'Editor de texto rico',
+        role: 'textbox',
+        'aria-multiline': 'true',
       },
     },
   });
@@ -100,7 +103,7 @@ const RichTextEditor = ({ content, onChange, placeholder = 'Digite o conteúdo d
   return (
     <div className="border rounded-lg overflow-hidden bg-background">
       {/* Toolbar */}
-      <div className="border-b border-border p-2 flex flex-wrap items-center gap-2 bg-muted/30">
+      <div className="border-b border-border p-2 flex flex-wrap items-center gap-2 bg-muted/30" role="toolbar" aria-label="Barra de ferramentas do editor">
         <Button
           type="button"
           variant="ghost"

@@ -130,7 +130,45 @@ export const generateSlug = (title: string): string => {
 export const calculateReadTime = (content: string): string => {
   const wordsPerMinute = 200;
   const text = content.replace(/<[^>]*>/g, ''); // Remove HTML tags
-  const wordCount = text.split(/\s+/).length;
+  const wordCount = text.trim().split(/\s+/).filter((w) => w.length > 0).length;
   const minutes = Math.ceil(wordCount / wordsPerMinute);
   return `${minutes} min`;
+};
+
+/**
+ * Export all blog posts as JSON
+ */
+export const exportBlogPosts = (): string => {
+  try {
+    const posts = getAllBlogPosts(true);
+    const fullPosts: BlogPost[] = [];
+    
+    posts.forEach((post) => {
+      const fullPost = getBlogPostBySlug(post.slug);
+      if (fullPost) {
+        fullPosts.push(fullPost);
+      }
+    });
+    
+    return JSON.stringify(fullPosts, null, 2);
+  } catch (error) {
+    console.error('Error exporting blog posts:', error);
+    throw error;
+  }
+};
+
+/**
+ * Import blog posts from JSON
+ */
+export const importBlogPosts = (json: string): void => {
+  try {
+    const posts: BlogPost[] = JSON.parse(json);
+    
+    posts.forEach((post) => {
+      saveBlogPost(post);
+    });
+  } catch (error) {
+    console.error('Error importing blog posts:', error);
+    throw error;
+  }
 };

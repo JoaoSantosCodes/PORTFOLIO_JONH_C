@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Plus, Edit, Trash2, LogOut, FileText, Calendar, Clock, Eye, EyeOff, Search, Filter } from 'lucide-react';
+import { Plus, Edit, Trash2, LogOut, FileText, Calendar, Clock, Eye, EyeOff, Search, Filter, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 import { useAdmin } from '@/contexts/AdminContext';
 import ProtectedRoute from '@/components/admin/ProtectedRoute';
 import DeleteConfirmDialog from '@/components/admin/DeleteConfirmDialog';
@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { getAllBlogPosts, deleteBlogPost } from '@/lib/blog-storage';
+import { getAllBlogPosts, deleteBlogPost, exportBlogPosts } from '@/lib/blog-storage';
 import { getAllDrafts, loadDraft, clearDraft } from '@/lib/auto-save';
 import type { BlogPost } from '@/data/blog-posts';
 import { toast } from 'sonner';
@@ -33,6 +33,8 @@ const Dashboard = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [sortBy, setSortBy] = useState<'date' | 'title' | 'category'>('date');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [deleteDialog, setDeleteDialog] = useState<{
     open: boolean;
     slug: string | null;
@@ -111,8 +113,21 @@ const Dashboard = () => {
       filtered = filtered.filter((post) => (post as any).published === false);
     }
 
+    // Sort
+    filtered.sort((a, b) => {
+      let comparison = 0;
+      if (sortBy === 'date') {
+        comparison = new Date(a.date).getTime() - new Date(b.date).getTime();
+      } else if (sortBy === 'title') {
+        comparison = a.title.localeCompare(b.title, 'pt-BR');
+      } else if (sortBy === 'category') {
+        comparison = a.category.localeCompare(b.category, 'pt-BR');
+      }
+      return sortOrder === 'asc' ? comparison : -comparison;
+    });
+
     return filtered;
-  }, [posts, searchQuery, categoryFilter, statusFilter]);
+  }, [posts, searchQuery, categoryFilter, statusFilter, sortBy, sortOrder]);
 
   // Get unique categories
   const categories = useMemo(() => {
@@ -181,12 +196,18 @@ const Dashboard = () => {
               <h2 className="font-serif text-3xl text-gold-gradient mb-2">Posts do Blog</h2>
               <p className="text-muted-foreground">Gerencie seus artigos e publicações</p>
             </div>
-            <Link to="/admin/posts/new">
-              <Button>
-                <Plus className="w-4 h-4 mr-2" />
-                Novo Post
+            <div className="flex items-center gap-2">
+              <Button variant="outline" onClick={handleExport}>
+                <Download className="w-4 h-4 mr-2" />
+                Exportar
               </Button>
-            </Link>
+              <Link to="/admin/posts/new">
+                <Button>
+                  <Plus className="w-4 h-4 mr-2" />
+                  Novo Post
+                </Button>
+              </Link>
+            </div>
           </div>
 
           {/* Statistics */}
@@ -196,7 +217,7 @@ const Dashboard = () => {
           {!loading && posts.length > 0 && (
             <Card className="mb-8">
               <CardContent className="pt-6">
-                <div className="grid md:grid-cols-3 gap-4">
+                <div className="grid md:grid-cols-4 gap-4">
                   <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input
@@ -229,6 +250,26 @@ const Dashboard = () => {
                       <SelectItem value="drafts">Rascunhos</SelectItem>
                     </SelectContent>
                   </Select>
+                  <div className="flex items-center gap-2">
+                    <Select value={sortBy} onValueChange={(v) => setSortBy(v as 'date' | 'title' | 'category')}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="date">Data</SelectItem>
+                        <SelectItem value="title">Título</SelectItem>
+                        <SelectItem value="category">Categoria</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
+                      className="px-3"
+                    >
+                      {sortOrder === 'asc' ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />}
+                    </Button>
+                  </div>
                 </div>
                 {searchQuery || categoryFilter !== 'all' || statusFilter !== 'all' ? (
                   <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">

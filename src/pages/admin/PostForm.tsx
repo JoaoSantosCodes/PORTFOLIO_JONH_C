@@ -5,6 +5,7 @@ import { ArrowLeft, Save, Eye, EyeOff, Code } from 'lucide-react';
 import ProtectedRoute from '@/components/admin/ProtectedRoute';
 import PostPreview from '@/components/admin/PostPreview';
 import SaveIndicator from '@/components/admin/SaveIndicator';
+import EditorStats from '@/components/admin/EditorStats';
 import LoadingFallback from '@/components/LoadingFallback';
 
 // Lazy load Rich Text Editor for better performance
@@ -489,16 +490,21 @@ const PostForm = () => {
               </Card>
 
               {/* Actions */}
-              <div className="flex items-center justify-between pt-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={handlePreview}
-                  disabled={!formData.title || !formData.content}
-                >
-                  <Eye className="w-4 h-4 mr-2" />
-                  Visualizar
-                </Button>
+              <div className="flex items-center justify-between pt-4 border-t border-border">
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handlePreview}
+                    disabled={!formData.title || !formData.content}
+                  >
+                    <Eye className="w-4 h-4 mr-2" />
+                    Visualizar
+                  </Button>
+                  <div className="text-xs text-muted-foreground">
+                    <kbd className="px-2 py-1 bg-muted rounded border border-border">Ctrl+B</kbd> Negrito • <kbd className="px-2 py-1 bg-muted rounded border border-border">Ctrl+I</kbd> Itálico • <kbd className="px-2 py-1 bg-muted rounded border border-border">Ctrl+Z</kbd> Desfazer
+                  </div>
+                </div>
                 <Button type="submit" disabled={loading}>
                   <Save className="w-4 h-4 mr-2" />
                   {loading ? 'Salvando...' : isEditing ? 'Atualizar Post' : 'Criar Post'}
