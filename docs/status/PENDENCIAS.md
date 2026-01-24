@@ -145,6 +145,8 @@
 - [x] Remoção de imports não utilizados
 - [x] Code splitting melhorado no Vite (chunks mais granulares)
 - [x] Bundle principal reduzido de ~197KB para 37KB (81% de redução)
+- [x] Memoização de páginas principais (Index, Blog, BlogPost)
+- [x] Hook useSEO criado para centralizar SEO
 - [ ] Análise e otimização do chunk vendor-misc (433KB)
 - [ ] Tree-shaking adicional de lucide-react
 - **Status:** ✅ Concluído (otimizações principais implementadas, melhorias adicionais pendentes)
