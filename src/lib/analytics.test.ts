@@ -44,10 +44,14 @@ describe('Analytics', () => {
   });
 
   describe('track404', () => {
-    it('should track 404 errors', () => {
-      const eventSpy = vi.spyOn(analytics, 'trackEvent');
+    it('should log 404 error in development', () => {
       analytics.track404('/non-existent-page');
-      expect(eventSpy).toHaveBeenCalledWith('404_error', { path: '/non-existent-page' });
+      // track404 calls trackEvent which logs in DEV mode
+      expect(consoleSpy).toHaveBeenCalledWith(
+        '[Analytics] Event:',
+        '404_error',
+        { path: '/non-existent-page' }
+      );
     });
   });
 });
