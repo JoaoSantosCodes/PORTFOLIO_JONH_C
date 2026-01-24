@@ -3,6 +3,8 @@ import { motion } from 'framer-motion';
 import { Calendar, Clock, ArrowLeft } from 'lucide-react';
 import Navigation from '@/components/Navigation';
 import SkipToContent from '@/components/SkipToContent';
+import Breadcrumbs from '@/components/Breadcrumbs';
+import ShareButtons from '@/components/blog/ShareButtons';
 import NotFound from './NotFound';
 
 /**
@@ -87,6 +89,9 @@ const BlogPost = () => {
       <Navigation />
       <SkipToContent />
       <article className="max-w-4xl mx-auto px-6 py-24 pt-32">
+        {/* Breadcrumbs */}
+        <Breadcrumbs />
+        
         {/* Back button */}
         <motion.div
           initial={{ opacity: 0, x: -20 }}
@@ -152,6 +157,16 @@ const BlogPost = () => {
             prose-blockquote:text-muted-foreground"
           dangerouslySetInnerHTML={{ __html: post.content }}
         />
+
+        {/* Share Buttons */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.6, delay: 0.4 }}
+          className="mt-8"
+        >
+          <ShareButtons title={post.title} url={`/blog/${post.slug}`} />
+        </motion.div>
       </article>
     </div>
   );

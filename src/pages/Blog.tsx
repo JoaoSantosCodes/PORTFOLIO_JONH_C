@@ -1,8 +1,10 @@
 import { lazy, Suspense } from 'react';
-import LoadingFallback from '@/components/LoadingFallback';
 import Navigation from '@/components/Navigation';
 import SkipToContent from '@/components/SkipToContent';
+import Breadcrumbs from '@/components/Breadcrumbs';
 import { motion } from 'framer-motion';
+import { BlogPostListSkeleton } from '@/components/blog/BlogPostSkeleton';
+import { SocialFeedSkeleton } from '@/components/blog/SocialFeedSkeleton';
 
 // Lazy load blog components
 const BlogPostList = lazy(() => import('@/components/blog/BlogPostList'));
@@ -21,6 +23,9 @@ const Blog = () => {
       <Navigation />
       <SkipToContent />
       <div className="max-w-7xl mx-auto px-6 py-24 pt-32">
+        {/* Breadcrumbs */}
+        <Breadcrumbs />
+
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -39,14 +44,14 @@ const Blog = () => {
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Blog Posts - Main Content */}
           <div className="lg:col-span-2">
-            <Suspense fallback={<LoadingFallback />}>
+            <Suspense fallback={<BlogPostListSkeleton />}>
               <BlogPostList />
             </Suspense>
           </div>
 
           {/* Social Feed - Sidebar */}
           <div className="lg:col-span-1">
-            <Suspense fallback={<LoadingFallback />}>
+            <Suspense fallback={<SocialFeedSkeleton />}>
               <SocialFeed />
             </Suspense>
           </div>

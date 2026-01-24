@@ -1,7 +1,9 @@
 import { motion } from 'framer-motion';
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { Calendar, Clock, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import BlogSearch from './BlogSearch';
+import { BlogPostListSkeleton } from './BlogPostSkeleton';
 
 /**
  * Blog post interface
@@ -51,10 +53,13 @@ const blogPosts: BlogPost[] = [
  * BlogPostList Component
  * 
  * Displays a list of blog posts with preview cards.
+ * Includes search and filter functionality.
  * 
  * @returns List of blog post cards
  */
 const BlogPostList = memo(() => {
+  const [filteredPosts, setFilteredPosts] = useState(blogPosts);
+
   return (
     <div className="space-y-8">
       <motion.div
@@ -67,8 +72,16 @@ const BlogPostList = memo(() => {
         <span>Artigos Recentes</span>
       </motion.div>
 
+      {/* Search and Filter */}
+      <BlogSearch posts={blogPosts} onFilterChange={setFilteredPosts} />
+
       <div className="space-y-6">
-        {blogPosts.map((post, index) => (
+        {filteredPosts.length === 0 ? (
+          <div className="text-center py-12">
+            <p className="text-muted-foreground">Nenhum artigo encontrado.</p>
+          </div>
+        ) : (
+          filteredPosts.map((post, index) => (
           <motion.article
             key={post.id}
             initial={{ opacity: 0, y: 30 }}
@@ -110,15 +123,9 @@ const BlogPostList = memo(() => {
               <ArrowRight size={16} className="group-hover/link:translate-x-1 transition-transform" />
             </Link>
           </motion.article>
-        ))}
+          ))
+        )}
       </div>
-
-      {/* Empty state quando não houver posts */}
-      {blogPosts.length === 0 && (
-        <div className="text-center py-12">
-          <p className="text-muted-foreground">Nenhum artigo publicado ainda.</p>
-        </div>
-      )}
     </div>
   );
 });
