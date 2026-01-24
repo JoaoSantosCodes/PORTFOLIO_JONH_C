@@ -2,7 +2,17 @@ import { useState, useMemo } from 'react';
 import { Search, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import type { BlogPost } from '@/data/blog-posts';
+
+/**
+ * Blog post interface (for search component - without content)
+ */
+interface BlogPost {
+  id: string;
+  title: string;
+  excerpt: string;
+  category: string;
+  slug: string;
+}
 
 /**
  * BlogSearch Component
