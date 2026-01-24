@@ -1,14 +1,16 @@
 import { useState, useEffect, FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Save, Eye, EyeOff } from 'lucide-react';
+import { ArrowLeft, Save, Eye, EyeOff, Code } from 'lucide-react';
 import ProtectedRoute from '@/components/admin/ProtectedRoute';
 import PostPreview from '@/components/admin/PostPreview';
+import RichTextEditor from '@/components/admin/RichTextEditor';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Select,
   SelectContent,
@@ -46,6 +48,9 @@ const PostForm = () => {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [showPreview, setShowPreview] = useState(false);
+  const [editorMode, setEditorMode] = useState<'rich' | 'html'>('rich');
+  const [published, setPublished] = useState(true);
+  const [scheduledDate, setScheduledDate] = useState<string>('');
 
   useEffect(() => {
     if (isEditing && slug) {
@@ -60,6 +65,8 @@ const PostForm = () => {
         });
         setCustomSlug(post.slug);
         setAutoSlug(false);
+        setPublished(post.published !== false);
+        setScheduledDate(post.scheduledDate || '');
       } else {
         toast.error('Post não encontrado');
         navigate('/admin');
@@ -352,7 +359,7 @@ const PostForm = () => {
 
                 <Card>
                   <CardHeader>
-                    <CardTitle>Data</CardTitle>
+                    <CardTitle>Data de Publicação</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <Input
@@ -365,34 +372,109 @@ const PostForm = () => {
                 </Card>
               </div>
 
+              {/* Publication Settings */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Configurações de Publicação</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      id="published"
+                      checked={published}
+                      onChange={(e) => {
+                        setPublished(e.target.checked);
+                        if (e.target.checked) {
+                          setScheduledDate('');
+                        }
+                      }}
+                      className="w-4 h-4"
+                    />
+                    <Label htmlFor="published" className="text-sm font-normal cursor-pointer">
+                      Publicar imediatamente
+                    </Label>
+                  </div>
+
+                  {!published && (
+                    <div className="space-y-2">
+                      <Label htmlFor="scheduledDate">Agendar publicação (opcional)</Label>
+                      <Input
+                        id="scheduledDate"
+                        type="datetime-local"
+                        value={scheduledDate}
+                        onChange={(e) => setScheduledDate(e.target.value)}
+                        min={new Date().toISOString().slice(0, 16)}
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        {scheduledDate
+                          ? `Será publicado em ${new Date(scheduledDate).toLocaleString('pt-BR')}`
+                          : 'Deixe em branco para salvar como rascunho'}
+                      </p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
               {/* Content */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Conteúdo</CardTitle>
-                  <p className="text-sm text-muted-foreground">
-                    Use HTML para formatar o conteúdo. Ex: &lt;p&gt;, &lt;h2&gt;, &lt;strong&gt;, etc.
-                  </p>
+                  <div className="flex items-center justify-between">
+                    <CardTitle>Conteúdo</CardTitle>
+                    <Tabs value={editorMode} onValueChange={(v) => setEditorMode(v as 'rich' | 'html')}>
+                      <TabsList>
+                        <TabsTrigger value="rich">Editor Visual</TabsTrigger>
+                        <TabsTrigger value="html">
+                          <Code className="w-4 h-4 mr-2" />
+                          HTML
+                        </TabsTrigger>
+                      </TabsList>
+                    </Tabs>
+                  </div>
                 </CardHeader>
                 <CardContent>
-                  <Textarea
-                    value={formData.content}
-                    onChange={(e) => {
-                      handleContentChange(e.target.value);
-                      if (errors.content) setErrors({ ...errors, content: '' });
-                    }}
-                    placeholder="<p>Conteúdo do post em HTML...</p>"
-                    rows={20}
-                    required
-                    className={`font-mono text-sm ${errors.content ? 'border-destructive' : ''}`}
-                  />
-                  {errors.content && (
-                    <Alert variant="destructive" className="mt-2">
-                      <AlertDescription>{errors.content}</AlertDescription>
-                    </Alert>
+                  {editorMode === 'rich' ? (
+                    <div>
+                      <RichTextEditor
+                        content={formData.content}
+                        onChange={(content) => {
+                          handleContentChange(content);
+                          if (errors.content) setErrors({ ...errors, content: '' });
+                        }}
+                        placeholder="Digite o conteúdo do post..."
+                      />
+                      {errors.content && (
+                        <Alert variant="destructive" className="mt-2">
+                          <AlertDescription>{errors.content}</AlertDescription>
+                        </Alert>
+                      )}
+                      <p className="text-xs text-muted-foreground mt-2">
+                        {formData.content.replace(/<[^>]*>/g, '').length} caracteres (sem HTML)
+                      </p>
+                    </div>
+                  ) : (
+                    <div>
+                      <Textarea
+                        value={formData.content}
+                        onChange={(e) => {
+                          handleContentChange(e.target.value);
+                          if (errors.content) setErrors({ ...errors, content: '' });
+                        }}
+                        placeholder="<p>Conteúdo do post em HTML...</p>"
+                        rows={20}
+                        required
+                        className={`font-mono text-sm ${errors.content ? 'border-destructive' : ''}`}
+                      />
+                      {errors.content && (
+                        <Alert variant="destructive" className="mt-2">
+                          <AlertDescription>{errors.content}</AlertDescription>
+                        </Alert>
+                      )}
+                      <p className="text-xs text-muted-foreground mt-2">
+                        {formData.content.replace(/<[^>]*>/g, '').length} caracteres (sem HTML)
+                      </p>
+                    </div>
                   )}
-                  <p className="text-xs text-muted-foreground mt-2">
-                    {formData.content.replace(/<[^>]*>/g, '').length} caracteres (sem HTML)
-                  </p>
                 </CardContent>
               </Card>
 

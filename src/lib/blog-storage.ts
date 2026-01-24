@@ -12,12 +12,18 @@ const STORAGE_KEY_FULL = 'blog_posts_full_custom';
 
 /**
  * Get all blog posts (from localStorage or default data)
+ * @param includeDrafts - Include unpublished drafts
  */
-export const getAllBlogPosts = (): Omit<BlogPost, 'content'>[] => {
+export const getAllBlogPosts = (includeDrafts = false): Omit<BlogPost, 'content'>[] => {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
-      return JSON.parse(stored);
+      const posts = JSON.parse(stored);
+      if (includeDrafts) {
+        return posts;
+      }
+      // Filter out unpublished posts
+      return posts.filter((post: BlogPost) => post.published !== false);
     }
   } catch (error) {
     console.error('Error loading blog posts from storage:', error);

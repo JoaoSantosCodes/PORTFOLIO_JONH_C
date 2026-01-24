@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Plus, Edit, Trash2, LogOut, FileText, Calendar, Clock } from 'lucide-react';
+import { Plus, Edit, Trash2, LogOut, FileText, Calendar, Clock, Eye, EyeOff } from 'lucide-react';
 import { useAdmin } from '@/contexts/AdminContext';
 import ProtectedRoute from '@/components/admin/ProtectedRoute';
 import DeleteConfirmDialog from '@/components/admin/DeleteConfirmDialog';
@@ -40,7 +40,7 @@ const Dashboard = () => {
 
   const loadPosts = () => {
     try {
-      const allPosts = getAllBlogPosts();
+      const allPosts = getAllBlogPosts(true); // Include drafts in admin
       setPosts(allPosts);
     } catch (error) {
       toast.error('Erro ao carregar posts');
@@ -258,6 +258,12 @@ const Dashboard = () => {
                           <span className="px-2 py-1 rounded-full text-xs bg-primary/10 text-primary border border-primary/20">
                             {post.category}
                           </span>
+                          {(post as any).published === false && (
+                            <span className="px-2 py-1 rounded-full text-xs bg-yellow-500/10 text-yellow-500 border border-yellow-500/20 flex items-center gap-1">
+                              <EyeOff className="w-3 h-3" />
+                              Rascunho
+                            </span>
+                          )}
                         </div>
                         <div className="flex items-center gap-2">
                           <Link to={`/admin/posts/edit/${post.slug}`}>
