@@ -308,8 +308,10 @@ export const usePostForm = () => {
 |---------|-------|
 | Linhas no PostForm | ~480 (de ~850) |
 | Linhas no BlogSearch | ~100 (de ~210) |
-| Componentes Modulares | 4 novos componentes |
-| Hooks Customizados | 3 hooks criados |
+| Linhas no Dashboard | ~170 (de ~594) |
+| Linhas no MediaManager | ~200 (de ~379) |
+| Componentes Modulares | 9 novos componentes |
+| Hooks Customizados | 5 hooks criados |
 | Lógica testável | ✅ Fácil |
 | Reutilização | ✅ Alta |
 | Manutenibilidade | ✅ Alta |
@@ -317,7 +319,9 @@ export const usePostForm = () => {
 **Redução Total:** 
 - PostForm: ~43% menos código
 - BlogSearch: ~52% menos código
-- **Média:** ~47% menos código nos componentes
+- Dashboard: ~71% menos código
+- MediaManager: ~47% menos código
+- **Média:** ~53% menos código nos componentes principais
 
 ---
 
@@ -432,8 +436,8 @@ src/lib/
 ### Melhorias Futuras
 
 1. **Mais Hooks:**
-   - `useMediaManager` - Lógica do gerenciador de mídia
-   - `useDashboard` - Lógica do dashboard
+   - ✅ `useMediaManager` - Lógica do gerenciador de mídia - **CONCLUÍDO**
+   - ✅ `useDashboard` - Lógica do dashboard - **CONCLUÍDO**
    - `useAuth` - Lógica de autenticação
 
 2. **Utilitários:**

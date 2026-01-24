@@ -1,5 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
-import { Image as ImageIcon, Trash2, Copy, X, Search, AlertTriangle, Upload } from 'lucide-react';
+import { Image as ImageIcon, Trash2, Copy, X, Search, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -19,10 +18,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { getAllImages, deleteImage, getStorageSize, type StoredImage } from '@/lib/image-storage';
-import { getStorageWarning, formatBytes } from '@/lib/storage-utils';
-import { useKeyboardShortcuts } from '@/hooks/use-keyboard-shortcuts';
-import { toast } from 'sonner';
+import { getStorageSize } from '@/lib/image-storage';
+import { formatBytes } from '@/lib/storage-utils';
+import { useMediaManager } from '@/hooks/use-media-manager';
 import ImageUpload from './ImageUpload';
 
 interface MediaManagerProps {
@@ -34,151 +32,30 @@ interface MediaManagerProps {
  * Media Manager Component
  * 
  * Manages uploaded images with view, delete, and copy functionality.
+ * Uses the useMediaManager hook for modularized logic.
  */
 const MediaManager = ({ onImageSelect, onClose }: MediaManagerProps) => {
-  const [images, setImages] = useState<StoredImage[]>([]);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [deleteDialog, setDeleteDialog] = useState<{
-    open: boolean;
-    image: StoredImage | null;
-  }>({
-    open: false,
-    image: null,
-  });
-  const [showUpload, setShowUpload] = useState(false);
-  const [searchDebounced, setSearchDebounced] = useState('');
-  const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const [storageWarning, setStorageWarning] = useState<{ warning: boolean; message: string }>({
-    warning: false,
-    message: '',
-  });
-
-  useEffect(() => {
-    loadImages();
-    updateStorageWarning();
-  }, []);
-
-  // Debounce search query
-  useEffect(() => {
-    if (searchTimeoutRef.current) {
-      clearTimeout(searchTimeoutRef.current);
-    }
-
-    searchTimeoutRef.current = setTimeout(() => {
-      setSearchDebounced(searchQuery);
-    }, 300);
-
-    return () => {
-      if (searchTimeoutRef.current) {
-        clearTimeout(searchTimeoutRef.current);
-      }
-    };
-  }, [searchQuery]);
-
-  const updateStorageWarning = () => {
-    const warning = getStorageWarning();
-    setStorageWarning(warning);
-  };
-
-  const loadImages = () => {
-    const allImages = getAllImages();
-    // Sort by upload date (newest first)
-    allImages.sort((a, b) => 
-      new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime()
-    );
-    setImages(allImages);
-    updateStorageWarning();
-  };
-
-  const handleDelete = (image: StoredImage) => {
-    setDeleteDialog({ open: true, image });
-  };
-
-  const confirmDelete = () => {
-    if (deleteDialog.image) {
-      const success = deleteImage(deleteDialog.image.id);
-      if (success) {
-        toast.success('Imagem excluída', {
-          description: 'A imagem foi removida permanentemente',
-        });
-        loadImages();
-      } else {
-        toast.error('Erro ao excluir imagem', {
-          description: 'Tente novamente ou recarregue a página',
-        });
-      }
-    }
-    setDeleteDialog({ open: false, image: null });
-  };
-
-  const handleCopyUrl = (url: string) => {
-    navigator.clipboard.writeText(url);
-    toast.success('URL copiada para a área de transferência');
-  };
-
-  const handleSelect = (url: string) => {
-    if (onImageSelect) {
-      onImageSelect(url);
-    }
-    if (onClose) {
-      onClose();
-    }
-  };
-
-  const filteredImages = useMemo(() => {
-    if (!searchDebounced.trim()) {
-      return images;
-    }
-    const query = searchDebounced.toLowerCase();
-    return images.filter((img) =>
-      img.name.toLowerCase().includes(query) ||
-      img.type.toLowerCase().includes(query)
-    );
-  }, [images, searchDebounced]);
-
-  const formatFileSize = (bytes: number): string => {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  };
-
-  const searchInputRef = useRef<HTMLInputElement>(null);
-
-  // Keyboard shortcuts
-  useKeyboardShortcuts([
-    {
-      key: 'u',
-      ctrl: true,
-      handler: (e) => {
-        e.preventDefault();
-        if (!showUpload) {
-          setShowUpload(true);
-        }
-      },
-      description: 'Abrir upload de imagem',
-    },
-    {
-      key: 'k',
-      ctrl: true,
-      handler: (e) => {
-        e.preventDefault();
-        searchInputRef.current?.focus();
-      },
-      description: 'Focar na busca',
-    },
-  ]);
-
-  // Handle Escape key to close
-  useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && onClose && !showUpload) {
-        onClose();
-      }
-    };
-
-    window.addEventListener('keydown', handleEscape);
-    return () => window.removeEventListener('keydown', handleEscape);
-  }, [onClose, showUpload]);
+  // Use the custom hook for all media manager logic
+  const {
+    images,
+    searchQuery,
+    setSearchQuery,
+    searchDebounced,
+    deleteDialog,
+    setDeleteDialog,
+    showUpload,
+    setShowUpload,
+    storageWarning,
+    searchInputRef,
+    filteredImages,
+    totalStorageSize,
+    loadImages,
+    handleDelete,
+    confirmDelete,
+    handleCopyUrl,
+    handleSelect,
+    formatFileSize,
+  } = useMediaManager({ onImageSelect, onClose });
 
   return (
     <Card className="w-full max-w-4xl max-h-[80vh] flex flex-col">
@@ -209,7 +86,7 @@ const MediaManager = ({ onImageSelect, onClose }: MediaManagerProps) => {
         {/* Storage Info */}
         <div className="flex items-center justify-between text-xs text-muted-foreground flex-shrink-0" role="status" aria-live="polite">
           <span>
-            {images.length} {images.length === 1 ? 'imagem' : 'imagens'} • {formatBytes(getStorageSize())}
+            {images.length} {images.length === 1 ? 'imagem' : 'imagens'} • {totalStorageSize}
           </span>
         </div>
 
@@ -232,7 +109,8 @@ const MediaManager = ({ onImageSelect, onClose }: MediaManagerProps) => {
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
-                  placeholder="Buscar imagens..."
+                  ref={searchInputRef}
+                  placeholder="Buscar imagens... (Ctrl+K)"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-10"
