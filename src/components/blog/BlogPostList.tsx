@@ -40,7 +40,7 @@ const BlogPostList = memo(() => {
       </motion.div>
 
       {/* Search and Filter */}
-      <BlogSearch posts={blogPosts} onFilterChange={setFilteredPosts} />
+      <BlogSearch posts={blogPosts as any} onFilterChange={setFilteredPosts} />
 
       <div className="space-y-6">
         {filteredPosts.length === 0 ? (
