@@ -51,6 +51,31 @@ export const getBlogPostBySlug = (slug: string): BlogPost | null => {
 };
 
 /**
+ * Get content for a blog post by slug (for full-text search)
+ */
+export const getBlogPostContent = (slug: string): string | null => {
+  const post = getBlogPostBySlug(slug);
+  return post?.content || null;
+};
+
+/**
+ * Get all blog posts with content (for full-text search)
+ * Note: This loads all content, use sparingly
+ */
+export const getAllBlogPostsWithContent = (): BlogPost[] => {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY_FULL);
+    if (stored) {
+      const posts: Record<string, BlogPost> = JSON.parse(stored);
+      return Object.values(posts).filter((post: BlogPost) => post.published !== false);
+    }
+  } catch (error) {
+    logError(error as Error, { context: 'getAllBlogPostsWithContent' });
+  }
+  return Object.values(blogPosts).filter((post: BlogPost) => post.published !== false);
+};
+
+/**
  * Save blog post
  */
 export const saveBlogPost = (post: BlogPost): void => {

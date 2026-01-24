@@ -53,7 +53,7 @@ const BlogSearch = ({
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} aria-hidden="true" />
         <Input
           type="text"
-          placeholder="Buscar artigos... (título, resumo ou categoria)"
+          placeholder="Buscar artigos... (título, resumo, categoria ou conteúdo)"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="pl-10 pr-10"

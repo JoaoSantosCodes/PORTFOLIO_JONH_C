@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { trackSearch } from '@/lib/analytics';
+import { getBlogPostContent } from '@/lib/blog-storage';
 
 export interface BlogPost {
   id: string;
@@ -7,6 +8,7 @@ export interface BlogPost {
   excerpt: string;
   category: string;
   slug: string;
+  content?: string; // Optional for full-text search
 }
 
 interface UseBlogSearchOptions {
@@ -57,15 +59,42 @@ export const useBlogSearch = (options: UseBlogSearchOptions): UseBlogSearchRetur
       filtered = filtered.filter((post) => post.category === selectedCategory);
     }
 
-    // Filter by search query
+    // Filter by search query (full-text search)
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(
-        (post) =>
-          post.title.toLowerCase().includes(query) ||
-          post.excerpt.toLowerCase().includes(query) ||
-          post.category.toLowerCase().includes(query)
-      );
+      const queryWords = query.split(/\s+/).filter(word => word.length > 0);
+      
+      filtered = filtered.filter((post) => {
+        // Search in title, excerpt, category (always available)
+        const titleMatch = post.title.toLowerCase().includes(query);
+        const excerptMatch = post.excerpt.toLowerCase().includes(query);
+        const categoryMatch = post.category.toLowerCase().includes(query);
+        
+        // If basic search matches, return early (performance optimization)
+        if (titleMatch || excerptMatch || categoryMatch) {
+          return true;
+        }
+        
+        // Full-text search in content (lazy load when needed)
+        // Only search content if basic search didn't match
+        if (post.content) {
+          const contentLower = post.content.toLowerCase();
+          // Match all words in content (AND logic)
+          return queryWords.every(word => contentLower.includes(word));
+        }
+        
+        // Try to get content from storage for full-text search
+        // This is a performance trade-off: we load content only when needed
+        const content = getBlogPostContent(post.slug);
+        if (content) {
+          const contentLower = content.toLowerCase();
+          // Remove HTML tags for better search
+          const textContent = contentLower.replace(/<[^>]*>/g, ' ');
+          return queryWords.every(word => textContent.includes(word));
+        }
+        
+        return false;
+      });
     }
 
     return filtered;
