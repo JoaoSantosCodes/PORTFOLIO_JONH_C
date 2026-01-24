@@ -27,6 +27,13 @@ VITE_SUPABASE_ANON_KEY=sb_publishable_JehXueYK9bapaivIHdpwBQ_AVjo-zVu
 
 ### 4. Criar Storage Bucket
 
+**Opção A: Via Script (Recomendado)**
+```bash
+# Adicione VITE_SUPABASE_SERVICE_KEY no .env.local primeiro
+npm run supabase:create-bucket
+```
+
+**Opção B: Via Dashboard**
 1. Acesse: https://supabase.com/dashboard/project/qbapuboiqfxzarygmxlc/storage/buckets
 2. Crie bucket: `images`
 3. Configure como público

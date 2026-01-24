@@ -38,7 +38,9 @@
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:report": "playwright show-report",
     "test:supabase": "tsx scripts/test-supabase.ts",
-    "supabase:test": "tsx scripts/test-supabase.ts"
+    "supabase:test": "tsx scripts/test-supabase.ts",
+    "supabase:create-bucket": "tsx scripts/create-bucket.ts",
+    "supabase:setup": "tsx scripts/create-bucket.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
