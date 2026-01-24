@@ -1,13 +1,13 @@
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Calendar, Clock, ArrowLeft } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useMemo, memo } from 'react';
 import Navigation from '@/components/Navigation';
 import SkipToContent from '@/components/SkipToContent';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import ShareButtons from '@/components/blog/ShareButtons';
 import BlogContent from '@/components/blog/BlogContent';
-import { setPageSEO } from '@/lib/seo';
+import { useSEO } from '@/hooks/use-seo';
 import { getBlogPostBySlug as getBlogPostBySlugStorage } from '@/lib/blog-storage';
 import { trackBlogPostView } from '@/lib/analytics';
 import NotFound from './NotFound';
@@ -19,80 +19,56 @@ import NotFound from './NotFound';
  * 
  * @returns Blog post detail page
  */
-const BlogPost = () => {
+const BlogPost = memo(() => {
   const { slug } = useParams<{ slug: string }>();
   const post = slug ? getBlogPostBySlugStorage(slug) : null;
 
-  useEffect(() => {
-    if (post) {
-      // Extract first image from content for OG image (fallback)
-      const imageMatch = post.content.match(/<img[^>]+src=["']([^"']+)["']/i);
-      
-      // Use custom SEO fields if available, otherwise fallback to defaults
-      const metaDescription = post.seoMetaDescription || post.excerpt || post.content.replace(/<[^>]*>/g, '').substring(0, 160);
-      const keywords = post.seoKeywords || `blog, ${post.category.toLowerCase()}, ${post.title}`;
-      const ogImage = post.seoOgImage || (imageMatch ? imageMatch[1] : undefined);
+  // Memoize SEO data to avoid recalculations
+  const seoData = useMemo(() => {
+    if (!post) return null;
 
-      setPageSEO({
+    // Extract first image from content for OG image (fallback)
+    const imageMatch = post.content.match(/<img[^>]+src=["']([^"']+)["']/i);
+    
+    // Use custom SEO fields if available, otherwise fallback to defaults
+    const metaDescription = post.seoMetaDescription || post.excerpt || post.content.replace(/<[^>]*>/g, '').substring(0, 160);
+    const keywords = post.seoKeywords || `blog, ${post.category.toLowerCase()}, ${post.title}`;
+    const ogImage = post.seoOgImage || (imageMatch ? imageMatch[1] : undefined);
+
+    return {
+      seo: {
         title: `${post.title} | Blog Jonh C.`,
         description: metaDescription,
         url: `/blog/${post.slug}`,
-        type: 'article',
+        type: 'article' as const,
         keywords,
         image: ogImage,
-      });
-
-      // Update Twitter Card type if custom
-      if (post.seoTwitterCard) {
-        const updateTwitterCard = (card: string) => {
-          let element = document.querySelector('meta[name="twitter:card"]');
-          if (!element) {
-            element = document.createElement('meta');
-            element.setAttribute('name', 'twitter:card');
-            document.head.appendChild(element);
-          }
-          element.setAttribute('content', card);
-        };
-        updateTwitterCard(post.seoTwitterCard);
-      }
-
-      // Add article structured data
-      const articleSchema = {
-        '@context': 'https://schema.org',
-        '@type': 'Article',
+      },
+      articleSchema: {
         headline: post.title,
         description: post.excerpt,
         image: ogImage,
         datePublished: post.date,
         dateModified: post.date,
-        author: {
-          '@type': 'Person',
-          name: 'Jonh C.',
-        },
-        publisher: {
-          '@type': 'Organization',
-          name: 'Jonh C.',
-        },
-        mainEntityOfPage: {
-          '@type': 'WebPage',
-          '@id': `${window.location.origin}/blog/${post.slug}`,
-        },
-      };
+        author: { name: 'Jonh C.' },
+        publisher: { name: 'Jonh C.' },
+      },
+      twitterCard: post.seoTwitterCard,
+    };
+  }, [post]);
 
-      // Remove existing article schema if any
-      const existingSchema = document.querySelector('script[type="application/ld+json"][data-article]');
-      if (existingSchema) {
-        existingSchema.remove();
-      }
+  // Use SEO hook
+  useSEO(seoData || {
+    seo: {
+      title: 'Post não encontrado | Blog Jonh C.',
+      description: 'O post solicitado não foi encontrado.',
+      url: `/blog/${slug}`,
+    },
+  });
 
-      // Add new article schema
-      const script = document.createElement('script');
-      script.type = 'application/ld+json';
-      script.setAttribute('data-article', 'true');
-      script.textContent = JSON.stringify(articleSchema);
-      document.head.appendChild(script);
-
-      // Track blog post view
+  // Track blog post view
+  useEffect(() => {
+    if (post) {
       trackBlogPostView(post.slug, post.title);
     }
   }, [post]);
@@ -179,6 +155,8 @@ const BlogPost = () => {
       </article>
     </div>
   );
-};
+});
+
+BlogPost.displayName = 'BlogPost';
 
 export default BlogPost;

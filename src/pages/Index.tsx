@@ -1,10 +1,10 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, memo } from 'react';
 import HeroSection from '@/components/HeroSection';
 import LoadingFallback from '@/components/LoadingFallback';
 import ScrollToTop from '@/components/ScrollToTop';
 import SkipToContent from '@/components/SkipToContent';
 import Navigation from '@/components/Navigation';
-import { setPageSEO } from '@/lib/seo';
+import { useSEO } from '@/hooks/use-seo';
 
 // Lazy load components below the fold
 const LiterarySection = lazy(() => import('@/components/LiterarySection'));
@@ -15,16 +15,17 @@ const SocialMediaSection = lazy(() => import('@/components/SocialMediaSection'))
 const Footer = lazy(() => import('@/components/Footer'));
 const FloatingDock = lazy(() => import('@/components/FloatingDock'));
 
-const Index = () => {
-  useEffect(() => {
-    setPageSEO({
+const Index = memo(() => {
+  // Use SEO hook for cleaner code
+  useSEO({
+    seo: {
       title: 'Jonh C. - Portfolio | Arquitetura Digital & Criação Artística',
       description: 'Portfolio de Jonh C. - Arquitetando fundações digitais robustas, narrando mundos imaginários e compondo a trilha sonora da inovação.',
       url: '/',
       type: 'website',
       keywords: 'portfolio, desenvolvedor, escritor, músico, infraestrutura TI, automação, n8n',
-    });
-  }, []);
+    },
+  });
 
   return (
     <div className="min-h-screen bg-textured text-foreground">
@@ -66,6 +67,8 @@ const Index = () => {
       </main>
     </div>
   );
-};
+});
+
+Index.displayName = 'Index';
 
 export default Index;
