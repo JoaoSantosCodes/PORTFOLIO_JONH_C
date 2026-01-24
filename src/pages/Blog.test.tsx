@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
-import { BrowserRouter } from 'react-router-dom';
+import { screen, waitFor } from '@testing-library/react';
+import { renderWithProviders } from '@/test/test-utils';
 import Blog from './Blog';
 
 // Mock dos componentes lazy-loaded
@@ -14,38 +14,26 @@ vi.mock('@/components/blog/SocialFeed', () => ({
 
 describe('Blog Page', () => {
   it('should render blog page', async () => {
-    render(
-      <BrowserRouter>
-        <Blog />
-      </BrowserRouter>
-    );
+    renderWithProviders(<Blog />);
     
     await waitFor(() => {
       expect(screen.getByText('Blog & Atualizações')).toBeInTheDocument();
-    });
+    }, { timeout: 3000 });
   });
 
   it('should render blog post list', async () => {
-    render(
-      <BrowserRouter>
-        <Blog />
-      </BrowserRouter>
-    );
+    renderWithProviders(<Blog />);
     
     await waitFor(() => {
       expect(screen.getByText('BlogPostList')).toBeInTheDocument();
-    });
+    }, { timeout: 3000 });
   });
 
   it('should render social feed', async () => {
-    render(
-      <BrowserRouter>
-        <Blog />
-      </BrowserRouter>
-    );
+    renderWithProviders(<Blog />);
     
     await waitFor(() => {
       expect(screen.getByText('SocialFeed')).toBeInTheDocument();
-    });
+    }, { timeout: 3000 });
   });
 });

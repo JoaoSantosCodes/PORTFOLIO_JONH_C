@@ -1,49 +1,64 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { BrowserRouter, MemoryRouter } from 'react-router-dom';
+import { screen, waitFor, render } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import React from 'react';
 import BlogPost from './BlogPost';
-import NotFound from './NotFound';
+
+const createTestQueryClient = () => {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        retry: false,
+        gcTime: 0,
+      },
+    },
+  });
+};
+
+const renderWithProviders = (ui: React.ReactElement, initialEntries = ['/']) => {
+  const queryClient = createTestQueryClient();
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={initialEntries}>
+        {ui}
+      </MemoryRouter>
+    </QueryClientProvider>
+  );
+};
 
 describe('BlogPost Page', () => {
-  it('should render blog post for valid slug', () => {
-    render(
-      <MemoryRouter initialEntries={['/blog/arquitetando-solucoes-escalaveis']}>
-        <BlogPost />
-      </MemoryRouter>
-    );
+  it('should render blog post for valid slug', async () => {
+    renderWithProviders(<BlogPost />, ['/blog/arquitetando-solucoes-escalaveis']);
     
-    expect(screen.getByText('Arquitetando Soluções Escaláveis: Lições de Infraestrutura')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('Arquitetando Soluções Escaláveis: Lições de Infraestrutura')).toBeInTheDocument();
+    });
   });
 
-  it('should render 404 for invalid slug', () => {
-    render(
-      <MemoryRouter initialEntries={['/blog/invalid-slug']}>
-        <BlogPost />
-      </MemoryRouter>
-    );
+  it('should render 404 for invalid slug', async () => {
+    renderWithProviders(<BlogPost />, ['/blog/invalid-slug']);
     
-    expect(screen.getByText('404')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('404')).toBeInTheDocument();
+    });
   });
 
-  it('should render back to blog link', () => {
-    render(
-      <MemoryRouter initialEntries={['/blog/arquitetando-solucoes-escalaveis']}>
-        <BlogPost />
-      </MemoryRouter>
-    );
+  it('should render back to blog link', async () => {
+    renderWithProviders(<BlogPost />, ['/blog/arquitetando-solucoes-escalaveis']);
     
-    const backLink = screen.getByText('Voltar para o blog');
-    expect(backLink).toBeInTheDocument();
-    expect(backLink.closest('a')).toHaveAttribute('href', '/blog');
+    await waitFor(() => {
+      const backLink = screen.getByText('Voltar para o blog');
+      expect(backLink).toBeInTheDocument();
+      expect(backLink.closest('a')).toHaveAttribute('href', '/blog');
+    });
   });
 
-  it('should render share buttons', () => {
-    render(
-      <MemoryRouter initialEntries={['/blog/arquitetando-solucoes-escalaveis']}>
-        <BlogPost />
-      </MemoryRouter>
-    );
+  it('should render share buttons', async () => {
+    renderWithProviders(<BlogPost />, ['/blog/arquitetando-solucoes-escalaveis']);
     
-    expect(screen.getByText('Compartilhar:')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('Compartilhar:')).toBeInTheDocument();
+    });
   });
 });

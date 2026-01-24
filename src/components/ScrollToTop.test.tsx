@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import ScrollToTop from './ScrollToTop';
 
 describe('ScrollToTop', () => {
@@ -9,6 +9,7 @@ describe('ScrollToTop', () => {
     // Mock pageYOffset
     Object.defineProperty(window, 'pageYOffset', {
       writable: true,
+      configurable: true,
       value: 0,
     });
   });
@@ -20,6 +21,7 @@ describe('ScrollToTop', () => {
   it('should not render when scrolled less than threshold', () => {
     Object.defineProperty(window, 'pageYOffset', {
       writable: true,
+      configurable: true,
       value: 100,
     });
     
@@ -27,34 +29,43 @@ describe('ScrollToTop', () => {
     expect(screen.queryByLabelText('Voltar ao topo')).not.toBeInTheDocument();
   });
 
-  it('should render when scrolled more than threshold', () => {
+  it('should render when scrolled more than threshold', async () => {
     Object.defineProperty(window, 'pageYOffset', {
       writable: true,
+      configurable: true,
       value: 500,
     });
     
+    // Trigger scroll event
+    window.dispatchEvent(new Event('scroll'));
+    
     render(<ScrollToTop />);
-    // Wait for state update
-    setTimeout(() => {
+    
+    await waitFor(() => {
       expect(screen.getByLabelText('Voltar ao topo')).toBeInTheDocument();
-    }, 100);
+    }, { timeout: 1000 });
   });
 
-  it('should scroll to top when clicked', () => {
+  it('should scroll to top when clicked', async () => {
     Object.defineProperty(window, 'pageYOffset', {
       writable: true,
+      configurable: true,
       value: 500,
     });
     
+    // Trigger scroll event
+    window.dispatchEvent(new Event('scroll'));
+    
     render(<ScrollToTop />);
     
-    setTimeout(() => {
+    await waitFor(() => {
       const button = screen.getByLabelText('Voltar ao topo');
+      expect(button).toBeInTheDocument();
       fireEvent.click(button);
       expect(window.scrollTo).toHaveBeenCalledWith({
         top: 0,
         behavior: 'smooth',
       });
-    }, 100);
+    }, { timeout: 1000 });
   });
 });
