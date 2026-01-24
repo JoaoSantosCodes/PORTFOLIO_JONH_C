@@ -438,6 +438,7 @@ src/lib/
 1. **Mais Hooks:**
    - ✅ `useMediaManager` - Lógica do gerenciador de mídia - **CONCLUÍDO**
    - ✅ `useDashboard` - Lógica do dashboard - **CONCLUÍDO**
+   - ✅ `useSEO` - Lógica de SEO dinâmico - **CONCLUÍDO**
    - `useAuth` - Lógica de autenticação
 
 2. **Utilitários:**
