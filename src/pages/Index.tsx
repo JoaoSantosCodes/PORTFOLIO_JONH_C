@@ -3,18 +3,21 @@ import HeroSection from '@/components/HeroSection';
 import LoadingFallback from '@/components/LoadingFallback';
 import ScrollToTop from '@/components/ScrollToTop';
 import SkipToContent from '@/components/SkipToContent';
+import Navigation from '@/components/Navigation';
 
 // Lazy load components below the fold
 const LiterarySection = lazy(() => import('@/components/LiterarySection'));
 const DiscographySection = lazy(() => import('@/components/DiscographySection'));
 const BentoProjects = lazy(() => import('@/components/BentoProjects'));
 const EducationSection = lazy(() => import('@/components/EducationSection'));
+const SocialMediaSection = lazy(() => import('@/components/SocialMediaSection'));
 const Footer = lazy(() => import('@/components/Footer'));
 const FloatingDock = lazy(() => import('@/components/FloatingDock'));
 
 const Index = () => {
   return (
     <div className="min-h-screen bg-textured text-foreground">
+      <Navigation />
       <SkipToContent />
       <main id="main-content">
       {/* Hero - O Manifesto - Loaded immediately */}
@@ -33,6 +36,9 @@ const Index = () => {
         
         {/* Educação & Mentoria */}
         <EducationSection />
+        
+        {/* Últimas Atualizações - Redes Sociais */}
+        <SocialMediaSection />
         
         {/* Footer */}
         <Footer />

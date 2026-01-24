@@ -12,7 +12,7 @@ import ParticlesBackground from './ParticlesBackground';
  */
 const HeroSection = memo(() => {
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-textured" aria-label="Seção principal do portfolio">
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-textured pt-20" aria-label="Seção principal do portfolio">
       <ParticlesBackground />
       
       <div className="relative z-10 text-center px-6 max-w-4xl mx-auto">

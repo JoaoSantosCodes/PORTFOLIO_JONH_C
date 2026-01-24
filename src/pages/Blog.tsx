@@ -1,0 +1,55 @@
+import { lazy, Suspense } from 'react';
+import LoadingFallback from '@/components/LoadingFallback';
+import { motion } from 'framer-motion';
+
+// Lazy load blog components
+const BlogPostList = lazy(() => import('@/components/blog/BlogPostList'));
+const SocialFeed = lazy(() => import('@/components/blog/SocialFeed'));
+
+/**
+ * Blog Page
+ * 
+ * Main blog page displaying blog posts and social media feeds.
+ * 
+ * @returns Blog page with posts and social feeds
+ */
+const Blog = () => {
+  return (
+    <div className="min-h-screen bg-textured text-foreground">
+      <div className="max-w-7xl mx-auto px-6 py-24">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="text-center mb-16"
+        >
+          <h1 className="font-serif text-5xl md:text-6xl text-gold-gradient mb-4">
+            Blog & Atualizações
+          </h1>
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+            Artigos, pensamentos e últimas atualizações das redes sociais
+          </p>
+        </motion.div>
+
+        <div className="grid lg:grid-cols-3 gap-8">
+          {/* Blog Posts - Main Content */}
+          <div className="lg:col-span-2">
+            <Suspense fallback={<LoadingFallback />}>
+              <BlogPostList />
+            </Suspense>
+          </div>
+
+          {/* Social Feed - Sidebar */}
+          <div className="lg:col-span-1">
+            <Suspense fallback={<LoadingFallback />}>
+              <SocialFeed />
+            </Suspense>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Blog;
