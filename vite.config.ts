@@ -73,6 +73,38 @@ export default defineConfig(({ mode }) => ({
             if (id.includes('sonner')) {
               return 'toast-vendor';
             }
+            // Theme management
+            if (id.includes('next-themes')) {
+              return 'theme-vendor';
+            }
+            // Utility libraries
+            if (id.includes('clsx') || id.includes('tailwind-merge') || id.includes('class-variance-authority')) {
+              return 'utils-vendor';
+            }
+            // Carousel
+            if (id.includes('embla-carousel')) {
+              return 'carousel-vendor';
+            }
+            // Command palette
+            if (id.includes('cmdk')) {
+              return 'command-vendor';
+            }
+            // Drawer/Sidebar
+            if (id.includes('vaul')) {
+              return 'drawer-vendor';
+            }
+            // Resizable panels
+            if (id.includes('react-resizable-panels')) {
+              return 'resizable-vendor';
+            }
+            // Input OTP
+            if (id.includes('input-otp')) {
+              return 'input-otp-vendor';
+            }
+            // Tailwind animations
+            if (id.includes('tailwindcss-animate')) {
+              return 'tailwind-animate-vendor';
+            }
             // Other vendor code
             return 'vendor-misc';
           }
