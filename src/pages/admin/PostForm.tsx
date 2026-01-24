@@ -11,24 +11,22 @@ import LoadingFallback from '@/components/LoadingFallback';
 // Lazy load Rich Text Editor for better performance
 const RichTextEditor = lazy(() => import('@/components/admin/RichTextEditor'));
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { generateSlug } from '@/lib/blog-storage';
+import { generateSlug, calculateReadTime } from '@/lib/blog-storage';
 import { trackButtonClick } from '@/lib/analytics';
 import MediaManager from '@/components/admin/MediaManager';
 import { FormError } from '@/components/ui/form-error';
 import { usePostForm } from '@/hooks/use-post-form';
 import { useEditor } from '@/contexts/EditorContext';
+import {
+  PostFormTitleField,
+  PostFormSlugField,
+  PostFormExcerptField,
+  PostFormMetadataFields,
+} from '@/components/admin/PostFormFields';
 
 /**
  * Post Form Component
@@ -61,6 +59,7 @@ const PostForm = () => {
     handleTitleChange,
     handleContentChange,
     handleExcerptChange,
+    validateField,
   } = usePostForm();
 
   // UI-specific state (not related to form logic)
@@ -129,164 +128,44 @@ const PostForm = () => {
             <form onSubmit={handleSubmit} className={showPreview ? '' : 'max-w-5xl'}>
             <div className="grid gap-6">
               {/* Title */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Título</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <Input
-                    value={formData.title}
-                    onChange={(e) => handleTitleChange(e.target.value)}
-                    placeholder="Digite o título do post..."
-                    required
-                    aria-label="Título do post"
-                    aria-describedby={errors.title ? 'title-error' : 'title-description'}
-                    aria-invalid={!!errors.title}
-                    className={`text-lg ${errors.title ? 'border-destructive' : ''}`}
-                  />
-                  <p id="title-description" className="sr-only">
-                    Título do post que será exibido no blog
-                  </p>
-                  <FormError error={errors.title} />
-                  {formData.title && !errors.title && (
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {formData.title.length}/100 caracteres
-                    </p>
-                  )}
-                </CardContent>
-              </Card>
+              <PostFormTitleField
+                value={formData.title}
+                onChange={handleTitleChange}
+                error={errors.title}
+              />
 
               {/* Slug */}
-              <Card>
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <CardTitle>URL (Slug)</CardTitle>
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        id="autoSlug"
-                        checked={autoSlug}
-                        onChange={(e) => {
-                          setAutoSlug(e.target.checked);
-                          if (e.target.checked) {
-                            setCustomSlug(generateSlug(formData.title));
-                          }
-                        }}
-                        className="w-4 h-4"
-                      />
-                      <Label htmlFor="autoSlug" className="text-sm font-normal cursor-pointer">
-                        Gerar automaticamente
-                      </Label>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <Input
-                    value={customSlug}
-                    onChange={(e) => {
-                      const newSlug = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-');
-                      setCustomSlug(newSlug);
-                      setAutoSlug(false);
-                      if (newSlug.trim().length > 0) {
-                        validateField('slug', newSlug);
-                      } else {
-                        setErrors((prev) => {
-                          const newErrors = { ...prev };
-                          delete newErrors.slug;
-                          return newErrors;
-                        });
-                      }
-                    }}
-                    placeholder="url-do-post"
-                    required
-                    disabled={autoSlug}
-                    aria-label="URL do post (slug)"
-                    aria-describedby={errors.slug ? 'slug-error' : 'slug-description'}
-                    aria-invalid={!!errors.slug}
-                    className={`font-mono ${errors.slug ? 'border-destructive' : ''}`}
-                  />
-                  <p id="slug-description" className="sr-only">
-                    URL amigável do post, gerada automaticamente a partir do título
-                  </p>
-                  <FormError error={errors.slug} />
-                  <p className="text-xs text-muted-foreground mt-2">
-                    URL será: /blog/{customSlug || 'url-do-post'}
-                  </p>
-                </CardContent>
-              </Card>
+              <PostFormSlugField
+                value={customSlug}
+                onChange={setCustomSlug}
+                autoSlug={autoSlug}
+                onAutoSlugChange={setAutoSlug}
+                title={formData.title}
+                error={errors.slug}
+                onValidate={validateField}
+                onErrorClear={(field) => {
+                  setErrors((prev) => {
+                    const newErrors = { ...prev };
+                    delete newErrors[field];
+                    return newErrors;
+                  });
+                }}
+              />
 
               {/* Excerpt */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Resumo</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <Textarea
-                    value={formData.excerpt}
-                    onChange={(e) => handleExcerptChange(e.target.value)}
-                    placeholder="Breve descrição do post (aparece na listagem)..."
-                    rows={3}
-                    required
-                    aria-label="Resumo do post"
-                    aria-describedby={errors.excerpt ? 'excerpt-error' : 'excerpt-description'}
-                    aria-invalid={!!errors.excerpt}
-                    className={errors.excerpt ? 'border-destructive' : ''}
-                  />
-                  <p id="excerpt-description" className="sr-only">
-                    Breve resumo do post que será exibido na listagem do blog
-                  </p>
-                  <FormError error={errors.excerpt} />
-                  {formData.excerpt && !errors.excerpt && (
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {formData.excerpt.length}/300 caracteres
-                    </p>
-                  )}
-                  <p className="text-xs text-muted-foreground mt-2">
-                    {formData.excerpt.length}/300 caracteres
-                  </p>
-                </CardContent>
-              </Card>
+              <PostFormExcerptField
+                value={formData.excerpt}
+                onChange={handleExcerptChange}
+                error={errors.excerpt}
+              />
 
               {/* Category and Date */}
-              <div className="grid md:grid-cols-2 gap-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Categoria</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <Select
-                      value={formData.category}
-                      onValueChange={(value) => setFormData((prev) => ({ ...prev, category: value }))}
-                    >
-                      <SelectTrigger aria-label="Categoria do post">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="Tecnologia">Tecnologia</SelectItem>
-                        <SelectItem value="Criatividade">Criatividade</SelectItem>
-                        <SelectItem value="Automação">Automação</SelectItem>
-                        <SelectItem value="Desenvolvimento">Desenvolvimento</SelectItem>
-                        <SelectItem value="Infraestrutura">Infraestrutura</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Data de Publicação</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <Input
-                      type="date"
-                      value={formData.date}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, date: e.target.value }))}
-                      required
-                      aria-label="Data de publicação do post"
-                    />
-                  </CardContent>
-                </Card>
-              </div>
+              <PostFormMetadataFields
+                category={formData.category}
+                onCategoryChange={(value) => setFormData((prev) => ({ ...prev, category: value }))}
+                date={formData.date}
+                onDateChange={(value) => setFormData((prev) => ({ ...prev, date: value }))}
+              />
 
               {/* Publication Settings */}
               <Card>
