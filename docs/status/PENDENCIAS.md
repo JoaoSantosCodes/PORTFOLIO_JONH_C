@@ -169,6 +169,16 @@
 - [x] Botão desabilitado quando formulário inválido
 - [x] Contador de caracteres para senha
 - **Status:** ✅ Concluído (validação em tempo real implementada em PostForm e Login)
+
+### 12.4. Modularização do Projeto
+- [x] Hooks customizados criados (usePostForm, useBlogSearch, useFormValidation)
+- [x] Utilitários organizados por categoria (lib/forms/)
+- [x] Componentes modulares criados (PostFormFields/)
+- [x] PostForm refatorado para usar hook e componentes modulares
+- [x] BlogSearch refatorado para usar hook
+- [x] Redução de ~47% de código nos componentes principais
+- [x] Documentação completa de modularização
+- **Status:** ✅ Concluído (projeto completamente modularizado)
 - **Esforço:** Baixo
 - **Impacto:** Baixo - UX
 
