@@ -1,3 +1,4 @@
+import { memo, useMemo } from 'react';
 import type { RefObject } from 'react';
 import { Search, Filter, ArrowUp, ArrowDown } from 'lucide-react';
 import { Input } from '@/components/ui/input';
@@ -32,8 +33,9 @@ interface DashboardFiltersProps {
  * DashboardFilters Component
  * 
  * Search and filter controls for the dashboard.
+ * Memoized to prevent unnecessary re-renders.
  */
-export const DashboardFilters = ({
+export const DashboardFilters = memo(({
   searchQuery,
   onSearchChange,
   categoryFilter,
@@ -49,7 +51,15 @@ export const DashboardFilters = ({
   searchInputRef,
   onClearFilters,
 }: DashboardFiltersProps) => {
-  const hasActiveFilters = searchQuery || categoryFilter !== 'all' || statusFilter !== 'all';
+  const hasActiveFilters = useMemo(
+    () => searchQuery || categoryFilter !== 'all' || statusFilter !== 'all',
+    [searchQuery, categoryFilter, statusFilter]
+  );
+
+  const filterText = useMemo(
+    () => filteredCount === 1 ? 'post encontrado' : 'posts encontrados',
+    [filteredCount]
+  );
 
   return (
     <Card className="mb-8">
@@ -131,4 +141,6 @@ export const DashboardFilters = ({
       </CardContent>
     </Card>
   );
-};
+});
+
+DashboardFilters.displayName = 'DashboardFilters';

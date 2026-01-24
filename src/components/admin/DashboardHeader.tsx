@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { LogOut, Plus, Download, Image as ImageIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -18,8 +19,9 @@ interface DashboardHeaderProps {
  * DashboardHeader Component
  * 
  * Header section of the dashboard with actions.
+ * Memoized to prevent unnecessary re-renders.
  */
-export const DashboardHeader = ({
+export const DashboardHeader = memo(({
   postsCount,
   onLogout,
   onExport,
@@ -97,4 +99,6 @@ export const DashboardHeader = ({
       </div>
     </header>
   );
-};
+});
+
+DashboardHeader.displayName = 'DashboardHeader';

@@ -1,3 +1,4 @@
+import { memo, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { FileText, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -12,22 +13,33 @@ interface DashboardEmptyStateProps {
  * DashboardEmptyState Component
  * 
  * Empty state when no posts are found.
+ * Memoized to prevent unnecessary re-renders.
  */
-export const DashboardEmptyState = ({
+export const DashboardEmptyState = memo(({
   hasActiveFilters,
   onClearFilters,
 }: DashboardEmptyStateProps) => {
+  const title = useMemo(
+    () => 'Nenhum post encontrado',
+    []
+  );
+
+  const description = useMemo(
+    () => hasActiveFilters
+      ? 'Tente ajustar os filtros de busca'
+      : 'Comece criando seu primeiro post do blog',
+    [hasActiveFilters]
+  );
+
   return (
     <Card>
       <CardContent className="p-12 text-center">
         <FileText className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
         <h3 className="font-serif text-xl mb-2">
-          {hasActiveFilters ? 'Nenhum post encontrado' : 'Nenhum post encontrado'}
+          {title}
         </h3>
         <p className="text-muted-foreground mb-6">
-          {hasActiveFilters
-            ? 'Tente ajustar os filtros de busca'
-            : 'Comece criando seu primeiro post do blog'}
+          {description}
         </p>
         {!hasActiveFilters && (
           <Link to="/admin/posts/new">
@@ -45,4 +57,6 @@ export const DashboardEmptyState = ({
       </CardContent>
     </Card>
   );
-};
+});
+
+DashboardEmptyState.displayName = 'DashboardEmptyState';

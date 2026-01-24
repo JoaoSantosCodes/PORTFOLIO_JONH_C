@@ -1,3 +1,4 @@
+import { memo, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -19,18 +20,25 @@ interface DashboardDraftsProps {
  * DashboardDrafts Component
  * 
  * Displays saved drafts with actions to continue or delete.
+ * Memoized to prevent unnecessary re-renders.
  */
-export const DashboardDrafts = ({
+export const DashboardDrafts = memo(({
   drafts,
   onLoadDraft,
   onDeleteDraft,
 }: DashboardDraftsProps) => {
   if (drafts.length === 0) return null;
 
+  // Memoize animation variants
+  const containerVariants = useMemo(() => ({
+    initial: { opacity: 0, y: 20 },
+    animate: { opacity: 1, y: 0 },
+  }), []);
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={containerVariants.initial}
+      animate={containerVariants.animate}
       className="mb-8"
     >
       <Card className="border-primary/20">
@@ -45,12 +53,7 @@ export const DashboardDrafts = ({
                 key={draft.slug || 'new'}
                 className="flex items-center justify-between p-3 rounded-lg border border-border hover:border-primary/30 transition-colors"
               >
-                <div className="flex-1">
-                  <p className="font-medium">{draft.title}</p>
-                  <p className="text-xs text-muted-foreground">
-                    Salvo em {new Date(draft.savedAt).toLocaleString('pt-BR')}
-                  </p>
-                </div>
+                <DraftItem draft={draft} />
                 <div className="flex items-center gap-2">
                   <Button
                     variant="ghost"
@@ -76,4 +79,33 @@ export const DashboardDrafts = ({
       </Card>
     </motion.div>
   );
-};
+});
+
+DashboardDrafts.displayName = 'DashboardDrafts';
+
+/**
+ * DraftItem Component
+ * 
+ * Individual draft item with memoized date formatting.
+ */
+interface DraftItemProps {
+  draft: DashboardDraft;
+}
+
+const DraftItem = memo(({ draft }: DraftItemProps) => {
+  const formattedDate = useMemo(
+    () => new Date(draft.savedAt).toLocaleString('pt-BR'),
+    [draft.savedAt]
+  );
+
+  return (
+    <div className="flex-1">
+      <p className="font-medium">{draft.title}</p>
+      <p className="text-xs text-muted-foreground">
+        Salvo em {formattedDate}
+      </p>
+    </div>
+  );
+});
+
+DraftItem.displayName = 'DraftItem';
