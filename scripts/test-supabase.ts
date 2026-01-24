@@ -38,18 +38,36 @@ async function testConnection() {
 
     // Test 2: Verificar se o bucket images existe
     console.log('\n2️⃣ Testando bucket images...');
+    
+    // Tentar listar buckets primeiro
     const { data: buckets, error: bucketsError } = await supabase.storage.listBuckets();
+    
+    if (!bucketsError && buckets) {
+      const imagesBucket = buckets.find(b => b.name === 'images');
+      if (imagesBucket) {
+        console.log('✅ Bucket "images" encontrado!');
+        console.log(`   ID: ${imagesBucket.id}`);
+        console.log(`   Público: ${imagesBucket.public ? 'Sim' : 'Não'}`);
+      } else {
+        // Bucket não encontrado na lista, tentar acesso direto
+        console.log('ℹ️  Bucket não encontrado na lista, testando acesso direto...');
+        await testBucketDirectAccess();
+      }
+    } else {
+      // Erro ao listar ou sem permissão, tentar acesso direto
+      console.log('ℹ️  Não foi possível listar buckets, testando acesso direto...');
+      await testBucketDirectAccess();
+    }
 
-    if (bucketsError) {
-      // Anon key pode não ter permissão para listar buckets
-      // Tentar acessar diretamente o bucket
-      console.log('ℹ️  Tentando acessar bucket diretamente...');
+    async function testBucketDirectAccess() {
       const { data: files, error: filesError } = await supabase.storage
         .from('images')
         .list('', { limit: 1 });
 
       if (filesError) {
-        if (filesError.message.includes('not found') || filesError.message.includes('does not exist')) {
+        if (filesError.message.includes('not found') || 
+            filesError.message.includes('does not exist') ||
+            filesError.message.includes('Bucket not found')) {
           console.warn('⚠️  Bucket "images" não encontrado');
           console.log('💡 Dica: Execute "npm run supabase:create-bucket" para criar');
           return false;
@@ -59,17 +77,7 @@ async function testConnection() {
       }
 
       console.log('✅ Bucket "images" encontrado (acesso direto)!');
-    } else {
-      const imagesBucket = buckets?.find(b => b.name === 'images');
-      if (!imagesBucket) {
-        console.warn('⚠️  Bucket "images" não encontrado na lista');
-        console.log('💡 Dica: Execute "npm run supabase:create-bucket" para criar');
-        return false;
-      }
-
-      console.log('✅ Bucket "images" encontrado!');
-      console.log(`   ID: ${imagesBucket.id}`);
-      console.log(`   Público: ${imagesBucket.public ? 'Sim' : 'Não'}`);
+      return true;
     }
 
     // Test 3: Verificar autenticação
