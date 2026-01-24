@@ -15,7 +15,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { getBlogPostBySlug, saveBlogPost, generateSlug, calculateReadTime } from '@/lib/blog-storage';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { getBlogPostBySlug, saveBlogPost, generateSlug, calculateReadTime, getAllBlogPosts } from '@/lib/blog-storage';
+import { validateBlogPost, validateSlug } from '@/lib/validation';
 import type { BlogPost } from '@/data/blog-posts';
 import { toast } from 'sonner';
 
@@ -40,6 +42,7 @@ const PostForm = () => {
   const [autoSlug, setAutoSlug] = useState(true);
   const [customSlug, setCustomSlug] = useState('');
   const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     if (isEditing && slug) {
@@ -74,10 +77,40 @@ const PostForm = () => {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setErrors({});
     setLoading(true);
 
     try {
       const finalSlug = autoSlug ? generateSlug(formData.title) : customSlug;
+
+      // Validate slug uniqueness (if editing, allow same slug)
+      if (!isEditing || (isEditing && slug !== finalSlug)) {
+        const existingPosts = getAllBlogPosts();
+        const slugExists = existingPosts.some((p) => p.slug === finalSlug);
+        if (slugExists) {
+          setErrors({ slug: 'Esta URL já está em uso. Escolha outra.' });
+          setLoading(false);
+          return;
+        }
+      }
+
+      // Validate all fields
+      const validation = validateBlogPost({
+        title: formData.title,
+        slug: finalSlug,
+        excerpt: formData.excerpt,
+        content: formData.content,
+        date: formData.date,
+        category: formData.category,
+      });
+
+      if (!validation.valid) {
+        setErrors(validation.errors);
+        toast.error('Por favor, corrija os erros no formulário');
+        setLoading(false);
+        return;
+      }
+
       const readTime = calculateReadTime(formData.content);
 
       const post: BlogPost = {
@@ -136,11 +169,19 @@ const PostForm = () => {
                 <CardContent>
                   <Input
                     value={formData.title}
-                    onChange={(e) => handleTitleChange(e.target.value)}
+                    onChange={(e) => {
+                      handleTitleChange(e.target.value);
+                      if (errors.title) setErrors({ ...errors, title: '' });
+                    }}
                     placeholder="Digite o título do post..."
                     required
-                    className="text-lg"
+                    className={`text-lg ${errors.title ? 'border-destructive' : ''}`}
                   />
+                  {errors.title && (
+                    <Alert variant="destructive" className="mt-2">
+                      <AlertDescription>{errors.title}</AlertDescription>
+                    </Alert>
+                  )}
                 </CardContent>
               </Card>
 
@@ -172,14 +213,21 @@ const PostForm = () => {
                   <Input
                     value={customSlug}
                     onChange={(e) => {
-                      setCustomSlug(e.target.value);
+                      const newSlug = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-');
+                      setCustomSlug(newSlug);
                       setAutoSlug(false);
+                      if (errors.slug) setErrors({ ...errors, slug: '' });
                     }}
                     placeholder="url-do-post"
                     required
                     disabled={autoSlug}
-                    className="font-mono"
+                    className={`font-mono ${errors.slug ? 'border-destructive' : ''}`}
                   />
+                  {errors.slug && (
+                    <Alert variant="destructive" className="mt-2">
+                      <AlertDescription>{errors.slug}</AlertDescription>
+                    </Alert>
+                  )}
                   <p className="text-xs text-muted-foreground mt-2">
                     URL será: /blog/{customSlug || 'url-do-post'}
                   </p>
@@ -194,11 +242,23 @@ const PostForm = () => {
                 <CardContent>
                   <Textarea
                     value={formData.excerpt}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, excerpt: e.target.value }))}
+                    onChange={(e) => {
+                      setFormData((prev) => ({ ...prev, excerpt: e.target.value }));
+                      if (errors.excerpt) setErrors({ ...errors, excerpt: '' });
+                    }}
                     placeholder="Breve descrição do post (aparece na listagem)..."
                     rows={3}
                     required
+                    className={errors.excerpt ? 'border-destructive' : ''}
                   />
+                  {errors.excerpt && (
+                    <Alert variant="destructive" className="mt-2">
+                      <AlertDescription>{errors.excerpt}</AlertDescription>
+                    </Alert>
+                  )}
+                  <p className="text-xs text-muted-foreground mt-2">
+                    {formData.excerpt.length}/300 caracteres
+                  </p>
                 </CardContent>
               </Card>
 
@@ -253,12 +313,23 @@ const PostForm = () => {
                 <CardContent>
                   <Textarea
                     value={formData.content}
-                    onChange={(e) => handleContentChange(e.target.value)}
+                    onChange={(e) => {
+                      handleContentChange(e.target.value);
+                      if (errors.content) setErrors({ ...errors, content: '' });
+                    }}
                     placeholder="<p>Conteúdo do post em HTML...</p>"
                     rows={20}
                     required
-                    className="font-mono text-sm"
+                    className={`font-mono text-sm ${errors.content ? 'border-destructive' : ''}`}
                   />
+                  {errors.content && (
+                    <Alert variant="destructive" className="mt-2">
+                      <AlertDescription>{errors.content}</AlertDescription>
+                    </Alert>
+                  )}
+                  <p className="text-xs text-muted-foreground mt-2">
+                    {formData.content.replace(/<[^>]*>/g, '').length} caracteres (sem HTML)
+                  </p>
                 </CardContent>
               </Card>
 

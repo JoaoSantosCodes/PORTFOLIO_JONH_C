@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { Plus, Edit, Trash2, LogOut, FileText, Calendar, Clock } from 'lucide-react';
 import { useAdmin } from '@/contexts/AdminContext';
 import ProtectedRoute from '@/components/admin/ProtectedRoute';
+import DeleteConfirmDialog from '@/components/admin/DeleteConfirmDialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { getAllBlogPosts, deleteBlogPost } from '@/lib/blog-storage';
@@ -18,6 +19,15 @@ import { toast } from 'sonner';
 const Dashboard = () => {
   const [posts, setPosts] = useState<Omit<BlogPost, 'content'>[]>([]);
   const [loading, setLoading] = useState(true);
+  const [deleteDialog, setDeleteDialog] = useState<{
+    open: boolean;
+    slug: string | null;
+    title: string;
+  }>({
+    open: false,
+    slug: null,
+    title: '',
+  });
   const { logout } = useAdmin();
   const navigate = useNavigate();
 
@@ -36,15 +46,22 @@ const Dashboard = () => {
     }
   };
 
-  const handleDelete = async (slug: string, title: string) => {
-    if (!confirm(`Tem certeza que deseja excluir o post "${title}"?`)) {
-      return;
-    }
+  const handleDeleteClick = (slug: string, title: string) => {
+    setDeleteDialog({
+      open: true,
+      slug,
+      title,
+    });
+  };
+
+  const handleDeleteConfirm = () => {
+    if (!deleteDialog.slug) return;
 
     try {
-      deleteBlogPost(slug);
+      deleteBlogPost(deleteDialog.slug);
       toast.success('Post excluído com sucesso');
       loadPosts();
+      setDeleteDialog({ open: false, slug: null, title: '' });
     } catch (error) {
       toast.error('Erro ao excluir post');
     }
@@ -177,7 +194,7 @@ const Dashboard = () => {
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => handleDelete(post.slug, post.title)}
+                            onClick={() => handleDeleteClick(post.slug, post.title)}
                           >
                             <Trash2 className="w-4 h-4 mr-2" />
                             Excluir
@@ -191,6 +208,14 @@ const Dashboard = () => {
             </div>
           )}
         </main>
+
+        {/* Delete Confirmation Dialog */}
+        <DeleteConfirmDialog
+          open={deleteDialog.open}
+          onOpenChange={(open) => setDeleteDialog({ ...deleteDialog, open })}
+          onConfirm={handleDeleteConfirm}
+          title={deleteDialog.title}
+        />
       </div>
     </ProtectedRoute>
   );
