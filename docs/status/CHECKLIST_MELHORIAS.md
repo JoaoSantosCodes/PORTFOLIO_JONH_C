@@ -84,6 +84,11 @@
 - [x] **Editor Rich Text (WYSIWYG)** - TipTap integrado com toolbar completa
 - [x] **Publicação Agendada** - Sistema de agendamento de posts
 - [x] **Rascunhos** - Salvar posts como rascunho
+- [x] **Ordenação de Posts** - Ordenar por data, título ou categoria (asc/desc)
+- [x] **Exportação de Posts** - Exportar todos os posts como JSON
+- [x] **Estatísticas do Editor** - Contador de palavras e tempo de leitura
+- [x] **Atalhos de Teclado** - Ctrl+B (Negrito), Ctrl+I (Itálico), Ctrl+Z (Desfazer)
+- [x] **Acessibilidade do Editor** - ARIA labels e roles
 - [x] Preview em tempo real do post enquanto edita
 - [x] Auto-save de rascunhos a cada 30 segundos
 - [x] Seção de rascunhos no dashboard
