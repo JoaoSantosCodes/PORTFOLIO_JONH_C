@@ -88,7 +88,7 @@ const ParticlesBackground = () => {
       )}
 
       {/* Sound wave lines */}
-      <svg className="absolute inset-0 w-full h-full opacity-10" xmlns="http://www.w3.org/2000/svg">
+      <svg className="absolute inset-0 w-full h-full opacity-10" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">
         <defs>
           <linearGradient id="waveGradient" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="transparent" />
@@ -96,22 +96,26 @@ const ParticlesBackground = () => {
             <stop offset="100%" stopColor="transparent" />
           </linearGradient>
         </defs>
-        {[0.3, 0.4, 0.5, 0.6, 0.7].map((y, i) => (
-          <motion.path
-            key={i}
-            d={`M 0 ${y * 100}% Q 25% ${(y - 0.05) * 100}%, 50% ${y * 100}% T 100% ${y * 100}%`}
-            stroke="url(#waveGradient)"
-            strokeWidth="0.5"
-            fill="none"
-            initial={{ pathLength: 0, opacity: 0 }}
-            animate={{ pathLength: 1, opacity: 0.3 }}
-            transition={{
-              duration: 3,
-              delay: i * 0.3,
-              ease: 'easeOut',
-            }}
-          />
-        ))}
+        {[0.3, 0.4, 0.5, 0.6, 0.7].map((y, i) => {
+          const yPos = y * 100;
+          const yControl = (y - 0.05) * 100;
+          return (
+            <motion.path
+              key={i}
+              d={`M 0 ${yPos} Q 25 ${yControl}, 50 ${yPos} T 100 ${yPos}`}
+              stroke="url(#waveGradient)"
+              strokeWidth="0.5"
+              fill="none"
+              initial={{ pathLength: 0, opacity: 0 }}
+              animate={{ pathLength: 1, opacity: 0.3 }}
+              transition={{
+                duration: 3,
+                delay: i * 0.3,
+                ease: 'easeOut',
+              }}
+            />
+          );
+        })}
       </svg>
     </div>
   );

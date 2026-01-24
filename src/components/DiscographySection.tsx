@@ -5,6 +5,11 @@ import { albums } from '@/data/discography';
 
 const DiscographySection = () => {
   const [isPlaying, setIsPlaying] = useState(false);
+  
+  // Ensure albums is available
+  if (!albums || albums.length === 0) {
+    console.warn('DiscographySection: No albums data available');
+  }
 
   return (
     <section className="py-24 px-6">
