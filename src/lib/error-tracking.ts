@@ -59,9 +59,11 @@ export const formatErrorMessage = (error: Error | string): string => {
  * @param error - Error object
  * @param context - Additional context
  */
+import { errorLogger } from './logger';
+
 export const trackError = (error: Error, context?: ErrorContext) => {
   if (import.meta.env.DEV) {
-    console.error('[Error Tracking]', error, context);
+    errorLogger.error('Error tracked:', error, context);
     return;
   }
 

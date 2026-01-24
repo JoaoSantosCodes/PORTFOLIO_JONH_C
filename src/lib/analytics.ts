@@ -20,9 +20,11 @@ const GA_MEASUREMENT_ID = import.meta.env.VITE_GA_MEASUREMENT_ID || '';
 /**
  * Initialize Google Analytics
  */
+import { analyticsLogger } from '@/lib/logger';
+
 export const initAnalytics = () => {
   if (typeof window === 'undefined' || !GA_MEASUREMENT_ID) {
-    console.warn('Google Analytics: Measurement ID not configured');
+    analyticsLogger.warn('Measurement ID not configured');
     return;
   }
 
@@ -47,7 +49,7 @@ export const initAnalytics = () => {
     send_page_view: true,
   });
 
-  console.log('Google Analytics initialized');
+  analyticsLogger.info('Google Analytics initialized');
 };
 
 /**

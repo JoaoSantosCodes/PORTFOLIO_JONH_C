@@ -18,11 +18,7 @@ const NotFound = () => {
   const location = useLocation();
 
   useEffect(() => {
-    // Log apenas em desenvolvimento
-    if (import.meta.env.DEV) {
-      console.warn("404 Error: User attempted to access non-existent route:", location.pathname);
-    }
-    // Track 404 error
+    // Track 404 error (includes logging in development)
     track404(location.pathname);
     
     // Update SEO

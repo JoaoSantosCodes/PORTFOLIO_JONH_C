@@ -8,7 +8,9 @@ const DiscographySection = () => {
   
   // Ensure albums is available
   if (!albums || albums.length === 0) {
-    console.warn('DiscographySection: No albums data available');
+    if (import.meta.env.DEV) {
+      console.warn('DiscographySection: No albums data available');
+    }
   }
 
   return (

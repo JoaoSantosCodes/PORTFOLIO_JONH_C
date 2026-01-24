@@ -4,6 +4,7 @@ import { getAllBlogPosts, deleteBlogPost, exportBlogPosts } from '@/lib/blog-sto
 import { getAllDrafts, loadDraft, clearDraft } from '@/lib/auto-save';
 import { trackButtonClick, trackDownload } from '@/lib/analytics';
 import { useKeyboardShortcuts } from '@/hooks/use-keyboard-shortcuts';
+import { logError } from '@/lib/logger';
 import type { BlogPost } from '@/data/blog-posts';
 import { toast } from 'sonner';
 
@@ -126,7 +127,7 @@ export const useDashboard = (options?: UseDashboardOptions): UseDashboardReturn 
       const allDrafts = getAllDrafts();
       setDrafts(allDrafts);
     } catch (error) {
-      console.error('Error loading drafts:', error);
+      logError(error as Error, { context: 'loadDrafts' });
     }
   }, []);
 

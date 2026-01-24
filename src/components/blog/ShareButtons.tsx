@@ -27,8 +27,10 @@ const ShareButtons = ({ title, url }: { title: string; url: string }) => {
         await navigator.share(shareData);
         trackBlogPostShare('native', url);
       } catch (err) {
-        // User cancelled or error occurred
-        console.log('Error sharing:', err);
+        // User cancelled or error occurred - silent fail
+        if (import.meta.env.DEV) {
+          console.debug('Share cancelled or error:', err);
+        }
       }
     }
   };
@@ -40,7 +42,9 @@ const ShareButtons = ({ title, url }: { title: string; url: string }) => {
       trackBlogPostShare('copy', url);
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {
-      console.error('Failed to copy:', err);
+      if (import.meta.env.DEV) {
+        console.error('Failed to copy:', err);
+      }
     }
   };
 

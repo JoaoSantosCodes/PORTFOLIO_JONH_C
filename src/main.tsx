@@ -7,6 +7,7 @@ import { injectStructuredData } from "./lib/structured-data.ts";
 import { reportWebVitals } from "./lib/web-vitals.ts";
 import { initErrorTracking } from "./lib/error-tracking.ts";
 import { initAnalytics } from "./lib/analytics.ts";
+import { serviceWorkerLogger } from "./lib/logger.ts";
 
 // Initialize error tracking
 initErrorTracking();
@@ -25,10 +26,10 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js')
       .then((registration) => {
-        console.log('Service Worker registered:', registration.scope);
+        serviceWorkerLogger.info('Service Worker registered:', registration.scope);
       })
       .catch((error) => {
-        console.error('Service Worker registration failed:', error);
+        serviceWorkerLogger.error('Service Worker registration failed:', error);
       });
   });
 }

@@ -6,6 +6,7 @@
 
 import type { BlogPost } from '@/data/blog-posts';
 import { blogPostsList, blogPosts } from '@/data/blog-posts';
+import { logError } from '@/lib/logger';
 
 const STORAGE_KEY = 'blog_posts_custom';
 const STORAGE_KEY_FULL = 'blog_posts_full_custom';
@@ -26,7 +27,7 @@ export const getAllBlogPosts = (includeDrafts = false): Omit<BlogPost, 'content'
       return posts.filter((post: BlogPost) => post.published !== false);
     }
   } catch (error) {
-    console.error('Error loading blog posts from storage:', error);
+    logError(error as Error, { context: 'getAllBlogPosts' });
   }
   return blogPostsList;
 };
@@ -44,7 +45,7 @@ export const getBlogPostBySlug = (slug: string): BlogPost | null => {
       }
     }
   } catch (error) {
-    console.error('Error loading blog post from storage:', error);
+    logError(error as Error, { context: 'getBlogPostBySlug', slug });
   }
   return blogPosts[slug] || null;
 };
@@ -84,7 +85,7 @@ export const saveBlogPost = (post: BlogPost): void => {
     fullPosts[post.slug] = post;
     localStorage.setItem(STORAGE_KEY_FULL, JSON.stringify(fullPosts));
   } catch (error) {
-    console.error('Error saving blog post:', error);
+    logError(error as Error, { context: 'saveBlogPost', slug: post.slug });
     throw error;
   }
 };
@@ -107,7 +108,7 @@ export const deleteBlogPost = (slug: string): void => {
       localStorage.setItem(STORAGE_KEY_FULL, JSON.stringify(fullPosts));
     }
   } catch (error) {
-    console.error('Error deleting blog post:', error);
+    logError(error as Error, { context: 'deleteBlogPost', slug });
     throw error;
   }
 };
@@ -168,7 +169,7 @@ export const importBlogPosts = (json: string): void => {
       saveBlogPost(post);
     });
   } catch (error) {
-    console.error('Error importing blog posts:', error);
+    logError(error as Error, { context: 'importBlogPosts' });
     throw error;
   }
 };

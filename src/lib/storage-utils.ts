@@ -26,7 +26,9 @@ export const getLocalStorageUsage = (): {
       }
     }
   } catch (error) {
-    console.warn('Error calculating localStorage usage:', error);
+    if (import.meta.env.DEV) {
+      console.warn('Error calculating localStorage usage:', error);
+    }
   }
 
   // Most browsers have ~5-10MB limit, use 5MB as conservative estimate
