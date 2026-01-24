@@ -4,20 +4,7 @@ import { Calendar, Clock, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import BlogSearch from './BlogSearch';
 import { BlogPostListSkeleton } from './BlogPostSkeleton';
-import { getAllBlogPosts } from '@/data/blog-posts';
-
-/**
- * Blog post interface
- */
-interface BlogPost {
-  id: string;
-  title: string;
-  excerpt: string;
-  date: string;
-  readTime: string;
-  category: string;
-  slug: string;
-}
+import { getAllBlogPosts, type BlogPost } from '@/data/blog-posts';
 
 // Get blog posts from centralized data
 const blogPosts = getAllBlogPosts();
