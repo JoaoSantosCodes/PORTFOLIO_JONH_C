@@ -23,10 +23,9 @@ const BlogPost = () => {
 
   useEffect(() => {
     if (post) {
-      // Extract first image from content for OG image
+      // Extract first image from content for OG image (fallback)
       const imageMatch = post.content.match(/<img[^>]+src=["']([^"']+)["']/i);
-      const ogImage = imageMatch ? imageMatch[1] : undefined;
-
+      
       // Use custom SEO fields if available, otherwise fallback to defaults
       const metaDescription = post.seoMetaDescription || post.excerpt || post.content.replace(/<[^>]*>/g, '').substring(0, 160);
       const keywords = post.seoKeywords || `blog, ${post.category.toLowerCase()}, ${post.title}`;
