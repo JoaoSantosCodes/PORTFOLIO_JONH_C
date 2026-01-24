@@ -1,73 +1,147 @@
-# Welcome to your Lovable project
+# Portfolio Jonh C. - Arquitetura Digital & Criação Artística
 
-## Project info
+Portfolio profissional de Jonh C. - Arquitetando fundações digitais robustas, narrando mundos imaginários e compondo a trilha sonora da inovação.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## 🚀 Tecnologias
 
-## How can I edit this code?
+Este projeto foi construído com:
 
-There are several ways of editing your application.
+- **React 18** - Biblioteca JavaScript para interfaces de usuário
+- **TypeScript** - Superset do JavaScript com tipagem estática
+- **Vite** - Build tool rápida e moderna
+- **Tailwind CSS** - Framework CSS utility-first
+- **shadcn/ui** - Componentes UI acessíveis e customizáveis
+- **Framer Motion** - Biblioteca de animações
+- **React Router** - Roteamento para React
+- **TanStack Query** - Gerenciamento de estado do servidor
+- **Vitest** - Framework de testes
 
-**Use Lovable**
+## 📋 Pré-requisitos
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+- Node.js 18+ e npm (ou yarn/pnpm)
+- Git
 
-Changes made via Lovable will be committed automatically to this repo.
+## 🛠️ Instalação
 
-**Use your preferred IDE**
+```bash
+# Clone o repositório
+git clone https://github.com/JoaoSantosCodes/PORTFOLIO_JONH_C.git
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+# Entre no diretório
+cd PORTFOLIO_JONH_C
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+# Instale as dependências
+npm install
 
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+# Inicie o servidor de desenvolvimento
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+O projeto estará disponível em `http://localhost:8080` (ou outra porta se 8080 estiver em uso).
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## 📜 Scripts Disponíveis
 
-**Use GitHub Codespaces**
+```bash
+# Desenvolvimento
+npm run dev          # Inicia servidor de desenvolvimento
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+# Build
+npm run build        # Cria build de produção
+npm run build:dev    # Cria build em modo desenvolvimento
+npm run preview      # Preview do build de produção
 
-## What technologies are used for this project?
+# Qualidade de Código
+npm run lint         # Executa ESLint
 
-This project is built with:
+# Testes
+npm run test         # Executa testes
+npm run test:watch   # Executa testes em modo watch
+```
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## 🎨 Estrutura do Projeto
 
-## How can I deploy this project?
+```
+PORTFOLIO_JONH_C/
+├── public/              # Arquivos estáticos
+├── src/
+│   ├── components/      # Componentes React
+│   │   ├── ui/         # Componentes UI (shadcn/ui)
+│   │   └── ...         # Componentes customizados
+│   ├── hooks/          # Custom hooks
+│   ├── lib/            # Utilitários
+│   ├── pages/          # Páginas/rotas
+│   └── test/           # Testes
+├── index.html          # HTML principal
+└── package.json        # Dependências e scripts
+```
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+## ✨ Funcionalidades
 
-## Can I connect a custom domain to my Lovable project?
+- ✅ **SEO Otimizado** - Meta tags, Open Graph, Twitter Cards
+- ✅ **Acessibilidade** - ARIA labels, navegação por teclado
+- ✅ **Performance** - Lazy loading, code splitting
+- ✅ **Error Handling** - Error Boundary implementado
+- ✅ **TypeScript** - Tipagem rigorosa habilitada
+- ✅ **Responsivo** - Design adaptável para todos os dispositivos
+- ✅ **Animações** - Animações suaves com Framer Motion
+- ✅ **Dark Mode Ready** - Preparado para temas
 
-Yes, you can!
+## 📦 Melhorias Implementadas
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+Todas as melhorias críticas e importantes foram aplicadas:
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+- ✅ Meta tags e SEO configurados
+- ✅ Links placeholder substituídos
+- ✅ Console.error otimizado
+- ✅ QueryClient configurado
+- ✅ Acessibilidade melhorada
+- ✅ Lazy loading implementado
+- ✅ Error Boundary criado
+- ✅ Loading states adicionados
+- ✅ TypeScript strict mode habilitado
+- ✅ Performance otimizada
+
+Veja mais detalhes em:
+- [MELHORIAS_APLICADAS.md](./MELHORIAS_APLICADAS.md)
+- [VALIDACAO_PENDENCIAS.md](./VALIDACAO_PENDENCIAS.md)
+
+## 🚀 Deploy
+
+O projeto pode ser deployado em qualquer plataforma que suporte aplicações React/Vite:
+
+- **Vercel** (recomendado)
+- **Netlify**
+- **GitHub Pages**
+- **Cloudflare Pages**
+
+### Deploy na Vercel
+
+```bash
+# Instale a CLI da Vercel
+npm i -g vercel
+
+# Deploy
+vercel
+```
+
+## 📄 Licença
+
+Este projeto é privado e todos os direitos são reservados.
+
+## 👤 Autor
+
+**Jonh C.**
+
+- Portfolio: [Em breve]
+- LinkedIn: [Em breve]
+- GitHub: [@JoaoSantosCodes](https://github.com/JoaoSantosCodes)
+
+## 🙏 Agradecimentos
+
+- [shadcn/ui](https://ui.shadcn.com/) - Componentes UI incríveis
+- [Framer Motion](https://www.framer.com/motion/) - Animações fluidas
+- [Lucide Icons](https://lucide.dev/) - Ícones modernos
+
+---
+
+**Arquitetando o futuro, uma linha de código e uma nota musical por vez.** 🎵💻
