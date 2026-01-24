@@ -1,10 +1,11 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import Navigation from '@/components/Navigation';
 import SkipToContent from '@/components/SkipToContent';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { motion } from 'framer-motion';
 import { BlogPostListSkeleton } from '@/components/blog/BlogPostSkeleton';
 import { SocialFeedSkeleton } from '@/components/blog/SocialFeedSkeleton';
+import { setPageSEO } from '@/lib/seo';
 
 // Lazy load blog components
 const BlogPostList = lazy(() => import('@/components/blog/BlogPostList'));
@@ -18,6 +19,16 @@ const SocialFeed = lazy(() => import('@/components/blog/SocialFeed'));
  * @returns Blog page with posts and social feeds
  */
 const Blog = () => {
+  useEffect(() => {
+    setPageSEO({
+      title: 'Blog & Atualizações | Jonh C.',
+      description: 'Artigos, pensamentos e últimas atualizações sobre tecnologia, infraestrutura, automação e criação artística.',
+      url: '/blog',
+      type: 'website',
+      keywords: 'blog, artigos, tecnologia, infraestrutura, automação, n8n, desenvolvimento',
+    });
+  }, []);
+
   return (
     <div className="min-h-screen bg-textured text-foreground">
       <Navigation />

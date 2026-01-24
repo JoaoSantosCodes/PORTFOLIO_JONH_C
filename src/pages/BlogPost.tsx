@@ -1,10 +1,12 @@
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Calendar, Clock, ArrowLeft } from 'lucide-react';
+import { useEffect } from 'react';
 import Navigation from '@/components/Navigation';
 import SkipToContent from '@/components/SkipToContent';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import ShareButtons from '@/components/blog/ShareButtons';
+import { setPageSEO } from '@/lib/seo';
 import NotFound from './NotFound';
 
 /**
@@ -79,6 +81,18 @@ const blogPosts: Record<string, BlogPost> = {
 const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
   const post = slug ? blogPosts[slug] : null;
+
+  useEffect(() => {
+    if (post) {
+      setPageSEO({
+        title: `${post.title} | Blog Jonh C.`,
+        description: post.excerpt || post.content.substring(0, 160),
+        url: `/blog/${post.slug}`,
+        type: 'article',
+        keywords: `blog, ${post.category.toLowerCase()}, ${post.title}`,
+      });
+    }
+  }, [post]);
 
   if (!post) {
     return <NotFound />;

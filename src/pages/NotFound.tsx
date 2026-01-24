@@ -2,6 +2,7 @@ import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { track404 } from "@/lib/analytics";
+import { setPageSEO } from "@/lib/seo";
 
 /**
  * NotFound Component
@@ -21,6 +22,14 @@ const NotFound = () => {
     }
     // Track 404 error
     track404(location.pathname);
+    
+    // Update SEO
+    setPageSEO({
+      title: '404 - Página não encontrada | Jonh C.',
+      description: 'A página que você está procurando não existe.',
+      url: location.pathname,
+      type: 'website',
+    });
   }, [location.pathname]);
 
   return (
