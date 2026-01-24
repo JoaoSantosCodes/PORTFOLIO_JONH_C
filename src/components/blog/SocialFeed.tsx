@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import { Youtube, Twitter, Instagram, ExternalLink } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchAllSocialPosts } from '@/lib/social-apis';
