@@ -1,16 +1,44 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle } from 'lucide-react';
 
+/**
+ * Props for ErrorBoundary component
+ */
 interface Props {
+  /** Child components to wrap */
   children: ReactNode;
+  /** Custom fallback UI to show on error */
   fallback?: ReactNode;
 }
 
+/**
+ * ErrorBoundary component state
+ */
 interface State {
   hasError: boolean;
   error: Error | null;
 }
 
+/**
+ * ErrorBoundary Component
+ * 
+ * Catches JavaScript errors anywhere in the child component tree,
+ * logs those errors, and displays a fallback UI instead of crashing.
+ * 
+ * @example
+ * ```tsx
+ * <ErrorBoundary>
+ *   <App />
+ * </ErrorBoundary>
+ * ```
+ * 
+ * @example
+ * ```tsx
+ * <ErrorBoundary fallback={<CustomErrorUI />}>
+ *   <App />
+ * </ErrorBoundary>
+ * ```
+ */
 class ErrorBoundary extends Component<Props, State> {
   constructor(props: Props) {
     super(props);
