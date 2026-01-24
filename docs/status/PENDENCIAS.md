@@ -306,10 +306,10 @@ Todos os bugs conhecidos foram resolvidos:
 4. ✅ **Upload de Imagens** - ✅ Implementado (Supabase Storage)
 
 **Próximos Passos:**
-1. Criar tabela `blog_posts` no Supabase (executar `docs/sql/supabase-setup.sql`)
-2. Criar bucket `images` no Supabase Storage
-3. Configurar RLS policies (incluído no SQL)
-4. Integrar autenticação Supabase com AdminContext
+1. ✅ Criar tabela `blog_posts` no Supabase (✅ Executado)
+2. ✅ Criar bucket `images` no Supabase Storage (✅ Criado)
+3. ✅ Configurar RLS policies (✅ Incluído no SQL)
+4. ⏳ Integrar autenticação Supabase com AdminContext (Pendente)
 
 ### Para Melhorar UX:
 1. ✅ **Dark/Light Mode** - Muito solicitado
