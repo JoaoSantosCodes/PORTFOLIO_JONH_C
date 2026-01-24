@@ -41,7 +41,11 @@ O painel administrativo permite gerenciar o conteúdo do blog sem precisar edita
   - **Resumo:** Descrição curta (aparece na listagem)
   - **Categoria:** Tecnologia, Criatividade, Automação, etc.
   - **Data:** Data de publicação
-  - **Conteúdo:** HTML formatado
+  - **Conteúdo:** HTML formatado (Editor Rich Text)
+  - **SEO:** Meta description, keywords, OG image, Twitter card
+  - **Status:** Publicado ou Rascunho
+
+**📖 Guia Completo:** Ver `docs/guides/COMO_CRIAR_POSTAGEM.md`
 
 ### 3. **Editar Post** (`/admin/posts/edit/:slug`)
 
