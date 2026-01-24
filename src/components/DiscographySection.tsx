@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Play, Pause, SkipBack, SkipForward, Music, ExternalLink } from 'lucide-react';
 import { useState } from 'react';
+import { albums } from '@/data/discography';
 
 const DiscographySection = () => {
   const [isPlaying, setIsPlaying] = useState(false);
