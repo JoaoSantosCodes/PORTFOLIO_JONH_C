@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import DiscographySection from './DiscographySection';
 
 describe('DiscographySection', () => {
@@ -13,11 +13,13 @@ describe('DiscographySection', () => {
     expect(screen.getByLabelText(/reproduzir música|pausar música/i)).toBeInTheDocument();
   });
 
-  it('should toggle play/pause on button click', () => {
+  it('should toggle play/pause on button click', async () => {
     render(<DiscographySection />);
     const playButton = screen.getByLabelText(/reproduzir música/i);
     fireEvent.click(playButton);
-    expect(screen.getByLabelText(/pausar música/i)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByLabelText(/pausar música/i)).toBeInTheDocument();
+    });
   });
 
   it('should render external links', () => {

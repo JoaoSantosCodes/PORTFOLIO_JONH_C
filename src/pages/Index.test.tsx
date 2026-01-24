@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 import Index from './Index';
 
@@ -29,26 +29,30 @@ vi.mock('@/components/FloatingDock', () => ({
 }));
 
 describe('Index Page', () => {
-  it('should render index page', () => {
+  it('should render index page', async () => {
     render(
       <BrowserRouter>
         <Index />
       </BrowserRouter>
     );
-    expect(screen.getByText('LiterarySection')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('LiterarySection')).toBeInTheDocument();
+    });
   });
 
-  it('should render all main sections', () => {
+  it('should render all main sections', async () => {
     render(
       <BrowserRouter>
         <Index />
       </BrowserRouter>
     );
-    expect(screen.getByText('LiterarySection')).toBeInTheDocument();
-    expect(screen.getByText('DiscographySection')).toBeInTheDocument();
-    expect(screen.getByText('BentoProjects')).toBeInTheDocument();
-    expect(screen.getByText('EducationSection')).toBeInTheDocument();
-    expect(screen.getByText('Footer')).toBeInTheDocument();
-    expect(screen.getByText('FloatingDock')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('LiterarySection')).toBeInTheDocument();
+      expect(screen.getByText('DiscographySection')).toBeInTheDocument();
+      expect(screen.getByText('BentoProjects')).toBeInTheDocument();
+      expect(screen.getByText('EducationSection')).toBeInTheDocument();
+      expect(screen.getByText('Footer')).toBeInTheDocument();
+      expect(screen.getByText('FloatingDock')).toBeInTheDocument();
+    });
   });
 });
