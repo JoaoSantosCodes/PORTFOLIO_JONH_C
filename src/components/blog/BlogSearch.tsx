@@ -1,6 +1,7 @@
-import { X, Filter } from 'lucide-react';
+import { X, Filter, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useBlogSearch, type BlogPost } from '@/hooks/use-blog-search';
 import SearchAutocomplete from './SearchAutocomplete';
 
@@ -88,59 +89,36 @@ const BlogSearch = ({
       </div>
 
       {/* Filters */}
-      <div className="space-y-3 w-full">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Category Filter */}
-        <div className="flex items-center gap-2 w-full overflow-hidden">
-          <Filter className="text-muted-foreground shrink-0" size={16} aria-hidden="true" />
-          <span className="text-sm text-muted-foreground shrink-0 whitespace-nowrap">Categoria:</span>
-          <div 
-            className="flex-1 overflow-x-auto scrollbar-hide" 
-            style={{ 
-              scrollbarWidth: 'none', 
-              msOverflowStyle: 'none',
-              WebkitOverflowScrolling: 'touch',
-              maxWidth: '100%'
-            }}
-          >
-            <div className="flex gap-2" style={{ width: 'max-content' }}>
-              <Button
-                variant={selectedCategory === 'all' ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => setSelectedCategory('all')}
-                className="text-xs shrink-0 whitespace-nowrap"
-                aria-pressed={selectedCategory === 'all'}
-              >
-                Todas
-              </Button>
+        <div className="space-y-2">
+          <label className="text-sm font-medium flex items-center gap-2">
+            <Filter className="text-muted-foreground" size={16} aria-hidden="true" />
+            Categoria
+          </label>
+          <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="Selecione uma categoria" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todas</SelectItem>
               {categories.map((category) => (
-                <Button
-                  key={category}
-                  variant={selectedCategory === category ? 'default' : 'outline'}
-                  size="sm"
-                  onClick={() => setSelectedCategory(category)}
-                  className="text-xs shrink-0 whitespace-nowrap"
-                  aria-pressed={selectedCategory === category}
-                >
+                <SelectItem key={category} value={category}>
                   {category}
-                </Button>
+                </SelectItem>
               ))}
-            </div>
-          </div>
+            </SelectContent>
+          </Select>
         </div>
 
         {/* Date Range Filter */}
-        <div className="flex items-center gap-2 w-full overflow-hidden">
-          <span className="text-sm text-muted-foreground shrink-0 whitespace-nowrap">Data:</span>
-          <div 
-            className="flex-1 overflow-x-auto scrollbar-hide" 
-            style={{ 
-              scrollbarWidth: 'none', 
-              msOverflowStyle: 'none',
-              WebkitOverflowScrolling: 'touch',
-              maxWidth: '100%'
-            }}
-          >
-            <div className="flex gap-2" style={{ width: 'max-content' }}>
+        <div className="space-y-2">
+          <label className="text-sm font-medium">Data</label>
+          <Select value={selectedDateRange} onValueChange={setSelectedDateRange}>
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="Selecione um período" />
+            </SelectTrigger>
+            <SelectContent>
               {dateRanges.map((range) => {
                 const labels: Record<string, string> = {
                   all: 'Todas',
@@ -152,35 +130,23 @@ const BlogSearch = ({
                   year: 'Este ano',
                 };
                 return (
-                  <Button
-                    key={range}
-                    variant={selectedDateRange === range ? 'default' : 'outline'}
-                    size="sm"
-                    onClick={() => setSelectedDateRange(range)}
-                    className="text-xs shrink-0 whitespace-nowrap"
-                    aria-pressed={selectedDateRange === range}
-                  >
+                  <SelectItem key={range} value={range}>
                     {labels[range] || range}
-                  </Button>
+                  </SelectItem>
                 );
               })}
-            </div>
-          </div>
+            </SelectContent>
+          </Select>
         </div>
 
         {/* Read Time Filter */}
-        <div className="flex items-center gap-2 w-full overflow-hidden">
-          <span className="text-sm text-muted-foreground shrink-0 whitespace-nowrap">Tempo de leitura:</span>
-          <div 
-            className="flex-1 overflow-x-auto scrollbar-hide" 
-            style={{ 
-              scrollbarWidth: 'none', 
-              msOverflowStyle: 'none',
-              WebkitOverflowScrolling: 'touch',
-              maxWidth: '100%'
-            }}
-          >
-            <div className="flex gap-2" style={{ width: 'max-content' }}>
+        <div className="space-y-2">
+          <label className="text-sm font-medium">Tempo de leitura</label>
+          <Select value={selectedReadTime} onValueChange={setSelectedReadTime}>
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="Selecione o tempo" />
+            </SelectTrigger>
+            <SelectContent>
               {readTimeOptions.map((time) => {
                 const labels: Record<string, string> = {
                   all: 'Todos',
@@ -190,59 +156,61 @@ const BlogSearch = ({
                   '15+min': '15+ min',
                 };
                 return (
-                  <Button
-                    key={time}
-                    variant={selectedReadTime === time ? 'default' : 'outline'}
-                    size="sm"
-                    onClick={() => setSelectedReadTime(time)}
-                    className="text-xs shrink-0 whitespace-nowrap"
-                    aria-pressed={selectedReadTime === time}
-                  >
+                  <SelectItem key={time} value={time}>
                     {labels[time] || time}
-                  </Button>
+                  </SelectItem>
                 );
               })}
-            </div>
-          </div>
+            </SelectContent>
+          </Select>
         </div>
 
         {/* Tags Filter */}
         {availableTags.length > 0 && (
-          <div className="flex items-center gap-2 w-full overflow-hidden">
-            <span className="text-sm text-muted-foreground shrink-0 whitespace-nowrap">Tags:</span>
-            <div 
-              className="flex-1 overflow-x-auto scrollbar-hide" 
-              style={{ 
-                scrollbarWidth: 'none', 
-                msOverflowStyle: 'none',
-                WebkitOverflowScrolling: 'touch',
-                maxWidth: '100%'
+          <div className="space-y-2 md:col-span-3">
+            <label className="text-sm font-medium">Tags</label>
+            <Select 
+              value={selectedTags.length > 0 ? selectedTags[0] : 'all'} 
+              onValueChange={(value) => {
+                if (value === 'all') {
+                  setSelectedTags([]);
+                } else {
+                  if (selectedTags.includes(value)) {
+                    setSelectedTags(selectedTags.filter((t) => t !== value));
+                  } else {
+                    setSelectedTags([...selectedTags, value]);
+                  }
+                }
               }}
             >
-              <div className="flex gap-2" style={{ width: 'max-content' }}>
-                {availableTags.map((tag) => {
-                  const isSelected = selectedTags.includes(tag);
-                  return (
-                    <Button
-                      key={tag}
-                      variant={isSelected ? 'default' : 'outline'}
-                      size="sm"
-                      onClick={() => {
-                        if (isSelected) {
-                          setSelectedTags(selectedTags.filter((t) => t !== tag));
-                        } else {
-                          setSelectedTags([...selectedTags, tag]);
-                        }
-                      }}
-                      className="text-xs shrink-0 whitespace-nowrap"
-                      aria-pressed={isSelected}
-                    >
-                      {tag}
-                    </Button>
-                  );
-                })}
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Selecione tags" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todas</SelectItem>
+                {availableTags.map((tag) => (
+                  <SelectItem key={tag} value={tag}>
+                    {tag}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {selectedTags.length > 0 && (
+              <div className="flex flex-wrap gap-2 mt-2">
+                {selectedTags.map((tag) => (
+                  <Button
+                    key={tag}
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setSelectedTags(selectedTags.filter((t) => t !== tag))}
+                    className="text-xs"
+                  >
+                    {tag}
+                    <X className="ml-1 h-3 w-3" />
+                  </Button>
+                ))}
               </div>
-            </div>
+            )}
           </div>
         )}
       </div>
