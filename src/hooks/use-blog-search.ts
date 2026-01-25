@@ -75,6 +75,21 @@ export const useBlogSearch = (options: UseBlogSearchOptions): UseBlogSearchRetur
     return ['all', '1-5min', '5-10min', '10-15min', '15+min'];
   }, []);
 
+  // Get all available tags from posts
+  const availableTags = useMemo(() => {
+    const tagsSet = new Set<string>();
+    posts.forEach((post) => {
+      if (post.tags && Array.isArray(post.tags)) {
+        post.tags.forEach((tag) => {
+          if (tag && tag.trim().length > 0) {
+            tagsSet.add(tag.trim());
+          }
+        });
+      }
+    });
+    return Array.from(tagsSet).sort();
+  }, [posts]);
+
   // Helper function to parse read time
   const parseReadTime = (readTime?: string): number => {
     if (!readTime) return 0;
@@ -229,13 +244,15 @@ export const useBlogSearch = (options: UseBlogSearchOptions): UseBlogSearchRetur
     setSelectedCategory('all');
     setSelectedDateRange('all');
     setSelectedReadTime('all');
+    setSelectedTags([]);
   }, []);
 
   const hasActiveFilters = 
     searchQuery.trim().length > 0 || 
     selectedCategory !== 'all' || 
     selectedDateRange !== 'all' || 
-    selectedReadTime !== 'all';
+    selectedReadTime !== 'all' ||
+    selectedTags.length > 0;
 
   return {
     searchQuery,
