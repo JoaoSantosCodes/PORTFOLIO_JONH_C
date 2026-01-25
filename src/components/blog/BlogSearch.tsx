@@ -1,8 +1,8 @@
-import { Search, X, Filter } from 'lucide-react';
+import { X, Filter } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useBlogSearch, type BlogPost } from '@/hooks/use-blog-search';
+import SearchAutocomplete from './SearchAutocomplete';
 
 /**
  * BlogSearch Component
@@ -54,17 +54,13 @@ const BlogSearch = ({
       transition={{ duration: 0.3 }}
       className="space-y-4 mb-8"
     >
-      {/* Search Input */}
+      {/* Search Input with Autocomplete */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} aria-hidden="true" />
-        <Input
-          type="text"
-          placeholder="Buscar artigos... (título, resumo, categoria ou conteúdo)"
+        <SearchAutocomplete
+          posts={posts}
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-10 pr-10"
-          aria-label="Buscar artigos"
-          aria-describedby={searchQuery ? 'search-results-count' : undefined}
+          onChange={setSearchQuery}
+          placeholder="Buscar artigos... (título, resumo, categoria, tags ou conteúdo)"
         />
         <AnimatePresence>
           {searchQuery && (
@@ -78,7 +74,7 @@ const BlogSearch = ({
                 variant="ghost"
                 size="sm"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 p-0"
+                className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 p-0 z-10"
                 aria-label="Limpar busca"
               >
                 <X size={16} />

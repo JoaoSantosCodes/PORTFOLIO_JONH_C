@@ -14,6 +14,7 @@ export interface BlogPost {
   readTime: string;
   category: string;
   slug: string;
+  tags?: string[];
   published?: boolean;
   scheduledDate?: string;
   // SEO fields

@@ -7,6 +7,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import LoadingFallback from "./components/LoadingFallback";
 import LoadingProgressBar from "./components/LoadingProgressBar";
 import PageTransition from "./components/PageTransition";
+import PWAInstallPrompt from "./components/PWAInstallPrompt";
 import { AdminProvider } from "./contexts/AdminContext";
 import { EditorProvider } from "./contexts/EditorContext";
 import Index from "./pages/Index";
@@ -48,6 +49,7 @@ const App = () => (
               }}
             >
             <LoadingProgressBar />
+            <PWAInstallPrompt />
             <PageTransition>
               <Suspense fallback={<LoadingFallback />}>
                 <Routes>

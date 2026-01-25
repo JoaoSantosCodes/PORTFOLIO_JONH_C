@@ -10,6 +10,7 @@ export interface BlogPost {
   slug: string;
   date?: string;
   readTime?: string;
+  tags?: string[];
   content?: string; // Optional for full-text search
 }
 
@@ -154,8 +155,13 @@ export const useBlogSearch = (options: UseBlogSearchOptions): UseBlogSearchRetur
         const excerptMatch = post.excerpt.toLowerCase().includes(query);
         const categoryMatch = post.category.toLowerCase().includes(query);
         
+        // Search in tags
+        const tagsMatch = post.tags?.some((tag) =>
+          tag.toLowerCase().includes(query)
+        ) || false;
+        
         // If basic search matches, return early (performance optimization)
-        if (titleMatch || excerptMatch || categoryMatch) {
+        if (titleMatch || excerptMatch || categoryMatch || tagsMatch) {
           return true;
         }
         
