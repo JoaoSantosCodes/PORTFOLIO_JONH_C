@@ -115,6 +115,72 @@ export const compressImage = (
 };
 
 /**
+ * Convert image to WebP format with fallback
+ * Returns both WebP and original format
+ */
+export const convertToWebP = (
+  dataUrl: string,
+  maxWidth: number = 1920,
+  maxHeight: number = 1920,
+  quality: number = 0.8
+): Promise<{ webp: string | null; original: string }> => {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      let width = img.width;
+      let height = img.height;
+
+      // Calculate new dimensions
+      if (width > maxWidth || height > maxHeight) {
+        if (width > height) {
+          height = (height * maxWidth) / width;
+          width = maxWidth;
+        } else {
+          width = (width * maxHeight) / height;
+          height = maxHeight;
+        }
+      }
+
+      canvas.width = width;
+      canvas.height = height;
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        reject(new Error('Failed to get canvas context'));
+        return;
+      }
+
+      ctx.drawImage(img, 0, 0, width, height);
+
+      // Try to convert to WebP
+      let webpDataUrl: string | null = null;
+      try {
+        // Check if browser supports WebP
+        const webpSupported = canvas.toDataURL('image/webp').indexOf('data:image/webp') === 0;
+        if (webpSupported) {
+          webpDataUrl = canvas.toDataURL('image/webp', quality);
+        }
+      } catch {
+        // WebP not supported, will use original
+        webpDataUrl = null;
+      }
+
+      // Original format (JPEG or PNG)
+      const originalFormat = dataUrl.includes('image/png') ? 'image/png' : 'image/jpeg';
+      const originalDataUrl = canvas.toDataURL(originalFormat, quality);
+
+      resolve({
+        webp: webpDataUrl,
+        original: originalDataUrl,
+      });
+    };
+    img.onerror = reject;
+    img.src = dataUrl;
+  });
+};
+
+/**
  * Upload and store image
  */
 export const uploadImage = async (file: File): Promise<StoredImage> => {
@@ -130,8 +196,24 @@ export const uploadImage = async (file: File): Promise<StoredImage> => {
   // Get dimensions
   const dimensions = await getImageDimensions(dataUrl);
 
-  // Compress if needed (only if larger than 1MB)
-  if (file.size > 1024 * 1024) {
+  // Try to convert to WebP with fallback
+  let webpDataUrl: string | null = null;
+  try {
+    const converted = await convertToWebP(dataUrl);
+    webpDataUrl = converted.webp;
+    // Use compressed original if WebP conversion succeeded
+    if (converted.original) {
+      dataUrl = converted.original;
+    }
+  } catch {
+    // If WebP conversion fails, just compress normally
+    if (file.size > 1024 * 1024) {
+      dataUrl = await compressImage(dataUrl);
+    }
+  }
+
+  // Fallback: compress if not already compressed
+  if (!webpDataUrl && file.size > 1024 * 1024) {
     dataUrl = await compressImage(dataUrl);
   }
 
@@ -140,6 +222,7 @@ export const uploadImage = async (file: File): Promise<StoredImage> => {
     id: `img_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
     name: file.name,
     url: dataUrl,
+    webpUrl: webpDataUrl || undefined,
     size: file.size,
     type: file.type,
     uploadedAt: new Date().toISOString(),

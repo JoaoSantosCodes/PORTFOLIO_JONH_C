@@ -1,5 +1,7 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { validateUsername, sanitizeUsername, checkRateLimit, clearRateLimit } from '@/lib/auth-utils';
+import { isSupabaseAvailable } from '@/lib/supabase';
+import { signIn, signOut, getCurrentUser, getCurrentSession } from '@/lib/supabase/auth';
 
 /**
  * Admin Context
@@ -9,7 +11,9 @@ import { validateUsername, sanitizeUsername, checkRateLimit, clearRateLimit } fr
 
 interface AdminUser {
   username: string;
+  email?: string;
   isAuthenticated: boolean;
+  isSupabaseAuth?: boolean;
 }
 
 interface AdminContextType {
@@ -29,17 +33,48 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
 
   // Check if user is authenticated on mount
   useEffect(() => {
-    const storedUser = localStorage.getItem('admin_user');
-    if (storedUser) {
-      try {
-        const parsed = JSON.parse(storedUser);
-        if (parsed.isAuthenticated) {
-          setUser(parsed);
+    const checkAuth = async () => {
+      // Try Supabase first if available
+      if (isSupabaseAvailable()) {
+        try {
+          const session = await getCurrentSession();
+          if (session?.user) {
+          const adminUser: AdminUser = {
+            username: session.user.email?.split('@')[0] || 'admin',
+            email: session.user.email || undefined,
+            isAuthenticated: true,
+            isSupabaseAuth: true,
+          };
+          setUser(adminUser);
+          // Set user in Sentry for error tracking
+          setSentryUser({
+            id: session.user.id,
+            email: session.user.email || undefined,
+            username: adminUser.username,
+          });
+          return;
+          }
+        } catch (error) {
+          // Fall through to localStorage check
+          console.warn('Supabase auth check failed, falling back to localStorage:', error);
         }
-      } catch {
-        localStorage.removeItem('admin_user');
       }
-    }
+
+      // Fallback to localStorage
+      const storedUser = localStorage.getItem('admin_user');
+      if (storedUser) {
+        try {
+          const parsed = JSON.parse(storedUser);
+          if (parsed.isAuthenticated) {
+            setUser(parsed);
+          }
+        } catch {
+          localStorage.removeItem('admin_user');
+        }
+      }
+    };
+
+    checkAuth();
   }, []);
 
   const login = async (username: string, password: string): Promise<boolean> => {
@@ -60,7 +95,36 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       throw new Error(`Muitas tentativas de login. Tente novamente em ${minutesLeft} minutos.`);
     }
 
-    // Simple authentication (in production, this would call an API)
+    // Try Supabase authentication first if available
+    if (isSupabaseAvailable()) {
+      try {
+        // For Supabase, we need an email. If username doesn't contain @, treat as email
+        const email = sanitized.includes('@') ? sanitized : `${sanitized}@admin.local`;
+        
+        const { user } = await signIn(email, password);
+        
+        if (user) {
+          // Clear rate limit on successful login
+          clearRateLimit(sanitized);
+          
+          const adminUser: AdminUser = {
+            username: user.email?.split('@')[0] || sanitized,
+            email: user.email || undefined,
+            isAuthenticated: true,
+            isSupabaseAuth: true,
+          };
+          setUser(adminUser);
+          // Also store in localStorage for consistency
+          localStorage.setItem('admin_user', JSON.stringify(adminUser));
+          return true;
+        }
+      } catch (error) {
+        // If Supabase auth fails, fall through to local auth
+        console.warn('Supabase authentication failed, trying local fallback:', error);
+      }
+    }
+
+    // Fallback to simple local authentication
     // Default credentials: admin / admin123
     // In production, password should be hashed and compared server-side
     if (sanitized === 'admin' && password === 'admin123') {
@@ -70,6 +134,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       const adminUser: AdminUser = {
         username: sanitized,
         isAuthenticated: true,
+        isSupabaseAuth: false,
       };
       setUser(adminUser);
       localStorage.setItem('admin_user', JSON.stringify(adminUser));
@@ -78,7 +143,19 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     return false;
   };
 
-  const logout = () => {
+  const logout = async () => {
+    // Sign out from Supabase if using Supabase auth
+    if (user?.isSupabaseAuth && isSupabaseAvailable()) {
+      try {
+        await signOut();
+      } catch (error) {
+        console.warn('Supabase sign out failed:', error);
+      }
+    }
+    
+    // Clear Sentry user context
+    setSentryUser({});
+    
     setUser(null);
     localStorage.removeItem('admin_user');
   };

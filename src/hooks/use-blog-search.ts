@@ -8,6 +8,8 @@ export interface BlogPost {
   excerpt: string;
   category: string;
   slug: string;
+  date?: string;
+  readTime?: string;
   content?: string; // Optional for full-text search
 }
 
@@ -23,8 +25,14 @@ interface UseBlogSearchReturn {
   setSearchQuery: (query: string) => void;
   selectedCategory: string;
   setSelectedCategory: (category: string) => void;
+  selectedDateRange: string;
+  setSelectedDateRange: (range: string) => void;
+  selectedReadTime: string;
+  setSelectedReadTime: (time: string) => void;
   filteredPosts: BlogPost[];
   categories: string[];
+  dateRanges: string[];
+  readTimeOptions: string[];
   hasActiveFilters: boolean;
   clearFilters: () => void;
 }
@@ -42,6 +50,8 @@ export const useBlogSearch = (options: UseBlogSearchOptions): UseBlogSearchRetur
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [selectedDateRange, setSelectedDateRange] = useState<string>('all');
+  const [selectedReadTime, setSelectedReadTime] = useState<string>('all');
   const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Get unique categories
@@ -50,13 +60,87 @@ export const useBlogSearch = (options: UseBlogSearchOptions): UseBlogSearchRetur
     return Array.from(cats).sort();
   }, [posts]);
 
-  // Filter posts based on search and category
+  // Date range options
+  const dateRanges = useMemo(() => {
+    return ['all', 'today', 'week', 'month', '3months', '6months', 'year'];
+  }, []);
+
+  // Read time options
+  const readTimeOptions = useMemo(() => {
+    return ['all', '1-5min', '5-10min', '10-15min', '15+min'];
+  }, []);
+
+  // Helper function to parse read time
+  const parseReadTime = (readTime?: string): number => {
+    if (!readTime) return 0;
+    const match = readTime.match(/(\d+)/);
+    return match ? parseInt(match[1], 10) : 0;
+  };
+
+  // Helper function to check date range
+  const isInDateRange = (date?: string, range: string = 'all'): boolean => {
+    if (!date || range === 'all') return true;
+    
+    const postDate = new Date(date);
+    const now = new Date();
+    const diffTime = now.getTime() - postDate.getTime();
+    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+    switch (range) {
+      case 'today':
+        return diffDays === 0;
+      case 'week':
+        return diffDays <= 7;
+      case 'month':
+        return diffDays <= 30;
+      case '3months':
+        return diffDays <= 90;
+      case '6months':
+        return diffDays <= 180;
+      case 'year':
+        return diffDays <= 365;
+      default:
+        return true;
+    }
+  };
+
+  // Helper function to check read time range
+  const isInReadTimeRange = (readTime?: string, range: string = 'all'): boolean => {
+    if (!readTime || range === 'all') return true;
+    
+    const minutes = parseReadTime(readTime);
+
+    switch (range) {
+      case '1-5min':
+        return minutes >= 1 && minutes <= 5;
+      case '5-10min':
+        return minutes > 5 && minutes <= 10;
+      case '10-15min':
+        return minutes > 10 && minutes <= 15;
+      case '15+min':
+        return minutes > 15;
+      default:
+        return true;
+    }
+  };
+
+  // Filter posts based on search, category, date, and read time
   const filteredPosts = useMemo(() => {
     let filtered = posts;
 
     // Filter by category
     if (selectedCategory !== 'all') {
       filtered = filtered.filter((post) => post.category === selectedCategory);
+    }
+
+    // Filter by date range
+    if (selectedDateRange !== 'all') {
+      filtered = filtered.filter((post) => isInDateRange(post.date, selectedDateRange));
+    }
+
+    // Filter by read time
+    if (selectedReadTime !== 'all') {
+      filtered = filtered.filter((post) => isInReadTimeRange(post.readTime, selectedReadTime));
     }
 
     // Filter by search query (full-text search)
@@ -83,18 +167,12 @@ export const useBlogSearch = (options: UseBlogSearchOptions): UseBlogSearchRetur
           return queryWords.every(word => contentLower.includes(word));
         }
         
-        // Try to get content from storage for full-text search (async)
-        // This is a performance trade-off: we load content only when needed
-        // Note: This is called synchronously in useMemo, so we can't await here
-        // Content should be pre-loaded if needed for full-text search
-        return false;
-        
         return false;
       });
     }
 
     return filtered;
-  }, [posts, searchQuery, selectedCategory]);
+  }, [posts, searchQuery, selectedCategory, selectedDateRange, selectedReadTime]);
 
   // Notify parent of filter changes
   useEffect(() => {
@@ -128,17 +206,29 @@ export const useBlogSearch = (options: UseBlogSearchOptions): UseBlogSearchRetur
   const clearFilters = useCallback(() => {
     setSearchQuery('');
     setSelectedCategory('all');
+    setSelectedDateRange('all');
+    setSelectedReadTime('all');
   }, []);
 
-  const hasActiveFilters = searchQuery.trim().length > 0 || selectedCategory !== 'all';
+  const hasActiveFilters = 
+    searchQuery.trim().length > 0 || 
+    selectedCategory !== 'all' || 
+    selectedDateRange !== 'all' || 
+    selectedReadTime !== 'all';
 
   return {
     searchQuery,
     setSearchQuery,
     selectedCategory,
     setSelectedCategory,
+    selectedDateRange,
+    setSelectedDateRange,
+    selectedReadTime,
+    setSelectedReadTime,
     filteredPosts,
     categories,
+    dateRanges,
+    readTimeOptions,
     hasActiveFilters,
     clearFilters,
   };

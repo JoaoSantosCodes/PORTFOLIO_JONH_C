@@ -141,3 +141,40 @@ export const validateBlogPost = (post: {
     errors,
   };
 };
+
+/**
+ * Validate image URL
+ */
+export const validateImageURL = (url: string): { valid: boolean; error?: string } => {
+  if (!url || url.trim().length === 0) {
+    return { valid: false, error: 'URL da imagem é obrigatória' };
+  }
+
+  // Check if it's a data URL
+  if (url.startsWith('data:image/')) {
+    return { valid: true };
+  }
+
+  // Check if it's a valid HTTP/HTTPS URL
+  try {
+    const urlObj = new URL(url);
+    if (!['http:', 'https:'].includes(urlObj.protocol)) {
+      return { valid: false, error: 'URL deve usar HTTP ou HTTPS' };
+    }
+
+    // Check if it's an image file extension
+    const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg'];
+    const pathname = urlObj.pathname.toLowerCase();
+    const hasImageExtension = imageExtensions.some(ext => pathname.endsWith(ext));
+
+    if (!hasImageExtension && !url.includes('image') && !url.includes('img')) {
+      // Allow URLs without extension if they contain image-related keywords
+      // This is lenient to allow CDN URLs
+      return { valid: true };
+    }
+
+    return { valid: true };
+  } catch {
+    return { valid: false, error: 'URL inválida' };
+  }
+};

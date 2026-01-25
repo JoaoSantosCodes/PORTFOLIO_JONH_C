@@ -27,7 +27,10 @@ function getEnvVar(key: string, defaultValue: string): string {
 const SUPABASE_URL = getEnvVar('VITE_SUPABASE_URL', 'https://qbapuboiqfxzarygmxlc.supabase.co');
 const SUPABASE_ANON_KEY = getEnvVar('VITE_SUPABASE_ANON_KEY', 'sb_publishable_JehXueYK9bapaivIHdpwBQ_AVjo-zVu');
 
-const API_URL = `${SUPABASE_URL}/functions/v1/create-post`;
+// Função padrão: swift-service (nome atual da função no Supabase)
+// Se você renomear para create-post, altere aqui
+const FUNCTION_NAME = process.env.FUNCTION_NAME || 'swift-service';
+const API_URL = `${SUPABASE_URL}/functions/v1/${FUNCTION_NAME}`;
 
 interface TestPost {
   title: string;

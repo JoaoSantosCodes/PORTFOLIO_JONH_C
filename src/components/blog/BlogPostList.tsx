@@ -69,7 +69,11 @@ const BlogPostList = memo(() => {
 
       {/* Search and Filter */}
       <BlogSearch 
-        posts={blogPosts} 
+        posts={blogPosts.map(post => ({
+          ...post,
+          date: post.date || new Date().toISOString(),
+          readTime: post.readTime || '5 min',
+        }))} 
         onFilterChange={handleFilterChange}
         onSearchQueryChange={handleSearchQueryChange}
       />

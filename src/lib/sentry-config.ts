@@ -29,48 +29,52 @@ export const isSentryAvailable = (): boolean => {
 
 /**
  * Initialize Sentry (when package is installed)
- * 
- * Uncomment and configure when ready:
- * 
- * import * as Sentry from '@sentry/react';
- * 
- * export const initSentry = () => {
- *   if (!isSentryAvailable()) return;
- * 
- *   const dsn = import.meta.env.VITE_SENTRY_DSN;
- *   const environment = import.meta.env.MODE || 'production';
- *   const release = import.meta.env.VITE_APP_VERSION || '1.0.0';
- * 
- *   Sentry.init({
- *     dsn,
- *     environment,
- *     release,
- *     integrations: [
- *       Sentry.browserTracingIntegration(),
- *       Sentry.replayIntegration({
- *         maskAllText: true,
- *         blockAllMedia: true,
- *       }),
- *     ],
- *     tracesSampleRate: 1.0, // Adjust based on traffic
- *     replaysSessionSampleRate: 0.1, // 10% of sessions
- *     replaysOnErrorSampleRate: 1.0, // 100% of sessions with errors
- *     beforeSend(event, hint) {
- *       // Filter out non-critical errors
- *       if (event.exception) {
- *         const error = hint.originalException;
- *         if (error instanceof Error) {
- *           // Ignore specific errors if needed
- *           if (error.message.includes('ResizeObserver')) {
- *             return null;
- *           }
- *         }
- *       }
- *       return event;
- *     },
- *   });
- * };
  */
+import * as Sentry from '@sentry/react';
+
+export const initSentry = () => {
+  if (!isSentryAvailable()) {
+    // Sentry not configured, skip initialization
+    return;
+  }
+
+  const dsn = import.meta.env.VITE_SENTRY_DSN;
+  const environment = import.meta.env.MODE || 'production';
+  const release = import.meta.env.VITE_APP_VERSION || '1.0.0';
+
+  Sentry.init({
+    dsn,
+    environment,
+    release,
+    integrations: [
+      Sentry.browserTracingIntegration(),
+      Sentry.replayIntegration({
+        maskAllText: true,
+        blockAllMedia: true,
+      }),
+    ],
+    tracesSampleRate: environment === 'production' ? 0.1 : 1.0, // 10% in production, 100% in dev
+    replaysSessionSampleRate: 0.1, // 10% of sessions
+    replaysOnErrorSampleRate: 1.0, // 100% of sessions with errors
+    beforeSend(event, hint) {
+      // Filter out non-critical errors
+      if (event.exception) {
+        const error = hint.originalException;
+        if (error instanceof Error) {
+          // Ignore specific errors if needed
+          if (error.message.includes('ResizeObserver')) {
+            return null;
+          }
+          // Ignore network errors in development
+          if (environment === 'development' && error.message.includes('Failed to fetch')) {
+            return null;
+          }
+        }
+      }
+      return event;
+    },
+  });
+};
 
 /**
  * Capture exception with Sentry (when available)
@@ -78,14 +82,12 @@ export const isSentryAvailable = (): boolean => {
 export const captureException = (error: Error, context?: Record<string, unknown>): void => {
   if (!isSentryAvailable()) return;
 
-  // Uncomment when Sentry is installed:
-  // import * as Sentry from '@sentry/react';
-  // Sentry.captureException(error, {
-  //   extra: context,
-  //   tags: {
-  //     component: context?.component as string,
-  //   },
-  // });
+  Sentry.captureException(error, {
+    extra: context,
+    tags: {
+      component: context?.component as string,
+    },
+  });
 };
 
 /**
@@ -94,9 +96,7 @@ export const captureException = (error: Error, context?: Record<string, unknown>
 export const captureMessage = (message: string, level: 'info' | 'warning' | 'error' = 'info'): void => {
   if (!isSentryAvailable()) return;
 
-  // Uncomment when Sentry is installed:
-  // import * as Sentry from '@sentry/react';
-  // Sentry.captureMessage(message, level);
+  Sentry.captureMessage(message, level);
 };
 
 /**
@@ -116,7 +116,5 @@ export const setUser = (user: { id?: string; email?: string; username?: string }
 export const setContext = (key: string, context: Record<string, unknown>): void => {
   if (!isSentryAvailable()) return;
 
-  // Uncomment when Sentry is installed:
-  // import * as Sentry from '@sentry/react';
-  // Sentry.setContext(key, context);
+  Sentry.setContext(key, context);
 };

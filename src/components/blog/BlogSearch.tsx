@@ -30,8 +30,14 @@ const BlogSearch = ({
     setSearchQuery,
     selectedCategory,
     setSelectedCategory,
+    selectedDateRange,
+    setSelectedDateRange,
+    selectedReadTime,
+    setSelectedReadTime,
     filteredPosts,
     categories,
+    dateRanges,
+    readTimeOptions,
     hasActiveFilters,
     clearFilters,
   } = useBlogSearch({
@@ -82,30 +88,88 @@ const BlogSearch = ({
         </AnimatePresence>
       </div>
 
-      {/* Category Filter */}
-      <div className="flex flex-wrap gap-2 items-center">
-        <Filter className="text-muted-foreground" size={16} aria-hidden="true" />
-        <Button
-          variant={selectedCategory === 'all' ? 'default' : 'outline'}
-          size="sm"
-          onClick={() => setSelectedCategory('all')}
-          className="text-xs"
-          aria-pressed={selectedCategory === 'all'}
-        >
-          Todos
-        </Button>
-        {categories.map((category) => (
+      {/* Filters */}
+      <div className="space-y-3">
+        {/* Category Filter */}
+        <div className="flex flex-wrap gap-2 items-center">
+          <Filter className="text-muted-foreground" size={16} aria-hidden="true" />
+          <span className="text-sm text-muted-foreground mr-1">Categoria:</span>
           <Button
-            key={category}
-            variant={selectedCategory === category ? 'default' : 'outline'}
+            variant={selectedCategory === 'all' ? 'default' : 'outline'}
             size="sm"
-            onClick={() => setSelectedCategory(category)}
+            onClick={() => setSelectedCategory('all')}
             className="text-xs"
-            aria-pressed={selectedCategory === category}
+            aria-pressed={selectedCategory === 'all'}
           >
-            {category}
+            Todas
           </Button>
-        ))}
+          {categories.map((category) => (
+            <Button
+              key={category}
+              variant={selectedCategory === category ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setSelectedCategory(category)}
+              className="text-xs"
+              aria-pressed={selectedCategory === category}
+            >
+              {category}
+            </Button>
+          ))}
+        </div>
+
+        {/* Date Range Filter */}
+        <div className="flex flex-wrap gap-2 items-center">
+          <span className="text-sm text-muted-foreground mr-1">Data:</span>
+          {dateRanges.map((range) => {
+            const labels: Record<string, string> = {
+              all: 'Todas',
+              today: 'Hoje',
+              week: 'Esta semana',
+              month: 'Este mês',
+              '3months': '3 meses',
+              '6months': '6 meses',
+              year: 'Este ano',
+            };
+            return (
+              <Button
+                key={range}
+                variant={selectedDateRange === range ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setSelectedDateRange(range)}
+                className="text-xs"
+                aria-pressed={selectedDateRange === range}
+              >
+                {labels[range] || range}
+              </Button>
+            );
+          })}
+        </div>
+
+        {/* Read Time Filter */}
+        <div className="flex flex-wrap gap-2 items-center">
+          <span className="text-sm text-muted-foreground mr-1">Tempo de leitura:</span>
+          {readTimeOptions.map((time) => {
+            const labels: Record<string, string> = {
+              all: 'Todos',
+              '1-5min': '1-5 min',
+              '5-10min': '5-10 min',
+              '10-15min': '10-15 min',
+              '15+min': '15+ min',
+            };
+            return (
+              <Button
+                key={time}
+                variant={selectedReadTime === time ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setSelectedReadTime(time)}
+                className="text-xs"
+                aria-pressed={selectedReadTime === time}
+              >
+                {labels[time] || time}
+              </Button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Results count */}
