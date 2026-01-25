@@ -38,10 +38,25 @@ O formulário da página `/contact` está salvando as mensagens na tabela `conta
 
 ## 📌 Opcional: Configurações do site (`/admin/site`)
 
-Se você usa a página **Configurações do site** para editar textos da home, livro, discografia, projetos, cursos, rodapé e últimas atualizações, é preciso criar a tabela **`site_config`** no Supabase:
+Se você usa a página **Configurações do site** para editar textos da home, livro, discografia, projetos, cursos, rodapé e últimas atualizações, é preciso criar a tabela **`site_config`** no Supabase.
 
-1. Abra o [SQL Editor](https://supabase.com/dashboard/project/qbapuboiqfxzarygmxlc/sql/new) do seu projeto.
-2. Execute o conteúdo do arquivo **`docs/sql/create-site-config-table.sql`**.
+**Erro comum:** *"Could not find the table 'public.site_config' in the schema cache"* → significa que a tabela ainda não existe. Crie-a assim:
+
+1. Abra o [SQL Editor do seu projeto](https://supabase.com/dashboard/project/qbapuboiqfxzarygmxlc/sql/new).
+2. Cole e execute o conteúdo do arquivo **`docs/sql/create-site-config-table.sql`** (ou o bloco abaixo):
+
+```sql
+CREATE TABLE IF NOT EXISTS site_config (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  key TEXT UNIQUE NOT NULL,
+  value JSONB NOT NULL DEFAULT '{}',
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_site_config_key ON site_config(key);
+ALTER TABLE site_config ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow anon read site_config" ON site_config FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY "Allow authenticated write site_config" ON site_config FOR ALL TO authenticated USING (true) WITH CHECK (true);
+```
 
 Detalhes: **`docs/guides/PAINEL_ADMINISTRATIVO.md`** → seção "Configurações do site".
 

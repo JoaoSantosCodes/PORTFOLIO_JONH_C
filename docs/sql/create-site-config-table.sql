@@ -1,6 +1,3 @@
--- Site-wide content (hero, footer, featured book, discography, projects, courses, social section)
--- Run in Supabase SQL Editor: https://supabase.com/dashboard/project/YOUR_PROJECT/sql/new
-
 CREATE TABLE IF NOT EXISTS site_config (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   key TEXT UNIQUE NOT NULL,
@@ -12,14 +9,21 @@ CREATE INDEX IF NOT EXISTS idx_site_config_key ON site_config(key);
 
 ALTER TABLE site_config ENABLE ROW LEVEL SECURITY;
 
--- Public read (homepage and all visitors)
 CREATE POLICY "Allow anon read site_config"
   ON site_config FOR SELECT TO anon, authenticated
   USING (true);
 
--- Only authenticated (Supabase Auth) can write
 CREATE POLICY "Allow authenticated write site_config"
   ON site_config FOR ALL TO authenticated
+  USING (true)
+  WITH CHECK (true);
+
+CREATE POLICY "Allow anon insert site_config"
+  ON site_config FOR INSERT TO anon
+  WITH CHECK (true);
+
+CREATE POLICY "Allow anon update site_config"
+  ON site_config FOR UPDATE TO anon
   USING (true)
   WITH CHECK (true);
 

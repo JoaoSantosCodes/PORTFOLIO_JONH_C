@@ -74,6 +74,7 @@ npm run release-check # config:check + testes + build (validação antes de depl
 ## 📌 Documentação rápida
 
 - **[docs/README.md](docs/README.md)** — índice completo da documentação
+- **[Validação do projeto](docs/status/VALIDACAO_PROJETO_ORGANIZACAO.md)** — melhorias, pendências e organização (visão geral)
 - **[O que falta / como concluir](docs/CONCLUIR_PENDENCIAS.md)** — pendências, configuração e próximos passos
 - **[Status do projeto](docs/status/PENDENCIAS_STATUS_ATUAL.md)** — melhorias opcionais e roadmap
 - **[Painel administrativo](docs/guides/PAINEL_ADMINISTRATIVO.md)** — uso do `/admin` e configurações do site

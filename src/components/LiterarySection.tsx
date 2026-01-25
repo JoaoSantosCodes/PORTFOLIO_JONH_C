@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ExternalLink, BookOpen } from 'lucide-react';
-import { books } from '@/data/literary';
+import { books as defaultBooks } from '@/data/literary';
 import { useSiteConfig } from '@/hooks/use-site-config';
+import type { BookItemConfig } from '@/lib/supabase/site-config';
 
 const DEFAULT_SECTION_TITLE = 'Obras Literárias';
 const DEFAULT_TITLE = 'O Relojoeiro e o Menino de Papel';
@@ -10,22 +12,41 @@ const DEFAULT_DESC2 = 'Neste universo onde o fantástico encontra o cotidiano, c
 const DEFAULT_FORMATS = 'e-book e físico';
 const DEFAULT_AMAZON = 'https://amazon.com';
 
+const defaultBooksTyped: BookItemConfig[] = defaultBooks.map((b) => ({
+  title: b.title,
+  description: b.description,
+  amazonUrl: b.amazonUrl,
+  availableFormats: b.availableFormats,
+  coverImage: b.coverImage,
+}));
+
 const LiterarySection = () => {
   const { featuredBook } = useSiteConfig();
+  const raw = featuredBook as Record<string, unknown> | undefined;
+  const hasLegacy = raw && typeof raw.title === 'string' && !Array.isArray(raw.books);
+  const booksFromConfig = raw?.books && (raw.books as BookItemConfig[]).length
+    ? (raw.books as BookItemConfig[])
+    : hasLegacy && raw
+      ? [{ title: raw.title, description: raw.description, description2: raw.description2, amazonUrl: raw.amazonUrl, availableFormats: raw.availableFormats, coverImage: raw.coverImage } as BookItemConfig]
+      : defaultBooksTyped;
+  const books = booksFromConfig as BookItemConfig[];
+  const [selectedBookIndex, setSelectedBookIndex] = useState(0);
+  const safeIndex = books.length ? Math.min(selectedBookIndex, books.length - 1) : 0;
+  const book = books[safeIndex];
+
   const sectionTitle = featuredBook?.sectionTitle || DEFAULT_SECTION_TITLE;
-  const title = featuredBook?.title || books[0]?.title || DEFAULT_TITLE;
-  const description = featuredBook?.description || books[0]?.description || DEFAULT_DESC;
-  const amazonUrl = featuredBook?.amazonUrl || books[0]?.amazonUrl || DEFAULT_AMAZON;
-  const description2 = featuredBook?.description2 ?? DEFAULT_DESC2;
-  const formatsList = featuredBook?.availableFormats?.length
-    ? featuredBook.availableFormats
-    : books[0]?.availableFormats ?? ['e-book', 'físico'];
+  const title = book?.title || DEFAULT_TITLE;
+  const description = book?.description || DEFAULT_DESC;
+  const amazonUrl = book?.amazonUrl || DEFAULT_AMAZON;
+  const description2 = book?.description2 ?? DEFAULT_DESC2;
+  const formatsList = book?.availableFormats?.length ? book.availableFormats : ['e-book', 'físico'];
   const formatsText = formatsList.join(' e ');
-  const coverImage = featuredBook?.coverImage || books[0]?.coverImage;
+  const coverImage = book?.coverImage;
 
   const parts = title.split(' e ');
   const titlePart1 = parts[0] || 'O Relojoeiro';
   const titlePart2 = parts.length > 1 ? `e ${parts.slice(1).join(' e ')}` : 'e o Menino de Papel';
+  const showBookTabs = books.length > 1;
 
   return (
     <section className="py-32 px-6 relative overflow-hidden">
@@ -41,6 +62,30 @@ const LiterarySection = () => {
         >
           <span>{sectionTitle}</span>
         </motion.div>
+
+        {showBookTabs && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="flex flex-wrap gap-2 mb-10"
+            role="tablist"
+            aria-label="Escolher livro"
+          >
+            {books.map((b, i) => (
+              <button
+                key={i}
+                type="button"
+                role="tab"
+                aria-selected={i === safeIndex}
+                onClick={() => setSelectedBookIndex(i)}
+                className={`px-4 py-2 rounded-lg text-sm font-medium border transition-colors ${i === safeIndex ? 'bg-primary/15 border-primary text-foreground' : 'border-border text-muted-foreground hover:text-foreground hover:border-primary/50'}`}
+              >
+                {b.title?.trim() || `Livro ${i + 1}`}
+              </button>
+            ))}
+          </motion.div>
+        )}
 
         <div className="grid lg:grid-cols-2 gap-16 items-center">
           <motion.div

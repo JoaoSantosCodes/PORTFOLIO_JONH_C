@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { HeroConfig } from '@/lib/supabase/site-config';
+import { ImageUrlOrFileField } from './ImageUrlOrFileField';
 
 interface HeroFormProps {
   value: HeroConfig;
@@ -21,6 +22,16 @@ export function HeroForm({ value, onChange, onSave, saving }: HeroFormProps) {
         </p>
       </CardHeader>
       <CardContent className="space-y-4">
+        <ImageUrlOrFileField
+          id="hero-image"
+          label="Foto de perfil (hero)"
+          value={value.heroImage ?? ''}
+          onChange={(url) => onChange({ ...value, heroImage: url || undefined })}
+          placeholder="https://... ou use o botão para enviar do computador"
+        />
+        <p className="text-xs text-muted-foreground -mt-1">
+          Se preenchido, a foto aparece à esquerda com moldura dourada e o texto à direita (estilo capa).
+        </p>
         <div className="grid gap-2">
           <Label htmlFor="hero-badge">Badge (texto pequeno acima do nome)</Label>
           <Input

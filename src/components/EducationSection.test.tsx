@@ -14,11 +14,9 @@ describe('EducationSection', () => {
     expect(screen.getByText('Cursos na Udemy')).toBeInTheDocument();
   });
 
-  it('should render all courses', () => {
+  it('should render course carousel with first course visible', () => {
     renderWithProviders(<EducationSection />);
     expect(screen.getByText('Automação Profissional com n8n')).toBeInTheDocument();
-    expect(screen.getByText('Infraestrutura de TI para Iniciantes')).toBeInTheDocument();
-    expect(screen.getByText('Gestão de Sistemas Corporativos')).toBeInTheDocument();
   });
 
   it('should render course links', () => {

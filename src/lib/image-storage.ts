@@ -17,6 +17,37 @@ export interface StoredImage {
 }
 
 const STORAGE_KEY = 'blog_images';
+/** Limite aproximado (bytes) para não estourar quota do localStorage (tip. 5–10 MB) */
+const SOFT_QUOTA_BYTES = 4 * 1024 * 1024;
+/** Máximo de imagens guardadas; ao passar, as mais antigas são removidas ao adicionar nova */
+const MAX_IMAGES = 15;
+
+/**
+ * Grava a lista de imagens no localStorage. Se der QuotaExceededError,
+ * remove as mais antigas e tenta de novo até caber ou acabar a lista.
+ */
+function saveImages(images: StoredImage[]): void {
+  let list = [...images];
+
+  while (true) {
+    try {
+      const json = JSON.stringify(list);
+      localStorage.setItem(STORAGE_KEY, json);
+      return;
+    } catch (e) {
+      const isQuota = e instanceof DOMException && (e.name === 'QuotaExceededError' || e.code === 22);
+      if (!isQuota || list.length === 0) {
+        if (isQuota && list.length === 0) {
+          throw new Error('Espaço de armazenamento cheio. Apague imagens antigas no gerenciador de mídia ou use URLs externas.');
+        }
+        throw e;
+      }
+      const byDate = [...list].sort((a, b) => new Date(a.uploadedAt).getTime() - new Date(b.uploadedAt).getTime());
+      const oldest = byDate[0];
+      list = list.filter((img) => img.id !== oldest.id);
+    }
+  }
+}
 
 /**
  * Convert File to base64 data URL
@@ -230,10 +261,17 @@ export const uploadImage = async (file: File): Promise<StoredImage> => {
     height: dimensions.height,
   };
 
-  // Save to storage
-  const images = getAllImages();
+  // Save to storage (evict oldest if over limit before adding)
+  let images = getAllImages();
+  const sorted = [...images].sort((a, b) => new Date(a.uploadedAt).getTime() - new Date(b.uploadedAt).getTime());
+  let totalSize = images.reduce((s, i) => s + (i.size || 0), 0);
+  while ((totalSize + (image.size || 0) > SOFT_QUOTA_BYTES || images.length >= MAX_IMAGES) && sorted.length > 0) {
+    const oldest = sorted.shift()!;
+    images = images.filter((i) => i.id !== oldest.id);
+    totalSize -= oldest.size || 0;
+  }
   images.push(image);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(images));
+  saveImages(images);
 
   return image;
 };
@@ -265,7 +303,7 @@ export const deleteImage = (id: string): boolean => {
   try {
     const images = getAllImages();
     const filtered = images.filter((img) => img.id !== id);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
+    saveImages(filtered);
     return true;
   } catch {
     return false;

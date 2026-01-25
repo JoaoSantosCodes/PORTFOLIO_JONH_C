@@ -5,6 +5,31 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [1.2.0] - 2026-01-24
+
+### ✨ Adicionado
+- **Hero com foto de perfil**: Campo `heroImage` no Hero (admin); layout duas colunas (foto à esquerda, texto à direita) quando há URL
+- **Upload de imagem no Hero**: Uso de `ImageUrlOrFileField` — colar URL ou enviar arquivo do computador (JPEG, PNG, GIF, WebP até 5 MB)
+- **Efeito 3D na foto do Hero**: Mesmo efeito do card do livro — `perspective` + `rotateY(-15deg) rotateX(5deg)` no hover
+- **Transição P&B → cor na foto**: Foto 100% preto e branco em repouso; ao passar o mouse, ganha cor e efeito 3D (transição 0,6s)
+- **@playwright/test** em `devDependencies` para rodar E2E em qualquer ambiente
+
+### 🔧 Melhorado
+- **Hero (com foto)**: Badge e nome centralizados na coluna da direita; parágrafos e CTA centralizados; alinhamento vertical com `items-start` e `md:pt-1`
+- **Hero (geral)**: Ordem do bloco — tagline antes do CTA “INICIAR EXPERIÊNCIA”; animação de flutuação contínua com `useInView` + fallback por scroll no topo; animações de entrada suaves (`easeSuave`) em todos os elementos
+- **Últimas Atualizações**: Carrossel no estilo Projetos — 3 itens por página, até 9 publicações de redes diferentes, setas e “N de Total”; `maxItems` padrão 9
+- **Admin Cursos**: Mesma lógica dos Projetos — pills por curso, um formulário por vez, adicionar/remover
+- **Validação e docs**: `VALIDACAO_PROJETO_ORGANIZACAO.md` com melhorias, pendências e organização; link no README
+
+### 🐛 Corrigido
+- Teste `EducationSection`: ajuste para carrossel (1 curso visível por vez); assertiva apenas do primeiro curso.
+
+### 📚 Documentação
+- `docs/status/VALIDACAO_PROJETO_ORGANIZACAO.md` — validação, checklist e próximos passos
+- README — link para o documento de validação na seção “Documentação rápida”
+
+---
+
 ## [1.1.0] - 2026-01-24
 
 ### ✨ Adicionado

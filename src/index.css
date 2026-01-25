@@ -308,6 +308,29 @@
     transform: rotateY(-15deg) rotateX(5deg);
   }
 
+  /* Hero photo 3D (mesmo efeito do livro) + P&B → cor no hover */
+  .hero-photo-3d {
+    perspective: 1000px;
+  }
+
+  .hero-photo-3d-inner {
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .hero-photo-3d:hover .hero-photo-3d-inner {
+    transform: rotateY(-15deg) rotateX(5deg);
+  }
+
+  .hero-photo-3d .hero-photo-img-wrap img {
+    filter: grayscale(1);
+    transition: filter 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .hero-photo-3d:hover .hero-photo-img-wrap img {
+    filter: grayscale(0);
+  }
+
   .book-cover {
     @apply relative rounded-lg overflow-hidden;
     box-shadow: 

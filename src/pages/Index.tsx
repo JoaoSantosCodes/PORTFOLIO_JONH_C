@@ -1,5 +1,6 @@
 import { lazy, Suspense, memo } from 'react';
 import HeroSection from '@/components/HeroSection';
+import BentoProjects from '@/components/BentoProjects';
 import LoadingFallback from '@/components/LoadingFallback';
 import ScrollToTop from '@/components/ScrollToTop';
 import SkipToContent from '@/components/SkipToContent';
@@ -9,7 +10,6 @@ import { useSEO } from '@/hooks/use-seo';
 // Lazy load components below the fold
 const LiterarySection = lazy(() => import('@/components/LiterarySection'));
 const DiscographySection = lazy(() => import('@/components/DiscographySection'));
-const BentoProjects = lazy(() => import('@/components/BentoProjects'));
 const EducationSection = lazy(() => import('@/components/EducationSection'));
 const SocialMediaSection = lazy(() => import('@/components/SocialMediaSection'));
 const Footer = lazy(() => import('@/components/Footer'));
@@ -35,27 +35,20 @@ const Index = memo(() => {
       {/* Hero - O Manifesto - Loaded immediately */}
       <HeroSection />
       
-      {/* Lazy loaded sections */}
-      <Suspense fallback={<LoadingFallback variant="card" count={3} />}>
-        {/* Obras Literárias */}
+      {/* Obras Literárias e Discografia - lazy */}
+      <Suspense fallback={<LoadingFallback variant="card" count={2} />}>
         <LiterarySection />
-        
-        {/* Discografia */}
         <DiscographySection />
-        
-        {/* Projetos Multidisciplinares */}
-        <BentoProjects />
-        
-        {/* Educação & Mentoria */}
+      </Suspense>
+
+      {/* Projetos Multidisciplinares - sempre visível, carrega com a página */}
+      <BentoProjects />
+
+      {/* Educação, redes, footer - lazy */}
+      <Suspense fallback={<LoadingFallback variant="card" count={2} />}>
         <EducationSection />
-        
-        {/* Últimas Atualizações - Redes Sociais */}
         <SocialMediaSection />
-        
-        {/* Footer */}
         <Footer />
-        
-        {/* Floating Dock */}
         <FloatingDock />
       </Suspense>
       

@@ -28,7 +28,7 @@ export function SocialSectionForm({ value, onChange, onSave, saving }: SocialSec
             checked={value.enabled ?? true}
             onCheckedChange={(c) => onChange({ ...value, enabled: c })}
           />
-          <Label htmlFor="social-enabled">Exibir secao na home</Label>
+          <Label htmlFor="social-enabled">Exibir seção na home</Label>
         </div>
         <div className="grid gap-2">
           <Label htmlFor="social-title">Título da seção</Label>
@@ -40,15 +40,16 @@ export function SocialSectionForm({ value, onChange, onSave, saving }: SocialSec
           />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="social-max">Quantidade maxima de itens</Label>
+          <Label htmlFor="social-max">Quantidade máxima de itens (carrossel de 3 por vez)</Label>
           <Input
             id="social-max"
             type="number"
-            min={1}
+            min={3}
             max={12}
-            value={value.maxItems ?? 3}
-            onChange={(e) => onChange({ ...value, maxItems: Number(e.target.value) || 3 })}
+            value={value.maxItems ?? 9}
+            onChange={(e) => onChange({ ...value, maxItems: Number(e.target.value) || 9 })}
           />
+          <p className="text-xs text-muted-foreground">Ex.: 9 itens = 3 páginas de 3. Recomendado: 9.</p>
         </div>
         <Button onClick={onSave} disabled={saving}>
           {saving ? 'Salvando…' : 'Salvar'}

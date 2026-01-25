@@ -10,6 +10,7 @@ Ponto de partida da documentação do Portfolio.
 |-----------|-----|
 | **[CONCLUIR_PENDENCIAS.md](./CONCLUIR_PENDENCIAS.md)** | Pendências, configuração e checklist antes de deploy. |
 | **[status/README.md](./status/README.md)** | Status atual e o que ler em `status/`. |
+| **[status/VALIDACAO_PROJETO_ORGANIZACAO.md](./status/VALIDACAO_PROJETO_ORGANIZACAO.md)** | Validação, checklist de release e como atualizar o GitHub. |
 | **[status/PENDENCIAS_STATUS_ATUAL.md](./status/PENDENCIAS_STATUS_ATUAL.md)** | Visão geral, prioridades e melhorias opcionais. |
 
 ---
@@ -54,4 +55,4 @@ Outros guias em **`docs/guides/`** (Supabase, Sentry, Playwright, etc.).
 
 ---
 
-**Atualizado:** 26/01/2026
+**Atualizado:** 24/01/2026

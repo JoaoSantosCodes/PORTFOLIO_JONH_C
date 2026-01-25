@@ -70,28 +70,13 @@ export const fetchYouTubeVideos = async (
   // const data = await response.json();
   // return data.items.map(...);
 
-  // Mock data for now
+  // Mock data for now (at least 3 por rede para carrossel “9 em redes diferentes”)
   return new Promise((resolve) => {
     setTimeout(() => {
       resolve([
-        {
-          id: '1',
-          title: 'Automação com n8n - Tutorial Completo',
-          description: 'Aprenda a criar automações poderosas com n8n',
-          thumbnail: '/placeholder.svg',
-          publishedAt: '2026-01-22',
-          viewCount: '1.2k',
-          url: 'https://youtube.com/watch?v=example1',
-        },
-        {
-          id: '2',
-          title: 'Infraestrutura de TI - Fundamentos',
-          description: 'Conceitos essenciais de infraestrutura',
-          thumbnail: '/placeholder.svg',
-          publishedAt: '2026-01-15',
-          viewCount: '890',
-          url: 'https://youtube.com/watch?v=example2',
-        },
+        { id: '1', title: 'Automação com n8n - Tutorial Completo', description: 'Aprenda a criar automações poderosas com n8n', thumbnail: '/placeholder.svg', publishedAt: '2026-01-22', viewCount: '1.2k', url: 'https://youtube.com/watch?v=example1' },
+        { id: '2', title: 'Infraestrutura de TI - Fundamentos', description: 'Conceitos essenciais de infraestrutura', thumbnail: '/placeholder.svg', publishedAt: '2026-01-15', viewCount: '890', url: 'https://youtube.com/watch?v=example2' },
+        { id: '3', title: 'Gestão de Sistemas - DevOps na prática', description: 'CI/CD e ambientes', thumbnail: '/placeholder.svg', publishedAt: '2026-01-10', viewCount: '560', url: 'https://youtube.com/watch?v=example3' },
       ]);
     }, 300);
   });
@@ -124,26 +109,13 @@ export const fetchTwitterPosts = async (
   // const data = await response.json();
   // return data.data.map(...);
 
-  // Mock data for now
+  // Mock data for now (pelo menos 3 por rede)
   return new Promise((resolve) => {
     setTimeout(() => {
       resolve([
-        {
-          id: '1',
-          text: 'Acabei de publicar um novo artigo sobre arquitetura de sistemas escaláveis. Confira no blog!',
-          createdAt: '2026-01-20',
-          likeCount: 45,
-          retweetCount: 12,
-          url: 'https://twitter.com/status/example1',
-        },
-        {
-          id: '2',
-          text: 'Novo projeto em desenvolvimento - preview em breve! 🚀',
-          createdAt: '2026-01-18',
-          likeCount: 32,
-          retweetCount: 8,
-          url: 'https://twitter.com/status/example2',
-        },
+        { id: '1', text: 'Acabei de publicar um novo artigo sobre arquitetura de sistemas escaláveis. Confira no blog!', createdAt: '2026-01-20', likeCount: 45, retweetCount: 12, url: 'https://twitter.com/status/example1' },
+        { id: '2', text: 'Novo projeto em desenvolvimento - preview em breve! 🚀', createdAt: '2026-01-18', likeCount: 32, retweetCount: 8, url: 'https://twitter.com/status/example2' },
+        { id: '3', text: 'Dica: use n8n para orquestrar seus pipelines sem código.', createdAt: '2026-01-14', likeCount: 28, retweetCount: 5, url: 'https://twitter.com/status/example3' },
       ]);
     }, 300);
   });
@@ -175,26 +147,13 @@ export const fetchInstagramPosts = async (
   // const data = await response.json();
   // return data.data.map(...);
 
-  // Mock data for now
+  // Mock data for now (pelo menos 3 por rede)
   return new Promise((resolve) => {
     setTimeout(() => {
       resolve([
-        {
-          id: '1',
-          caption: 'Preview do novo projeto em desenvolvimento',
-          mediaUrl: '/placeholder.svg',
-          timestamp: '2026-01-18',
-          likeCount: 120,
-          url: 'https://instagram.com/p/example1',
-        },
-        {
-          id: '2',
-          caption: 'Workspace setup para desenvolvimento',
-          mediaUrl: '/placeholder.svg',
-          timestamp: '2026-01-15',
-          likeCount: 89,
-          url: 'https://instagram.com/p/example2',
-        },
+        { id: '1', caption: 'Preview do novo projeto em desenvolvimento', mediaUrl: '/placeholder.svg', timestamp: '2026-01-18', likeCount: 120, url: 'https://instagram.com/p/example1' },
+        { id: '2', caption: 'Workspace setup para desenvolvimento', mediaUrl: '/placeholder.svg', timestamp: '2026-01-15', likeCount: 89, url: 'https://instagram.com/p/example2' },
+        { id: '3', caption: 'Lançamento do curso de automação com n8n', mediaUrl: '/placeholder.svg', timestamp: '2026-01-12', likeCount: 210, url: 'https://instagram.com/p/example3' },
       ]);
     }, 300);
   });

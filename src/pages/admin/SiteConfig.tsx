@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Home, BookOpen, Disc, LayoutGrid, GraduationCap, Share2, FileText } from 'lucide-react';
@@ -36,6 +36,9 @@ export default function SiteConfigPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [savingKey, setSavingKey] = useState<SiteConfigKey | null>(null);
+  /** Chaves com alterações não salvas — evita perder progresso ao fechar a página */
+  const dirtyKeysRef = useRef<Set<SiteConfigKey>>(new Set());
+  const [dirtyTick, setDirtyTick] = useState(0);
 
   const { data: config, isLoading } = useQuery({
     queryKey: ['siteConfig'],
@@ -55,7 +58,14 @@ export default function SiteConfigPage() {
     if (!config) return;
     if (config.hero) setHero({ ...defaultSiteConfig.hero, ...config.hero } as HeroConfig);
     if (config.footer) setFooter({ ...defaultSiteConfig.footer, ...config.footer } as FooterConfig);
-    if (config.featured_book) setFeaturedBook({ ...defaultSiteConfig.featured_book, ...config.featured_book } as FeaturedBookConfig);
+    if (config.featured_book) {
+      const fb = config.featured_book as Record<string, unknown>;
+      const hasLegacy = fb && typeof fb.title === 'string' && !Array.isArray(fb.books);
+      const normalized: FeaturedBookConfig = hasLegacy
+        ? { sectionTitle: (fb.sectionTitle as string) ?? (defaultSiteConfig.featured_book as FeaturedBookConfig).sectionTitle, books: [{ title: fb.title, description: fb.description, description2: fb.description2, amazonUrl: fb.amazonUrl, availableFormats: fb.availableFormats, coverImage: fb.coverImage } as import('@/lib/supabase/site-config').BookItemConfig] }
+        : ({ ...defaultSiteConfig.featured_book, ...config.featured_book } as FeaturedBookConfig);
+      setFeaturedBook(normalized);
+    }
     if (config.discography) setDiscography({ ...defaultSiteConfig.discography, ...config.discography } as DiscographyConfig);
     if (config.projects) setProjects({ ...defaultSiteConfig.projects, ...config.projects } as ProjectsConfig);
     if (config.courses) setCourses({ ...defaultSiteConfig.courses, ...config.courses } as CoursesConfig);
@@ -68,13 +78,35 @@ export default function SiteConfigPage() {
       if (!r.success) throw new Error(r.error);
     },
     onMutate: ({ key }) => setSavingKey(key),
-    onSettled: (_, __, { key }) => setSavingKey(null),
-    onSuccess: (_, { key }) => {
+    onSettled: () => setSavingKey(null),
+    onSuccess: (_, variables) => {
+      const key = variables?.key;
+      if (key) dirtyKeysRef.current.delete(key);
+      setDirtyTick((t) => t + 1);
       queryClient.invalidateQueries({ queryKey: ['siteConfig'] });
-      toast.success(key === 'hero' ? 'Hero salvo.' : key === 'footer' ? 'Rodapé salvo.' : `${key} salvo.`);
+      toast.success(key === 'hero' ? 'Hero salvo.' : key === 'footer' ? 'Rodapé salvo.' : key ? `${key} salvo.` : 'Salvo.');
     },
     onError: (e) => toast.error((e as Error).message),
   });
+
+  const markDirty = useCallback((key: SiteConfigKey) => {
+    dirtyKeysRef.current.add(key);
+    setDirtyTick((t) => t + 1);
+  }, []);
+
+  const hasUnsaved = dirtyKeysRef.current.size > 0;
+  void dirtyTick;
+
+  useEffect(() => {
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (dirtyKeysRef.current.size > 0) {
+        e.preventDefault();
+        (e as BeforeUnloadEvent & { returnValue: string }).returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, []);
 
   const save = useCallback(
     (key: SiteConfigKey, value: (typeof defaultSiteConfig)[SiteConfigKey]) => {
@@ -121,11 +153,17 @@ export default function SiteConfigPage() {
           </div>
         </header>
 
-        <div className="max-w-4xl mx-auto px-6 pt-4">
-          <Alert className="mb-6">
+        <div className="max-w-4xl mx-auto px-6 pt-4 space-y-4">
+          {hasUnsaved && (
+            <Alert variant="destructive" className="mb-0">
+              <AlertDescription>
+                <strong>Alterações não salvas.</strong> Clique no botão &quot;Salvar&quot; de cada seção (Livros, Discografia, etc.) para gravar no Supabase. Se você fechar ou recarregar a página agora, as alterações serão perdidas.
+              </AlertDescription>
+            </Alert>
+          )}
+          <Alert className="mb-0">
             <AlertDescription>
-              Para salvar as alterações, crie a tabela <code className="rounded bg-muted px-1 py-0.5 text-xs">site_config</code> no Supabase.
-              Execute o SQL em <code className="rounded bg-muted px-1 py-0.5 text-xs">docs/sql/create-site-config-table.sql</code> no SQL Editor do projeto.
+              Os dados são salvos na tabela <code className="rounded bg-muted px-1 py-0.5 text-xs">site_config</code> do Supabase ao clicar em cada &quot;Salvar&quot;. Para ativar, crie a tabela com o SQL em <code className="rounded bg-muted px-1 py-0.5 text-xs">docs/sql/create-site-config-table.sql</code>.
               {' '}
               <a href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer" className="text-primary underline hover:no-underline">
                 Abrir Supabase Dashboard
@@ -170,7 +208,7 @@ export default function SiteConfigPage() {
             <TabsContent value="hero">
               <HeroForm
                 value={hero}
-                onChange={setHero}
+                onChange={(v) => { setHero(v); markDirty('hero'); }}
                 onSave={() => save('hero', hero)}
                 saving={savingKey === 'hero'}
               />
@@ -178,7 +216,7 @@ export default function SiteConfigPage() {
             <TabsContent value="book">
               <FeaturedBookForm
                 value={featuredBook}
-                onChange={setFeaturedBook}
+                onChange={(v) => { setFeaturedBook(v); markDirty('featured_book'); }}
                 onSave={() => save('featured_book', featuredBook)}
                 saving={savingKey === 'featured_book'}
               />
@@ -186,7 +224,7 @@ export default function SiteConfigPage() {
             <TabsContent value="discography">
               <DiscographyForm
                 value={discography}
-                onChange={setDiscography}
+                onChange={(v) => { setDiscography(v); markDirty('discography'); }}
                 onSave={() => save('discography', discography)}
                 saving={savingKey === 'discography'}
               />
@@ -194,7 +232,7 @@ export default function SiteConfigPage() {
             <TabsContent value="projects">
               <ProjectsForm
                 value={projects}
-                onChange={setProjects}
+                onChange={(v) => { setProjects(v); markDirty('projects'); }}
                 onSave={() => save('projects', projects)}
                 saving={savingKey === 'projects'}
               />
@@ -202,7 +240,7 @@ export default function SiteConfigPage() {
             <TabsContent value="courses">
               <CoursesForm
                 value={courses}
-                onChange={setCourses}
+                onChange={(v) => { setCourses(v); markDirty('courses'); }}
                 onSave={() => save('courses', courses)}
                 saving={savingKey === 'courses'}
               />
@@ -210,7 +248,7 @@ export default function SiteConfigPage() {
             <TabsContent value="social">
               <SocialSectionForm
                 value={socialSection}
-                onChange={setSocialSection}
+                onChange={(v) => { setSocialSection(v); markDirty('social_section'); }}
                 onSave={() => save('social_section', socialSection)}
                 saving={savingKey === 'social_section'}
               />
@@ -218,7 +256,7 @@ export default function SiteConfigPage() {
             <TabsContent value="footer">
               <FooterForm
                 value={footer}
-                onChange={setFooter}
+                onChange={(v) => { setFooter(v); markDirty('footer'); }}
                 onSave={() => save('footer', footer)}
                 saving={savingKey === 'footer'}
               />

@@ -20,6 +20,8 @@ export type SiteConfigKey =
 export interface HeroConfig {
   badge?: string;
   name?: string;
+  /** URL da foto de perfil exibida à esquerda no hero (layout duas colunas). Se vazio, o hero usa só texto centralizado. */
+  heroImage?: string;
   line1?: string;
   line2?: string;
   tagline?: string;
@@ -33,22 +35,31 @@ export interface FooterConfig {
   copyrightText?: string;
 }
 
-export interface FeaturedBookConfig {
-  /** Título da seção na home (ex.: "Obras Literárias"). */
-  sectionTitle?: string;
+/** Um livro na seção Obras Literárias */
+export interface BookItemConfig {
   title?: string;
   description?: string;
-  /** Texto complementar (segundo parágrafo) na seção Obras Literárias. Se vazio, usa o texto padrão. */
+  /** Texto complementar (segundo parágrafo). */
   description2?: string;
   amazonUrl?: string;
   availableFormats?: string[];
   coverImage?: string;
 }
 
+export interface FeaturedBookConfig {
+  /** Título da seção na home (ex.: "Obras Literárias"). */
+  sectionTitle?: string;
+  /** Lista de livros. Pode ter 5 ou mais. */
+  books?: BookItemConfig[];
+}
+
 export interface TrackConfig {
   title: string;
   duration: string;
   spotifyUrl?: string;
+  youtubeUrl?: string;
+  appleMusicUrl?: string;
+  amazonMusicUrl?: string;
   soundcloudUrl?: string;
 }
 
@@ -57,10 +68,28 @@ export interface AlbumConfig {
   year: string;
   tracks: TrackConfig[];
   coverImage?: string;
+  /** Nome da banda ou artista (opcional). Ex.: "AURANTIS" */
+  artist?: string;
+}
+
+/** Single: faixa avulsa (mesmos links de prévia que uma track) */
+export interface SingleConfig {
+  title: string;
+  duration: string;
+  artist?: string;
+  year?: string;
+  coverImage?: string;
+  spotifyUrl?: string;
+  youtubeUrl?: string;
+  appleMusicUrl?: string;
+  amazonMusicUrl?: string;
+  soundcloudUrl?: string;
 }
 
 export interface DiscographyConfig {
   albums: AlbumConfig[];
+  /** Lista de singles (faixas avulsas). Ex.: 10 singles */
+  singles?: SingleConfig[];
 }
 
 export interface ProjectItemConfig {
@@ -76,6 +105,8 @@ export interface ProjectItemConfig {
 }
 
 export interface ProjectsConfig {
+  /** Título da seção na home (ex.: "Projetos Multidisciplinares") */
+  sectionTitle?: string;
   items: ProjectItemConfig[];
 }
 
@@ -125,11 +156,11 @@ const DEFAULT_FOOTER: FooterConfig = {
 export const defaultSiteConfig: Record<SiteConfigKey, SiteConfigValue> = {
   hero: DEFAULT_HERO,
   footer: DEFAULT_FOOTER,
-  featured_book: {},
-  discography: { albums: [] },
-  projects: { items: [] },
+  featured_book: { sectionTitle: 'Obras Literárias', books: [] },
+  discography: { albums: [], singles: [] },
+  projects: { sectionTitle: 'Projetos Multidisciplinares', items: [] },
   courses: { items: [] },
-  social_section: { enabled: true, maxItems: 3, sectionTitle: 'Últimas Atualizações' },
+  social_section: { enabled: true, maxItems: 9, sectionTitle: 'Últimas Atualizações' },
 };
 
 /**
@@ -151,6 +182,10 @@ export async function getSiteConfig<K extends SiteConfigKey>(
       .maybeSingle();
 
     if (error) {
+      // Tabela inexistente: usar padrões sem quebrar o site
+      if (String(error.message || '').toLowerCase().includes('schema cache') || String(error.message || '').includes('could not find the table')) {
+        return defaultSiteConfig[key] as (typeof defaultSiteConfig)[K];
+      }
       logError(error, { context: 'getSiteConfig', key });
       return defaultSiteConfig[key] as (typeof defaultSiteConfig)[K];
     }
@@ -207,6 +242,10 @@ export async function getAllSiteConfig(): Promise<Partial<Record<SiteConfigKey, 
     const { data, error } = await supabase.from('site_config').select('key, value');
 
     if (error) {
+      // Tabela inexistente: usar padrões (criar com docs/sql/create-site-config-table.sql)
+      if (String(error.message || '').toLowerCase().includes('schema cache') || String(error.message || '').includes('could not find the table')) {
+        return defaultSiteConfig as Partial<Record<SiteConfigKey, SiteConfigValue>>;
+      }
       logError(error, { context: 'getAllSiteConfig' });
       return defaultSiteConfig as Partial<Record<SiteConfigKey, SiteConfigValue>>;
     }
