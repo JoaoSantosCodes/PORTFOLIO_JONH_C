@@ -55,7 +55,7 @@ const BlogSearch = ({
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
-      className="space-y-4 mb-8"
+      className="space-y-4 mb-8 w-full"
     >
       {/* Search Input with Autocomplete */}
       <div className="relative">
@@ -90,11 +90,11 @@ const BlogSearch = ({
       {/* Filters */}
       <div className="space-y-3">
         {/* Category Filter */}
-        <div className="flex items-center gap-2 w-full">
+        <div className="flex items-center gap-2 w-full min-w-0">
           <Filter className="text-muted-foreground shrink-0" size={16} aria-hidden="true" />
           <span className="text-sm text-muted-foreground shrink-0 whitespace-nowrap">Categoria:</span>
-          <div className="flex-1 overflow-x-auto scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}>
-            <div className="flex gap-2 min-w-max pb-2 -mb-2">
+          <div className="flex-1 min-w-0 overflow-x-auto scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}>
+            <div className="flex gap-2 min-w-max pb-2 -mb-2 px-1">
               <Button
                 variant={selectedCategory === 'all' ? 'default' : 'outline'}
                 size="sm"
@@ -121,10 +121,10 @@ const BlogSearch = ({
         </div>
 
         {/* Date Range Filter */}
-        <div className="flex items-center gap-2 w-full">
+        <div className="flex items-center gap-2 w-full min-w-0">
           <span className="text-sm text-muted-foreground shrink-0 whitespace-nowrap">Data:</span>
-          <div className="flex-1 overflow-x-auto scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}>
-            <div className="flex gap-2 min-w-max pb-2 -mb-2">
+          <div className="flex-1 min-w-0 overflow-x-auto scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}>
+            <div className="flex gap-2 min-w-max pb-2 -mb-2 px-1">
               {dateRanges.map((range) => {
                 const labels: Record<string, string> = {
                   all: 'Todas',
@@ -153,10 +153,10 @@ const BlogSearch = ({
         </div>
 
         {/* Read Time Filter */}
-        <div className="flex items-center gap-2 w-full">
+        <div className="flex items-center gap-2 w-full min-w-0">
           <span className="text-sm text-muted-foreground shrink-0 whitespace-nowrap">Tempo de leitura:</span>
-          <div className="flex-1 overflow-x-auto scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}>
-            <div className="flex gap-2 min-w-max pb-2 -mb-2">
+          <div className="flex-1 min-w-0 overflow-x-auto scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}>
+            <div className="flex gap-2 min-w-max pb-2 -mb-2 px-1">
               {readTimeOptions.map((time) => {
                 const labels: Record<string, string> = {
                   all: 'Todos',
@@ -184,10 +184,10 @@ const BlogSearch = ({
 
         {/* Tags Filter */}
         {availableTags.length > 0 && (
-          <div className="flex items-center gap-2 w-full">
+          <div className="flex items-center gap-2 w-full min-w-0">
             <span className="text-sm text-muted-foreground shrink-0 whitespace-nowrap">Tags:</span>
-            <div className="flex-1 overflow-x-auto scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}>
-              <div className="flex gap-2 min-w-max pb-2 -mb-2">
+            <div className="flex-1 min-w-0 overflow-x-auto scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}>
+              <div className="flex gap-2 min-w-max pb-2 -mb-2 px-1">
                 {availableTags.map((tag) => {
                   const isSelected = selectedTags.includes(tag);
                   return (
