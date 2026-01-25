@@ -12,9 +12,12 @@ import LoadingFallback from '@/components/LoadingFallback';
 const RichTextEditor = lazy(() => import('@/components/admin/RichTextEditor'));
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { generateSlug, calculateReadTime } from '@/lib/blog-storage';
 import { trackButtonClick } from '@/lib/analytics';
 import MediaManager from '@/components/admin/MediaManager';
@@ -49,6 +52,7 @@ const PostForm = () => {
     setCustomSlug,
     loading,
     errors,
+    setErrors,
     published,
     setPublished,
     scheduledDate,
@@ -220,90 +224,6 @@ const PostForm = () => {
                       </p>
                     </div>
                   )}
-                </CardContent>
-              </Card>
-
-              {/* SEO Settings */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Configurações SEO</CardTitle>
-                  <p className="text-sm text-muted-foreground">
-                    Personalize as meta tags e informações de compartilhamento social
-                  </p>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div>
-                    <Label htmlFor="seoMetaDescription">
-                      Meta Description (opcional)
-                      <span className="text-xs text-muted-foreground ml-2">
-                        {formData.seoMetaDescription.length}/160 caracteres
-                      </span>
-                    </Label>
-                    <Textarea
-                      id="seoMetaDescription"
-                      value={formData.seoMetaDescription}
-                      onChange={(e) => {
-                        const value = e.target.value.slice(0, 160);
-                        setFormData((prev) => ({ ...prev, seoMetaDescription: value }));
-                      }}
-                      placeholder="Descrição otimizada para SEO (usada se não fornecer, será o excerpt)"
-                      rows={3}
-                      className="mt-1"
-                    />
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Se deixado em branco, será usado o excerpt do post
-                    </p>
-                  </div>
-
-                  <div>
-                    <Label htmlFor="seoKeywords">Keywords (opcional)</Label>
-                    <Input
-                      id="seoKeywords"
-                      value={formData.seoKeywords}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, seoKeywords: e.target.value }))}
-                      placeholder="palavra-chave1, palavra-chave2, palavra-chave3"
-                      aria-label="Palavras-chave para SEO"
-                      aria-describedby="seoKeywords-description"
-                      className="mt-1"
-                    />
-                    <p id="seoKeywords-description" className="sr-only">
-                      Palavras-chave separadas por vírgula para melhorar o SEO do post
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Separe as palavras-chave por vírgula
-                    </p>
-                  </div>
-
-                  <div>
-                    <Label htmlFor="seoOgImage">Imagem Open Graph (opcional)</Label>
-                    <Input
-                      id="seoOgImage"
-                      type="url"
-                      value={formData.seoOgImage}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, seoOgImage: e.target.value }))}
-                      placeholder="https://exemplo.com/imagem.jpg"
-                      className="mt-1"
-                    />
-                    <p className="text-xs text-muted-foreground mt-1">
-                      URL da imagem para compartilhamento em redes sociais (1200x630px recomendado)
-                    </p>
-                  </div>
-
-                  <div>
-                    <Label htmlFor="seoTwitterCard">Tipo de Card Twitter</Label>
-                    <Select
-                      value={formData.seoTwitterCard}
-                      onValueChange={(value) => setFormData((prev) => ({ ...prev, seoTwitterCard: value as 'summary' | 'summary_large_image' }))}
-                    >
-                      <SelectTrigger className="mt-1" aria-label="Tipo de card do Twitter">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="summary">Summary (pequeno)</SelectItem>
-                        <SelectItem value="summary_large_image">Summary Large Image (grande)</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
                 </CardContent>
               </Card>
 

@@ -9,3 +9,4 @@ export * from './client';
 export * from './auth';
 export * from './blog';
 export * from './storage';
+export * from './site-config';

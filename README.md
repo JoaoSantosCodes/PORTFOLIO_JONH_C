@@ -65,7 +65,18 @@ npm run test         # Executa testes
 npm run test:watch   # Executa testes em modo watch
 npm run test:coverage # Executa testes com cobertura
 npm run test:ui      # Executa testes com UI interativa
+
+# Configuração e release
+npm run config:check  # Verifica variáveis de ambiente (Supabase, GA4, Sentry)
+npm run release-check # config:check + testes + build (validação antes de deploy)
 ```
+
+## 📌 Documentação rápida
+
+- **[docs/README.md](docs/README.md)** — índice completo da documentação
+- **[O que falta / como concluir](docs/CONCLUIR_PENDENCIAS.md)** — pendências, configuração e próximos passos
+- **[Status do projeto](docs/status/PENDENCIAS_STATUS_ATUAL.md)** — melhorias opcionais e roadmap
+- **[Painel administrativo](docs/guides/PAINEL_ADMINISTRATIVO.md)** — uso do `/admin` e configurações do site
 
 ## 🎨 Estrutura do Projeto
 
@@ -144,7 +155,8 @@ Todas as melhorias críticas e importantes foram aplicadas:
 
 Veja mais detalhes em:
 - [docs/improvements/MELHORIAS_IMPLEMENTADAS.md](./docs/improvements/MELHORIAS_IMPLEMENTADAS.md)
-- [docs/status/VALIDACAO_PENDENCIAS.md](./docs/status/VALIDACAO_PENDENCIAS.md)
+- [docs/status/VALIDACAO_PENDENCIAS_26_01.md](./docs/status/VALIDACAO_PENDENCIAS_26_01.md)
+- [docs/README.md](./docs/README.md) — índice de toda a documentação
 
 ## 🚀 Deploy
 

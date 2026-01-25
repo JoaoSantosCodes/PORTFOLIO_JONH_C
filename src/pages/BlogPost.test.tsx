@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { screen, waitFor, render } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ThemeProvider } from '@/contexts/ThemeContext';
 import React from 'react';
 import BlogPost from './BlogPost';
 
@@ -20,9 +21,13 @@ const renderWithProviders = (ui: React.ReactElement, initialEntries = ['/']) => 
   const queryClient = createTestQueryClient();
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={initialEntries}>
-        {ui}
-      </MemoryRouter>
+      <ThemeProvider>
+        <MemoryRouter initialEntries={initialEntries}>
+          <Routes>
+            <Route path="/blog/:slug" element={ui} />
+          </Routes>
+        </MemoryRouter>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 };

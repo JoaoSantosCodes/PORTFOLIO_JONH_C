@@ -4,6 +4,7 @@ import { Youtube, Twitter, Instagram, ExternalLink, ArrowRight } from 'lucide-re
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { fetchAllSocialPosts } from '@/lib/social-apis';
+import { useSiteConfig } from '@/hooks/use-site-config';
 
 /**
  * Social media post interface
@@ -27,6 +28,11 @@ interface SocialPost {
  * @returns Social media section with latest posts
  */
 const SocialMediaSection = memo(() => {
+  const { socialSection } = useSiteConfig();
+  const sectionTitle = socialSection?.sectionTitle ?? 'Últimas Atualizações';
+  const maxItems = socialSection?.maxItems ?? 3;
+  const enabled = socialSection?.enabled ?? true;
+
   const { data: socialData, isLoading } = useQuery({
     queryKey: ['socialPosts'],
     queryFn: fetchAllSocialPosts,
@@ -113,6 +119,8 @@ const SocialMediaSection = memo(() => {
     }
   };
 
+  if (!enabled) return null;
+
   return (
     <section className="py-24 px-6">
       <div className="max-w-6xl mx-auto">
@@ -123,7 +131,7 @@ const SocialMediaSection = memo(() => {
           transition={{ duration: 0.6 }}
           className="section-divider mb-16"
         >
-          <span>Últimas Atualizações</span>
+          <span>{sectionTitle}</span>
         </motion.div>
 
         {loading ? (

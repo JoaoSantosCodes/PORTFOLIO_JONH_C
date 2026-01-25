@@ -61,6 +61,10 @@ export const initSentry = () => {
       if (event.exception) {
         const error = hint.originalException;
         if (error instanceof Error) {
+          // Não enviar erro do botão "Testar Sentry" (evita poluir o feed após o Verify)
+          if (error.message === 'This is your first error!') {
+            return null;
+          }
           // Ignore specific errors if needed
           if (error.message.includes('ResizeObserver')) {
             return null;

@@ -4,6 +4,8 @@
  * Helper functions for managing localStorage and storage quotas.
  */
 
+import { storageLogger } from '@/lib/logger';
+
 /**
  * Get localStorage usage (approximate)
  */
@@ -26,9 +28,7 @@ export const getLocalStorageUsage = (): {
       }
     }
   } catch (error) {
-    if (import.meta.env.DEV) {
-      console.warn('Error calculating localStorage usage:', error);
-    }
+    storageLogger.warn('Error calculating localStorage usage:', error);
   }
 
   // Most browsers have ~5-10MB limit, use 5MB as conservative estimate

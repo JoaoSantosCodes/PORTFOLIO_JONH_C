@@ -1,23 +1,24 @@
 import { motion } from 'framer-motion';
 import { memo, useMemo } from 'react';
 import { Server, Cloud, Gamepad2, Brain, Cpu, Workflow, ExternalLink, Users } from 'lucide-react';
+import { useSiteConfig } from '@/hooks/use-site-config';
 
 /**
  * BentoProjects Component
- * 
- * Displays multidisciplinary projects in a bento grid layout.
- * Features animated cards with project information.
- * 
- * @returns Bento grid section with projects
+ *
+ * Displays multidisciplinary projects. When admin config has projects, shows a card grid;
+ * otherwise shows the default bento layout.
  */
 const BentoProjects = memo(() => {
+  const { projects: configProjects } = useSiteConfig();
+  const items = configProjects?.items ?? [];
+  const useConfig = items.length > 0;
+
   const containerVariants = useMemo(() => ({
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
-      },
+      transition: { staggerChildren: 0.15 },
     },
   }), []);
 
@@ -25,6 +26,66 @@ const BentoProjects = memo(() => {
     hidden: { opacity: 0, y: 30 },
     visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
   }), []);
+
+  if (useConfig) {
+    return (
+      <section className="py-24 px-6">
+        <div className="max-w-6xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="section-divider mb-16"
+          >
+            <span>Projetos Multidisciplinares</span>
+          </motion.div>
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
+          >
+            {items.map((p, i) => (
+              <motion.div
+                key={p.id || i}
+                variants={itemVariants}
+                className="premium-card p-6 group"
+              >
+                <h3 className="font-serif text-xl text-gold-gradient mb-2">{p.title}</h3>
+                {p.subtitle && (
+                  <span className="text-xs font-mono uppercase tracking-widest text-primary block mb-2">{p.subtitle}</span>
+                )}
+                <p className="text-muted-foreground text-sm mb-4">{p.description}</p>
+                {(p.tags ?? []).length > 0 && (
+                  <div className="flex flex-wrap gap-2 mb-4">
+                    {p.tags!.map((t) => (
+                      <span key={t} className="px-2 py-0.5 rounded text-xs font-mono bg-secondary text-muted-foreground border border-border">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {p.link && (
+                  <a
+                    href={p.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
+                    aria-label={p.linkLabel || `Ver ${p.title}`}
+                  >
+                    {p.linkLabel || 'Ver projeto'}
+                    <ExternalLink size={14} />
+                  </a>
+                )}
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="py-24 px-6">

@@ -1,20 +1,21 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { screen, fireEvent, waitFor } from '@testing-library/react';
+import { renderWithProviders } from '@/test/test-utils';
 import DiscographySection from './DiscographySection';
 
 describe('DiscographySection', () => {
   it('should render discography section', () => {
-    render(<DiscographySection />);
+    renderWithProviders(<DiscographySection />);
     expect(screen.getByText('Discografia')).toBeInTheDocument();
   });
 
   it('should render player controls', () => {
-    render(<DiscographySection />);
+    renderWithProviders(<DiscographySection />);
     expect(screen.getByLabelText(/reproduzir música|pausar música/i)).toBeInTheDocument();
   });
 
   it('should toggle play/pause on button click', async () => {
-    render(<DiscographySection />);
+    renderWithProviders(<DiscographySection />);
     const playButton = screen.getByLabelText(/reproduzir música/i);
     fireEvent.click(playButton);
     await waitFor(() => {
@@ -23,7 +24,7 @@ describe('DiscographySection', () => {
   });
 
   it('should render external links', () => {
-    render(<DiscographySection />);
+    renderWithProviders(<DiscographySection />);
     const spotifyLink = screen.getByLabelText(/abrir no spotify/i);
     const soundcloudLink = screen.getByLabelText(/abrir no soundcloud/i);
     

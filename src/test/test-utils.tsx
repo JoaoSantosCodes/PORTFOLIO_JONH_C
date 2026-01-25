@@ -2,6 +2,7 @@ import { ReactElement } from 'react';
 import { render, RenderOptions } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ThemeProvider } from '@/contexts/ThemeContext';
 
 /**
  * Test utilities for React components
@@ -25,7 +26,8 @@ const createTestQueryClient = () => {
 };
 
 /**
- * Custom render function with providers
+ * Custom render function with providers (QueryClient, Router, Theme).
+ * Use for components that use useSiteConfig, useTheme, or Link.
  */
 export const renderWithProviders = (
   ui: ReactElement,
@@ -36,7 +38,9 @@ export const renderWithProviders = (
   const Wrapper = ({ children }: { children: React.ReactNode }) => {
     return (
       <QueryClientProvider client={queryClient}>
-        <BrowserRouter>{children}</BrowserRouter>
+        <ThemeProvider>
+          <BrowserRouter>{children}</BrowserRouter>
+        </ThemeProvider>
       </QueryClientProvider>
     );
   };

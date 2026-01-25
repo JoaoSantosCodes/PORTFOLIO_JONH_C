@@ -46,11 +46,11 @@ describe('Analytics', () => {
   describe('track404', () => {
     it('should log 404 error in development', () => {
       analytics.track404('/non-existent-page');
-      // track404 calls trackEvent which logs in DEV mode
+      // track404 calls trackEvent which logs in DEV mode with { category, label }
       expect(consoleSpy).toHaveBeenCalledWith(
         '[Analytics] Event:',
         '404_error',
-        { path: '/non-existent-page' }
+        { category: 'error', label: '/non-existent-page' }
       );
     });
   });

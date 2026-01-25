@@ -4,6 +4,8 @@
  * Auto-save drafts to localStorage.
  */
 
+import { storageLogger } from '@/lib/logger';
+
 const DRAFT_KEY_PREFIX = 'blog_draft_';
 
 /**
@@ -25,7 +27,7 @@ export const saveDraft = (slug: string | null, data: {
       savedAt: new Date().toISOString(),
     }));
   } catch (error) {
-    console.error('Error saving draft:', error);
+    storageLogger.error('Error saving draft:', error);
   }
 };
 
@@ -49,7 +51,7 @@ export const loadDraft = (slug: string | null): {
       return JSON.parse(draft);
     }
   } catch (error) {
-    console.error('Error loading draft:', error);
+    storageLogger.error('Error loading draft:', error);
   }
   return null;
 };
@@ -93,7 +95,7 @@ export const getAllDrafts = (): Array<{
       }
     }
   } catch (error) {
-    console.error('Error getting drafts:', error);
+    storageLogger.error('Error getting drafts:', error);
   }
 
   return drafts.sort((a, b) => new Date(b.savedAt).getTime() - new Date(a.savedAt).getTime());

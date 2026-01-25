@@ -53,6 +53,14 @@ export default defineConfig(({ mode }) => ({
               // Less frequently used components
               return 'ui-components-extended';
             }
+            // Supabase
+            if (id.includes('@supabase')) {
+              return 'supabase-vendor';
+            }
+            // Sentry
+            if (id.includes('@sentry')) {
+              return 'sentry-vendor';
+            }
             // Form libraries
             if (id.includes('react-hook-form') || id.includes('@hookform') || id.includes('zod')) {
               return 'form-vendor';

@@ -43,5 +43,5 @@ export const getDockItems = (): DockItem[] => [
 export const navItems: NavItem[] = [
   { path: '/', label: 'Início', icon: Home },
   { path: '/blog', label: 'Blog', icon: BookOpen },
-  { path: '#contact', label: 'Contato', icon: Mail },
+  { path: '/contact', label: 'Contato', icon: Mail },
 ];

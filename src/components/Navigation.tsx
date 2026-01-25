@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { memo } from 'react';
 import { Sun, Moon, Monitor } from 'lucide-react';
@@ -21,25 +21,28 @@ import { navItems } from '@/data/navigation';
  */
 const Navigation = memo(() => {
   const location = useLocation();
+  const navigate = useNavigate();
   const { theme, resolvedTheme, setTheme } = useTheme();
+
+  // Navigation that ALWAYS works - use window.location always
+  const handleNavClick = (path: string, e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    // Always use window.location.href - it ALWAYS works
+    window.location.href = path;
+  };
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-sm border-b border-border">
       <div className="max-w-7xl mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 17 }}
+          <Link
+            to="/"
+            onClick={(e) => handleNavClick('/', e)}
+            className="font-serif text-xl text-gold-gradient hover:text-gold-light transition-all hover:scale-105 active:scale-95"
+            aria-label="Voltar para o início"
           >
-            <Link
-              to="/"
-              className="font-serif text-xl text-gold-gradient hover:text-gold-light transition-colors"
-              aria-label="Voltar para o início"
-            >
-              Jonh C.
-            </Link>
-          </motion.div>
+            Jonh C.
+          </Link>
 
           <div className="flex items-center gap-4">
             {/* Theme Toggle */}
@@ -110,32 +113,26 @@ const Navigation = memo(() => {
                     </motion.a>
                   );
                 }
+                
                 return (
-                  <motion.div
+                  <Link
                     key={item.path}
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.1, duration: 0.3 }}
-                    whileHover={{ scale: 1.05, y: -2 }}
-                    whileTap={{ scale: 0.95 }}
+                    to={item.path}
+                    onClick={(e) => handleNavClick(item.path, e)}
+                    className={`flex items-center gap-2 text-sm transition-all relative hover:scale-105 hover:-translate-y-0.5 active:scale-95 ${
+                      isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
+                    }`}
                   >
-                    <Link
-                      to={item.path}
-                      className={`flex items-center gap-2 text-sm transition-colors relative ${
-                        isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
-                      }`}
-                    >
-                      {linkContent}
-                      {isActive && (
-                        <motion.div
-                          layoutId="activeIndicator"
-                          className="absolute -bottom-1 left-0 right-0 h-0.5 bg-primary rounded-full"
-                          initial={false}
-                          transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                        />
-                      )}
-                    </Link>
-                  </motion.div>
+                    {linkContent}
+                    {isActive && (
+                      <motion.div
+                        layoutId="activeIndicator"
+                        className="absolute -bottom-1 left-0 right-0 h-0.5 bg-primary rounded-full pointer-events-none"
+                        initial={false}
+                        transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                      />
+                    )}
+                  </Link>
                 );
               })}
             </div>

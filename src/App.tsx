@@ -12,6 +12,7 @@ import { AdminProvider } from "./contexts/AdminContext";
 import { EditorProvider } from "./contexts/EditorContext";
 import Index from "./pages/Index";
 import Blog from "./pages/Blog";
+import Contact from "./pages/Contact";
 
 // Lazy load routes that are not immediately needed
 const BlogPost = lazy(() => import("./pages/BlogPost"));
@@ -19,6 +20,10 @@ const BlogPost = lazy(() => import("./pages/BlogPost"));
 import Login from "./pages/admin/Login";
 const Dashboard = lazy(() => import("./pages/admin/Dashboard"));
 const PostForm = lazy(() => import("./pages/admin/PostForm"));
+const SiteConfig = lazy(() => import("./pages/admin/SiteConfig"));
+const ContactMessages = lazy(() => import("./pages/admin/ContactMessages"));
+const NewsletterPage = lazy(() => import("./pages/admin/NewsletterPage"));
+const CommentsPage = lazy(() => import("./pages/admin/CommentsPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient({
@@ -63,6 +68,7 @@ const App = () => (
                       </Suspense>
                     }
                   />
+                  <Route path="/contact" element={<Contact />} />
                   
                   {/* Admin Routes - Lazy loaded */}
                   <Route
@@ -90,6 +96,38 @@ const App = () => (
                     element={
                       <Suspense fallback={<LoadingFallback variant="card" />}>
                         <PostForm />
+                      </Suspense>
+                    }
+                  />
+                  <Route
+                    path="/admin/site"
+                    element={
+                      <Suspense fallback={<LoadingFallback variant="card" />}>
+                        <SiteConfig />
+                      </Suspense>
+                    }
+                  />
+                  <Route
+                    path="/admin/contact-messages"
+                    element={
+                      <Suspense fallback={<LoadingFallback variant="card" />}>
+                        <ContactMessages />
+                      </Suspense>
+                    }
+                  />
+                  <Route
+                    path="/admin/newsletter"
+                    element={
+                      <Suspense fallback={<LoadingFallback variant="card" />}>
+                        <NewsletterPage />
+                      </Suspense>
+                    }
+                  />
+                  <Route
+                    path="/admin/comments"
+                    element={
+                      <Suspense fallback={<LoadingFallback variant="card" />}>
+                        <CommentsPage />
                       </Suspense>
                     }
                   />

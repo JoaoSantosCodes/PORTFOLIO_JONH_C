@@ -1,27 +1,28 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import { renderWithProviders } from '@/test/test-utils';
 import EducationSection from './EducationSection';
 
 describe('EducationSection', () => {
   it('should render education section', () => {
-    render(<EducationSection />);
+    renderWithProviders(<EducationSection />);
     expect(screen.getByText('Educação & Mentoria')).toBeInTheDocument();
   });
 
   it('should render course title', () => {
-    render(<EducationSection />);
+    renderWithProviders(<EducationSection />);
     expect(screen.getByText('Cursos na Udemy')).toBeInTheDocument();
   });
 
   it('should render all courses', () => {
-    render(<EducationSection />);
+    renderWithProviders(<EducationSection />);
     expect(screen.getByText('Automação Profissional com n8n')).toBeInTheDocument();
     expect(screen.getByText('Infraestrutura de TI para Iniciantes')).toBeInTheDocument();
     expect(screen.getByText('Gestão de Sistemas Corporativos')).toBeInTheDocument();
   });
 
   it('should render course links', () => {
-    render(<EducationSection />);
+    renderWithProviders(<EducationSection />);
     const links = screen.getAllByText(/inscrever-se/i);
     expect(links.length).toBeGreaterThan(0);
     links.forEach(link => {

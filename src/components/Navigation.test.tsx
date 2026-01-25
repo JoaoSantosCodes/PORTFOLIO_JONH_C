@@ -1,35 +1,23 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { BrowserRouter } from 'react-router-dom';
+import { screen } from '@testing-library/react';
+import { renderWithProviders } from '@/test/test-utils';
 import Navigation from './Navigation';
 
 describe('Navigation', () => {
   it('should render navigation', () => {
-    render(
-      <BrowserRouter>
-        <Navigation />
-      </BrowserRouter>
-    );
+    renderWithProviders(<Navigation />);
     expect(screen.getByText('Jonh C.')).toBeInTheDocument();
   });
 
   it('should render all navigation links', () => {
-    render(
-      <BrowserRouter>
-        <Navigation />
-      </BrowserRouter>
-    );
+    renderWithProviders(<Navigation />);
     expect(screen.getByText('Início')).toBeInTheDocument();
     expect(screen.getByText('Blog')).toBeInTheDocument();
     expect(screen.getByText('Contato')).toBeInTheDocument();
   });
 
   it('should have correct links', () => {
-    render(
-      <BrowserRouter>
-        <Navigation />
-      </BrowserRouter>
-    );
+    renderWithProviders(<Navigation />);
     const homeLink = screen.getByText('Início').closest('a');
     const blogLink = screen.getByText('Blog').closest('a');
     

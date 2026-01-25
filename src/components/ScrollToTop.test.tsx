@@ -35,12 +35,10 @@ describe('ScrollToTop', () => {
       configurable: true,
       value: 500,
     });
-    
-    // Trigger scroll event
-    window.dispatchEvent(new Event('scroll'));
-    
+
     render(<ScrollToTop />);
-    
+    window.dispatchEvent(new Event('scroll'));
+
     await waitFor(() => {
       expect(screen.getByLabelText('Voltar ao topo')).toBeInTheDocument();
     }, { timeout: 1000 });
@@ -52,20 +50,18 @@ describe('ScrollToTop', () => {
       configurable: true,
       value: 500,
     });
-    
-    // Trigger scroll event
-    window.dispatchEvent(new Event('scroll'));
-    
+
     render(<ScrollToTop />);
-    
+    window.dispatchEvent(new Event('scroll'));
+
     await waitFor(() => {
-      const button = screen.getByLabelText('Voltar ao topo');
-      expect(button).toBeInTheDocument();
-      fireEvent.click(button);
-      expect(window.scrollTo).toHaveBeenCalledWith({
-        top: 0,
-        behavior: 'smooth',
-      });
+      expect(screen.getByLabelText('Voltar ao topo')).toBeInTheDocument();
     }, { timeout: 1000 });
+    const button = screen.getByLabelText('Voltar ao topo');
+    fireEvent.click(button);
+    expect(window.scrollTo).toHaveBeenCalledWith({
+      top: 0,
+      behavior: 'smooth',
+    });
   });
 });

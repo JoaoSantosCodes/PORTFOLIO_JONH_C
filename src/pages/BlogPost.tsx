@@ -6,6 +6,7 @@ import Navigation from '@/components/Navigation';
 import SkipToContent from '@/components/SkipToContent';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import ShareButtons from '@/components/blog/ShareButtons';
+import PostComments from '@/components/blog/PostComments';
 import BlogContent from '@/components/blog/BlogContent';
 import { useSEO } from '@/hooks/use-seo';
 import { getBlogPostBySlug as getBlogPostBySlugStorage } from '@/lib/blog-storage';
@@ -168,6 +169,15 @@ const BlogPost = memo(() => {
           className="mt-8"
         >
           <ShareButtons title={post.title} url={`/blog/${post.slug}`} />
+        </motion.div>
+
+        {/* Comments */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.6, delay: 0.5 }}
+        >
+          <PostComments postSlug={post.slug} />
         </motion.div>
       </article>
     </div>

@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { Link } from 'react-router-dom';
-import { LogOut, Plus, Download, Image as ImageIcon } from 'lucide-react';
+import { LogOut, Plus, Download, Image as ImageIcon, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Tooltip,
@@ -36,6 +36,13 @@ export const DashboardHeader = memo(({
             <p className="text-sm text-muted-foreground">Gerenciamento de conteúdo</p>
           </div>
           <div className="flex items-center gap-4">
+            <Link
+              to="/admin/site"
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1.5"
+            >
+              <Settings className="w-4 h-4" />
+              Configurações do site
+            </Link>
             <Link
               to="/blog"
               target="_blank"

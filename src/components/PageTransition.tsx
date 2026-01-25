@@ -1,4 +1,3 @@
-import { motion, AnimatePresence } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 import { ReactNode } from 'react';
 
@@ -9,54 +8,22 @@ interface PageTransitionProps {
 /**
  * PageTransition Component
  * 
- * Provides smooth page transitions with fade and slide animations.
- * Respects user's reduced motion preferences.
+ * Simple wrapper that ensures pages re-render on navigation.
+ * Animations removed temporarily to ensure navigation works.
  * 
- * @param children - Content to animate
- * @returns Animated page wrapper
+ * @param children - Content to render
+ * @returns Page wrapper
  */
 const PageTransition = ({ children }: PageTransitionProps) => {
   const location = useLocation();
 
-  // Check for reduced motion preference
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // Animation variants
-  const pageVariants = {
-    initial: {
-      opacity: 0,
-      y: prefersReducedMotion ? 0 : 20,
-    },
-    animate: {
-      opacity: 1,
-      y: 0,
-    },
-    exit: {
-      opacity: 0,
-      y: prefersReducedMotion ? 0 : -20,
-    },
-  };
-
-  const pageTransition = {
-    type: 'tween' as const,
-    ease: 'easeInOut',
-    duration: prefersReducedMotion ? 0.1 : 0.3,
-  };
+  // Use full location as key to force re-render on any change
+  const locationKey = `${location.pathname}${location.search}${location.hash}${location.key || ''}`;
 
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={location.pathname}
-        initial="initial"
-        animate="animate"
-        exit="exit"
-        variants={pageVariants}
-        transition={pageTransition}
-        className="min-h-screen"
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
+    <div key={locationKey} className="min-h-screen">
+      {children}
+    </div>
   );
 };
 

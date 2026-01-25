@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Star, GraduationCap, Users, ExternalLink } from 'lucide-react';
-import { courses } from '@/data/education';
+import { courses as defaultCourses } from '@/data/education';
+import { useSiteConfig } from '@/hooks/use-site-config';
 
 const StarRating = ({ rating }: { rating: number }) => (
   <div className="flex items-center gap-0.5">
@@ -15,6 +16,9 @@ const StarRating = ({ rating }: { rating: number }) => (
 );
 
 const EducationSection = () => {
+  const { courses: configCourses } = useSiteConfig();
+  const courses = (configCourses?.items?.length ? configCourses.items : defaultCourses) as typeof defaultCourses;
+
   return (
     <section className="py-24 px-6">
       <div className="max-w-4xl mx-auto">

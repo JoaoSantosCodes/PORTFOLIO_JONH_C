@@ -56,8 +56,12 @@ export const initAnalytics = () => {
  * Track page view
  */
 export const trackPageView = (path: string, title?: string) => {
-  if (!window.gtag || !GA_MEASUREMENT_ID) return;
-
+  if (!window.gtag || !GA_MEASUREMENT_ID) {
+    if (import.meta.env.DEV) {
+      console.log('[Analytics] Page view:', { path, title: title || (typeof document !== 'undefined' ? document.title : '') });
+    }
+    return;
+  }
   window.gtag('config', GA_MEASUREMENT_ID, {
     page_path: path,
     page_title: title || document.title,
@@ -76,8 +80,12 @@ export const trackEvent = (
     [key: string]: unknown;
   }
 ) => {
-  if (!window.gtag || !GA_MEASUREMENT_ID) return;
-
+  if (!window.gtag || !GA_MEASUREMENT_ID) {
+    if (import.meta.env.DEV) {
+      console.log('[Analytics] Event:', eventName, eventParams);
+    }
+    return;
+  }
   window.gtag('event', eventName, {
     event_category: eventParams?.category || 'general',
     event_label: eventParams?.label,

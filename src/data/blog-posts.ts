@@ -36,6 +36,7 @@ export const blogPostsList: Omit<BlogPost, 'content'>[] = [
     readTime: '5 min',
     category: 'Tecnologia',
     slug: 'arquitetando-solucoes-escalaveis',
+    tags: [],
   },
   {
     id: '2',
@@ -45,6 +46,7 @@ export const blogPostsList: Omit<BlogPost, 'content'>[] = [
     readTime: '7 min',
     category: 'Criatividade',
     slug: 'processo-criativo-ideia-codigo',
+    tags: [],
   },
   {
     id: '3',
@@ -54,6 +56,7 @@ export const blogPostsList: Omit<BlogPost, 'content'>[] = [
     readTime: '6 min',
     category: 'Automação',
     slug: 'automacao-inteligente-n8n',
+    tags: [],
   },
 ];
 
@@ -78,6 +81,7 @@ export const blogPosts: Record<string, BlogPost> = {
     readTime: '5 min',
     category: 'Tecnologia',
     slug: 'arquitetando-solucoes-escalaveis',
+    tags: [],
   },
   'processo-criativo-ideia-codigo': {
     id: '2',
@@ -93,6 +97,7 @@ export const blogPosts: Record<string, BlogPost> = {
     readTime: '7 min',
     category: 'Criatividade',
     slug: 'processo-criativo-ideia-codigo',
+    tags: [],
   },
   'automacao-inteligente-n8n': {
     id: '3',
@@ -108,6 +113,7 @@ export const blogPosts: Record<string, BlogPost> = {
     readTime: '6 min',
     category: 'Automação',
     slug: 'automacao-inteligente-n8n',
+    tags: [],
   },
 };
 

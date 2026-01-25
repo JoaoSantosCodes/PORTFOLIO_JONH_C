@@ -2,6 +2,7 @@ import { Share2, Twitter, Linkedin, Link as LinkIcon, Copy, Check } from 'lucide
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { trackBlogPostShare } from '@/lib/analytics';
+import { logger } from '@/lib/logger';
 
 /**
  * ShareButtons Component
@@ -42,9 +43,7 @@ const ShareButtons = ({ title, url }: { title: string; url: string }) => {
       trackBlogPostShare('copy', url);
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {
-      if (import.meta.env.DEV) {
-        console.error('Failed to copy:', err);
-      }
+      logger.error('Failed to copy:', err);
     }
   };
 

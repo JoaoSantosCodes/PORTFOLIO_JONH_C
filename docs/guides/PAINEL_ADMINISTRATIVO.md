@@ -1,13 +1,28 @@
 # 🎛️ Painel Administrativo
 
-**Data:** 24 de Janeiro de 2026  
+**Data:** 26 de Janeiro de 2026  
 **Status:** ✅ **Implementado**
 
 ---
 
 ## 📋 Visão Geral
 
-O painel administrativo permite gerenciar o conteúdo do blog sem precisar editar código diretamente. Você pode criar, editar e excluir posts através de uma interface web amigável.
+O painel administrativo centraliza **tudo que pode ser modificado no projeto**: posts do blog, configurações da home, mensagens de contato, inscritos na newsletter e comentários dos posts. Em toda tela do admin há uma navegação (Posts | Configurações | Mensagens | Newsletter | Comentários) para trocar de área.
+
+---
+
+## 🗂️ Áreas do painel
+
+| Área | Rota | O que você modifica / gerencia |
+|------|------|---------------------------------|
+| **Posts** | `/admin` | Lista, cria, edita e exclui posts do blog; rascunhos; mídia |
+| **Configurações** | `/admin/site` | Textos da home: hero, livro, discografia, projetos, cursos, rodapé, redes sociais |
+| **Mensagens** | `/admin/contact-messages` | Mensagens recebidas pelo formulário de contato (`/contact`); marcar como lida |
+| **Newsletter** | `/admin/newsletter` | Lista de e-mails inscritos pelo formulário do rodapé |
+| **Comentários** | `/admin/comments` | Comentários dos posts do blog; aprovar, rejeitar ou excluir |
+
+- **Criar/editar post:** `/admin/posts/new` e `/admin/posts/edit/:slug`
+- As áreas **Mensagens**, **Newsletter** e **Comentários** dependem das tabelas no Supabase (`contact_messages`, `newsletter_subscribers`, `post_comments`). Se a tabela não existir, a tela mostra lista vazia e instruções. Veja `docs/CONCLUIR_PENDENCIAS.md` para os SQLs.
 
 ---
 
@@ -56,6 +71,46 @@ O painel administrativo permite gerenciar o conteúdo do blog sem precisar edita
 
 - Botão "Visualizar" no formulário abre o post em nova aba
 - Permite ver como ficará antes de publicar
+
+### 5. **Configurações do site** (`/admin/site`)
+
+Permite gerenciar **todo o conteúdo da página inicial** sem editar código:
+
+| Aba | O que controla |
+|-----|-----------------|
+| **Página inicial** | Textos do Hero: badge, nome, manifesto (linhas 1 e 2), tagline, texto do indicador de scroll |
+| **Livro** | Livro em destaque: título da seção (ex. "Obras Literárias"), título do livro, descrição, descrição complementar (opcional), link (ex. Amazon), formatos, capa |
+| **Discografia** | Álbum e faixa em preview no player: título do álbum, ano, faixa, duração, links Spotify/SoundCloud |
+| **Projetos** | Lista de projetos multidisciplinares (título, subtítulo, descrição, link, tags). Se houver itens, a home usa esse grid; senão, mantém o layout bento padrão |
+| **Cursos** | Cursos da seção "Educação & Mentoria": título, avaliação, número de alunos, link |
+| **Últimas atualizações** | Seção de redes sociais: exibir ou não, título da seção, quantidade máxima de itens |
+| **Rodapé** | Nome da marca, frase do rodapé, texto de copyright, exibir ano |
+
+- Acesso pelo link **"Configurações"** na navegação do admin ou em `/admin/site`.
+- As alterações são salvas na tabela **`site_config`** do Supabase (chave/valor em JSON).
+- **Requisito:** login com **Supabase Auth** para poder salvar; visitantes e o próprio site leem os dados em modo público.
+
+**Criar a tabela no Supabase:** execute o SQL em `docs/sql/create-site-config-table.sql` no SQL Editor do projeto.
+
+### 6. **Mensagens de contato** (`/admin/contact-messages`)
+
+- Lista todas as mensagens enviadas pelo formulário em `/contact`
+- Agrupadas em **Não lidas** e **Lidas**
+- Ação: marcar como lida
+- **Requisito:** tabela `contact_messages` no Supabase e leitura autenticada (RLS). SQL: `docs/sql/create-contact-table.sql`
+
+### 7. **Inscritos na newsletter** (`/admin/newsletter`)
+
+- Lista os e-mails cadastrados no formulário do rodapé
+- Exibe data de inscrição
+- **Requisito:** tabela `newsletter_subscribers` no Supabase. SQL: `docs/sql/create-newsletter-table.sql`
+
+### 8. **Comentários dos posts** (`/admin/comments`)
+
+- Lista todos os comentários dos posts do blog
+- Ações: **Aprovar**, **Rejeitar** (ocultar do post), **Excluir**
+- Link para abrir o post em nova aba
+- **Requisito:** tabela `post_comments` no Supabase. SQL: `docs/sql/create-post-comments-table.sql`
 
 ---
 
@@ -220,4 +275,4 @@ Edite `src/pages/admin/PostForm.tsx`:
 
 ---
 
-**Última Atualização:** 24/01/2026
+**Última Atualização:** 26/01/2026

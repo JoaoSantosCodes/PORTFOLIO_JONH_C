@@ -49,8 +49,9 @@
 7. 🟡 **Analytics Integration**
    - ✅ Tracking básico implementado
    - ✅ Código GA4 completo
+   - ✅ Guia de configuração criado (`docs/guides/CONFIGURAR_VARIAVEIS_AMBIENTE.md`)
    - ⚠️ Falta: Adicionar `VITE_GA_MEASUREMENT_ID` no `.env.local`
-   - **Esforço:** Mínimo (só configurar)
+   - **Esforço:** Mínimo (só configurar - 2 minutos)
    - **Impacto:** Médio
 
 ---
@@ -71,19 +72,23 @@
 8. ✅ **Install Prompt PWA** - Banner de instalação implementado
 9. ✅ **Autocomplete na Busca** - Sugestões inteligentes implementadas
 
-#### 🟡 Parcialmente Implementado (1/9)
+#### ✅ Concluído (7/9)
 
-10. 🟡 **Sistema de Tags**
+10. ✅ **Sistema de Tags**
     - ✅ Estrutura implementada (interface, busca)
-    - ⚠️ Falta: UI para adicionar/editar tags no PostForm
-    - **Esforço:** Baixo
-    - **Impacto:** Baixo
+    - ✅ UI completa no PostForm (`PostFormTagsField`)
+    - ✅ Adicionar/remover tags funcionando
+    - ✅ Validação de duplicatas
+    - **Status:** ✅ Completo
 
-#### ⚪ Não Iniciados (2/9) - Opcionais
+#### ✅ Implementados (26/01) – Newsletter, Comentários, Notificações
 
-11. ⚪ **Push Notifications PWA** - Opcional
-12. ⚪ **Sistema de Comentários** - Opcional
-13. ⚪ **Newsletter** - Opcional
+11. ✅ **Newsletter** – Formulário no rodapé; tabela `newsletter_subscribers` (SQL: `docs/sql/create-newsletter-table.sql`)
+12. ✅ **Sistema de Comentários** – Seção em cada post; tabela `post_comments` (SQL: `docs/sql/create-post-comments-table.sql`)
+13. ✅ **Push Notifications (local)** – Botão "Receber avisos no navegador" no rodapé; permissão + notificação local de boas-vindas (push remoto exige backend/VAPID)
+
+#### ⚪ Não Iniciados – Opcionais
+
 14. ⚪ **Multi-idioma (i18n)** - Opcional
 15. ⚪ **Temas Customizáveis** - Opcional
 16. ⚪ **App Mobile** - Opcional
@@ -107,6 +112,17 @@
 - ✅ Autocomplete com sugestões inteligentes
 - ✅ Filtros avançados (data, tempo de leitura)
 - ✅ Busca por tags implementada
+
+### ✅ Página de Contato (26/01/2026)
+- ✅ Página `/contact` criada
+- ✅ Formulário com validação completa
+- ✅ Integração com Supabase
+- ✅ SQL para criar tabela (`docs/sql/create-contact-table.sql`)
+
+### ✅ Guia de Configuração (26/01/2026)
+- ✅ Guia completo de variáveis de ambiente
+- ✅ Instruções para GA4, Sentry, YouTube API
+- ✅ Checklist de configuração
 
 ---
 
@@ -161,8 +177,7 @@
 
 ### Curto Prazo (1-2 semanas)
 1. ⚙️ Configurar GA4 (só adicionar Measurement ID)
-2. 🟡 Adicionar UI de tags no PostForm
-3. 🟡 Corrigir testes falhando
+2. ✅ ~~Corrigir testes falhando~~ — concluído: analytics, BlogSearch, blog-storage, ScrollToTop, BlogPost, etc.
 
 ### Médio Prazo (1 mês)
 1. ⚪ Push notifications no PWA
@@ -193,7 +208,7 @@
 ### 🟡 Parcialmente Implementadas
 
 - [x] Analytics (falta configuração GA4)
-- [x] Sistema de Tags (falta UI no PostForm)
+- [x] Sistema de Tags (UI no PostForm já implementada)
 
 ### ⚪ Não Iniciadas (Opcionais)
 
@@ -229,4 +244,110 @@
 
 ---
 
-**Última Atualização:** 25/01/2026
+---
+
+## 🆕 MELHORIAS RECENTES (26/01/2026)
+
+### ✅ Correções e Refinamentos
+
+1. **Correção de Duplicação no PostForm**
+   - Removido Card SEO duplicado
+   - Adicionados imports faltantes
+   - Código mais limpo e organizado
+
+2. **Limpeza de Imports**
+   - Removido `TabsContent` não utilizado
+   - Imports otimizados
+
+3. **Otimização de Code Splitting**
+   - Separados Supabase e Sentry em chunks próprios
+   - Redução do `vendor-misc` (844KB → menor)
+
+4. **Correção de Navegação**
+   - Navegação agora funciona sempre usando `window.location.href`
+   - `PageTransition` simplificado para garantir funcionamento
+
+5. **Consolidação de Logging**
+   - 15+ ocorrências de `console.*` substituídas pelo logger centralizado
+   - Logging consistente em todo o projeto
+
+### ✅ Nova Feature: Página de Contato
+
+**Implementado:**
+- ✅ Página `/contact` criada com formulário completo
+- ✅ Validação em tempo real
+- ✅ Integração com Supabase
+- ✅ Design consistente com o site
+- ✅ Rota adicionada no App.tsx
+- ✅ Navegação atualizada
+
+**Arquivos Criados:**
+- `src/pages/Contact.tsx` - Página de contato
+- `src/components/ContactForm.tsx` - Formulário com validação
+- `src/lib/supabase/contact.ts` - Funções de integração
+- `docs/sql/create-contact-table.sql` - SQL para criar tabela
+
+**Próximo Passo:**
+- Executar SQL `docs/sql/create-contact-table.sql` no Supabase Dashboard
+
+**Documentação:** 
+- `docs/status/MELHORIAS_26_01.md`
+- `docs/status/VALIDACAO_PENDENCIAS_26_01.md`
+
+---
+
+---
+
+## 🆕 ATUALIZAÇÕES RECENTES (26/01/2026)
+
+### ✅ Pendências Tratadas
+
+1. **UI de Tags Verificada**
+   - ✅ Confirmado que já estava implementada
+   - ✅ Componente `PostFormTagsField` funcionando
+   - ✅ Documentação atualizada
+
+2. **Página de Contato Criada**
+   - ✅ Página completa com formulário
+   - ✅ Validação em tempo real
+   - ✅ Integração Supabase pronta
+
+3. **Guia de Configuração Criado**
+   - ✅ `docs/guides/CONFIGURAR_VARIAVEIS_AMBIENTE.md`
+   - ✅ Instruções para todas as variáveis
+   - ✅ Checklist completo
+
+**Documentação:** 
+- `docs/status/PENDENCIAS_TRATADAS_26_01.md`
+- `docs/status/VALIDACAO_PENDENCIAS_26_01.md`
+
+### ✅ Ajustes de testes (Configurações do site)
+
+Componentes que passaram a usar `useSiteConfig` (React Query) ou `useTheme` precisam de providers nos testes:
+
+- **`src/test/test-utils.tsx`**: `renderWithProviders` passou a incluir `ThemeProvider` (além de QueryClient e BrowserRouter).
+- **DiscographySection.test.tsx** e **EducationSection.test.tsx**: passaram a usar `renderWithProviders` em vez de `render`, resolvendo "No QueryClient set".
+- **Navigation.test.tsx**: passou a usar `renderWithProviders`, resolvendo "useTheme must be used within a ThemeProvider".
+
+**Atualização:** Todos os testes passaram (25 arquivos, 105 testes). Foram corrigidos: analytics (dev fallback), BlogSearch (placeholder + Select), blog-storage (tags no post padrão), ScrollToTop (disparo de scroll após render), BlogPost (Route + ThemeProvider).
+
+### ✅ Novas features: Newsletter, Comentários e Notificações (26/01)
+
+1. **Newsletter**
+   - Formulário no rodapé (componente `NewsletterSignup`)
+   - Lib `src/lib/supabase/newsletter.ts` e tabela `newsletter_subscribers`
+   - SQL: `docs/sql/create-newsletter-table.sql`
+
+2. **Comentários nos posts**
+   - Seção em cada página de post (`PostComments`)
+   - Lib `src/lib/supabase/comments.ts` e tabela `post_comments`
+   - SQL: `docs/sql/create-post-comments-table.sql`
+
+3. **Notificações no navegador (local)**
+   - Hook `usePushNotifications`; botão "Receber avisos no navegador" no rodapé
+   - Pedido de permissão + notificação local de boas-vindas
+   - Push remoto (envio pelo servidor) exige VAPID + backend posterior
+
+---
+
+**Última Atualização:** 26/01/2026

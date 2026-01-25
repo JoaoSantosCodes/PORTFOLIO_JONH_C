@@ -1,165 +1,124 @@
-# 📚 Índice de Documentação do Projeto
+# Índice da documentação
 
-**Data:** 24 de Janeiro de 2026  
-**Versão:** 1.2.0  
-**Última Atualização:** 24/01/2026
+**Entrada principal:** [docs/README.md](./README.md)
 
----
-
-## 🗂️ Estrutura de Documentação
-
-### 📖 Guias Principais (`docs/guides/`)
-
-1. **`MODULARIZACAO.md`** - Guia completo de modularização
-   - Hooks customizados
-   - Componentes modulares
-   - Utilitários organizados
-   - Padrões e convenções
-
-2. **`ATALHOS_TECLADO.md`** - Documentação de atalhos de teclado
-   - Atalhos globais
-   - Atalhos por componente
-   - Como adicionar novos atalhos
-
-3. **`PAINEL_ADMINISTRATIVO.md`** - Guia do painel administrativo
-   - Funcionalidades
-   - Como usar
-   - Gerenciamento de posts
-
-4. **`DEPLOY.md`** - Guia de deploy
-   - Configuração
-   - Build
-   - Deploy em produção
-
-5. **`CONTRIBUTING.md`** - Guia de contribuição
-   - Padrões de código
-   - Como contribuir
-   - Processo de desenvolvimento
+Este índice lista onde está cada tipo de documento após a reorganização (26/01/2026).
 
 ---
 
-### 📊 Status e Melhorias (`docs/status/`)
+## Estrutura atual
 
-#### Validações
-- **`VALIDACAO_COMPLETA.md`** - Validação inicial (9.3/10)
-- **`VALIDACAO_REFINAMENTO_24_01.md`** - Validação e refinamento (9.6/10)
-- **`VALIDACAO_PENDENCIAS.md`** - Validação de pendências
+### Começar aqui (ver [README.md](./README.md))
 
-#### Resumos
-- **`RESUMO_EXECUTIVO_FINAL.md`** - Resumo executivo (9.6/10)
-- **`RESUMO_MODULARIZACAO_FINAL.md`** - Resumo completo da modularização
-- **`RESUMO_FINAL_SESSAO.md`** - Resumo da sessão inicial
-- **`RESUMO_MELHORIAS_CONTINUACAO.md`** - Resumo da continuação
-
-#### Pendências
-- **`PENDENCIAS.md`** - Pendências atualizadas e priorizadas
-
-#### Melhorias Implementadas (27 partes)
-- **`MELHORIAS_24_01_PARTE1.md`** até **`MELHORIAS_24_01_PARTE27.md`**
-- Cada parte documenta melhorias específicas implementadas
-
-#### Correções
-- **`CORRECAO_BLOG_SEARCH.md`** - Correção do erro no BlogSearch
+| Documento | Uso |
+|-----------|-----|
+| [CONCLUIR_PENDENCIAS.md](./CONCLUIR_PENDENCIAS.md) | Pendências, configuração e checklist antes de deploy |
+| [status/README.md](./status/README.md) | O que ler em status e comandos úteis |
+| [status/PENDENCIAS_STATUS_ATUAL.md](./status/PENDENCIAS_STATUS_ATUAL.md) | Visão geral, prioridades e melhorias opcionais |
 
 ---
 
-### 📈 Melhorias (`docs/improvements/`)
+### Guias (`docs/guides/`)
 
-- **`MELHORIAS_E_PENDENCIAS.md`** - Relatório de melhorias e pendências
-- **`MELHORIAS_APLICADAS.md`** - Melhorias aplicadas
-- **`MELHORIAS_ADICIONAIS.md`** - Melhorias adicionais
+| Guia | Conteúdo |
+|------|----------|
+| [PAINEL_ADMINISTRATIVO.md](./guides/PAINEL_ADMINISTRATIVO.md) | Uso do `/admin`, configurações do site, blog |
+| [CONFIGURAR_VARIAVEIS_AMBIENTE.md](./guides/CONFIGURAR_VARIAVEIS_AMBIENTE.md) | GA4, Sentry, Supabase, YouTube |
+| [DEPLOY.md](./guides/DEPLOY.md) | Deploy em produção |
+| [COMO_CRIAR_POSTAGEM.md](./guides/COMO_CRIAR_POSTAGEM.md) | Como criar posts no blog |
+| [CONTRIBUTING.md](./guides/CONTRIBUTING.md) | Como contribuir |
+| [MODULARIZACAO.md](./guides/MODULARIZACAO.md) | Estrutura, hooks e convenções do código |
+| [ATALHOS_TECLADO.md](./guides/ATALHOS_TECLADO.md) | Atalhos de teclado |
+| [BLOG_E_REDES_SOCIAIS.md](./guides/BLOG_E_REDES_SOCIAIS.md) | Blog e redes sociais |
+| [CONFIGURAR_GA4.md](./guides/CONFIGURAR_GA4.md) | Configuração do GA4 |
+| [CORRIGIR_401.md](./guides/CORRIGIR_401.md) | Correção de 401 |
+| [DEPLOY_EDGE_FUNCTION.md](./guides/DEPLOY_EDGE_FUNCTION.md) | Deploy da Edge Function |
+| [INTEGRACAO_MAKE_N8N.md](./guides/INTEGRACAO_MAKE_N8N.md) | Integração Make/n8n |
+| [PLAYWRIGHT_SETUP.md](./guides/PLAYWRIGHT_SETUP.md) | Setup do Playwright |
+| [SENTRY_SETUP.md](./guides/SENTRY_SETUP.md) | Setup do Sentry |
+| [SUPABASE_QUICKSTART.md](./guides/SUPABASE_QUICKSTART.md) | Quickstart Supabase |
+| [SUPABASE_SETUP.md](./guides/SUPABASE_SETUP.md) | Setup completo Supabase |
+| [SISTEMA_TAGS.md](./guides/SISTEMA_TAGS.md) | Sistema de tags do blog |
+| [VERIFICAR_LOGS.md](./guides/VERIFICAR_LOGS.md) | Verificação de logs |
 
----
-
-## 🎯 Documentação por Tópico
-
-### Modularização
-- **`docs/guides/MODULARIZACAO.md`** - Guia completo
-- **`docs/status/RESUMO_MODULARIZACAO_FINAL.md`** - Resumo completo
-- **`docs/status/MELHORIAS_24_01_PARTE21.md`** - Refatoração PostForm
-- **`docs/status/MELHORIAS_24_01_PARTE22.md`** - Componentes modulares
-- **`docs/status/MELHORIAS_24_01_PARTE23.md`** - Modularização Dashboard
-- **`docs/status/MELHORIAS_24_01_PARTE24.md`** - Modularização MediaManager
-
-### Performance
-- **`docs/status/MELHORIAS_24_01_PARTE13.md`** - Otimização de imports e bundle
-- **`docs/status/MELHORIAS_24_01_PARTE25.md`** - Hook useSEO e otimização
-
-### Acessibilidade
-- **`docs/status/MELHORIAS_24_01_PARTE11.md`** - Melhorias de acessibilidade
-- **`docs/status/MELHORIAS_24_01_PARTE26.md`** - StatCard e melhorias
-
-### Refinamento
-- **`docs/status/MELHORIAS_24_01_PARTE27.md`** - Logger centralizado
+Outros arquivos em `docs/guides/`: README_BLOG, RENOMEAR_FUNCAO, MELHORIAS_IMPLEMENTADAS_FINAL.
 
 ---
 
-## 📋 Documentação por Categoria
+### Status e melhorias (`docs/status/`)
 
-### ✅ Hooks Customizados
+Documentos **ativos** (ler estes):
 
-1. **`usePostForm`** - `docs/guides/MODULARIZACAO.md` (seção Hooks)
-2. **`useBlogSearch`** - `docs/guides/MODULARIZACAO.md` (seção Hooks)
-3. **`useFormValidation`** - `docs/guides/MODULARIZACAO.md` (seção Hooks)
-4. **`useDashboard`** - `docs/status/MELHORIAS_24_01_PARTE23.md`
-5. **`useMediaManager`** - `docs/status/MELHORIAS_24_01_PARTE24.md`
-6. **`useSEO`** - `docs/status/MELHORIAS_24_01_PARTE25.md`
+| Documento | Uso |
+|-----------|-----|
+| [PENDENCIAS_STATUS_ATUAL.md](./status/PENDENCIAS_STATUS_ATUAL.md) | Pendências atuais e prioridades |
+| [VALIDACAO_PENDENCIAS_26_01.md](./status/VALIDACAO_PENDENCIAS_26_01.md) | Validação 26/01: contato, tags, GA4, Sentry |
+| [VALIDACAO_PROJETO_24_01_2026.md](./status/VALIDACAO_PROJETO_24_01_2026.md) | Validação de organização e melhorias |
+| [MELHORIAS_26_01.md](./status/MELHORIAS_26_01.md) | Melhorias 26/01: PostForm, code splitting, logging |
+| [PENDENCIAS_TRATADAS_26_01.md](./status/PENDENCIAS_TRATADAS_26_01.md) | Resumo do que foi tratado em 26/01 |
 
-### ✅ Componentes Modulares
-
-1. **PostFormFields/** - `docs/status/MELHORIAS_24_01_PARTE22.md`
-2. **Dashboard/** - `docs/status/MELHORIAS_24_01_PARTE23.md`
-3. **StatCard** - `docs/status/MELHORIAS_24_01_PARTE26.md`
-4. **DashboardLoading** - `docs/status/MELHORIAS_SESSAO_24_01.md`
+**Histórico** (referência): em [docs/status/archive/](./status/archive/) estão os relatórios antigos (MELHORIAS_24_01_PARTE2–38, RESUMO_*, VALIDACAO_*, PENDENCIAS antigos, etc.). Use quando precisar de detalhes de implementação passada (modularização, performance, acessibilidade por parte).
 
 ---
 
-## 🔍 Como Navegar
+### Melhorias (`docs/improvements/`)
 
-### Para Desenvolvedores
-1. Comece com **`docs/guides/MODULARIZACAO.md`** - Entenda a estrutura
-2. Leia **`docs/status/VALIDACAO_REFINAMENTO_24_01.md`** - Veja o estado atual
-3. Consulte **`docs/status/PENDENCIAS.md`** - Veja o que está pendente
-
-### Para Entender Melhorias
-1. Veja **`docs/status/RESUMO_EXECUTIVO_FINAL.md`** - Visão geral
-2. Leia **`docs/status/MELHORIAS_24_01_PARTE*.md`** - Detalhes específicos
-3. Consulte **`docs/CHANGELOG.md`** - Histórico completo
-
-### Para Contribuir
-1. Leia **`docs/guides/CONTRIBUTING.md`** - Padrões e processo
-2. Veja **`docs/guides/MODULARIZACAO.md`** - Estrutura do projeto
-3. Consulte **`docs/status/PENDENCIAS.md`** - O que precisa ser feito
+- [MELHORIAS_E_PENDENCIAS.md](./improvements/MELHORIAS_E_PENDENCIAS.md)
+- [MELHORIAS_APLICADAS.md](./improvements/MELHORIAS_APLICADAS.md)
+- [MELHORIAS_ADICIONAIS.md](./improvements/MELHORIAS_ADICIONAIS.md)
+- [MELHORIAS_FINAIS.md](./improvements/MELHORIAS_FINAIS.md)
+- [MELHORIAS_IMPLEMENTADAS.md](./improvements/MELHORIAS_IMPLEMENTADAS.md)
+- [MELHORIAS_BLOG.md](./improvements/MELHORIAS_BLOG.md)
 
 ---
 
-## 📊 Estatísticas da Documentação
+### Outros em `docs/`
 
-- **Total de Arquivos:** 40+ arquivos
-- **Guias:** 5 guias principais
-- **Status e Melhorias:** 30+ arquivos
-- **Validações:** 3 relatórios completos
-- **Resumos:** 5 resumos executivos
-
----
-
-## 🎯 Documentação Essencial
-
-### Para Começar
-1. **`README.md`** - Visão geral do projeto
-2. **`docs/guides/MODULARIZACAO.md`** - Estrutura modular
-3. **`docs/status/VALIDACAO_REFINAMENTO_24_01.md`** - Estado atual
-
-### Para Desenvolvimento
-1. **`docs/guides/CONTRIBUTING.md`** - Como contribuir
-2. **`docs/status/PENDENCIAS.md`** - Pendências
-3. **`docs/CHANGELOG.md`** - Histórico de mudanças
-
-### Para Referência
-1. **`docs/guides/ATALHOS_TECLADO.md`** - Atalhos
-2. **`docs/guides/PAINEL_ADMINISTRATIVO.md`** - Painel admin
-3. **`docs/guides/DEPLOY.md`** - Deploy
+- [CHANGELOG.md](./CHANGELOG.md) — Histórico de mudanças
+- [SECURITY.md](./SECURITY.md) — Política de segurança
+- [ORGANIZACAO_PROJETO.md](./ORGANIZACAO_PROJETO.md) — Estrutura e organização do projeto
+- [NAVEGACAO.md](./NAVEGACAO.md) — Navegação do site
 
 ---
 
-**Última Atualização:** 24/01/2026
+### SQL e scripts
+
+- **`docs/sql/`** — Scripts SQL: contact, site_config, tags, newsletter, post_comments, setup.
+- **`scripts/`** (raiz do projeto) — Executáveis: `config-check.mjs`, `test-supabase.ts`, etc.
+- Documentação que ficava em `scripts/` foi movida para **[docs/archive/scripts/](./archive/scripts/)**.
+
+---
+
+### Arquivo (histórico)
+
+| Pasta | Conteúdo |
+|-------|----------|
+| [docs/archive/](./archive/) | .md que estavam na raiz (DEPLOY_*, ESTRUTURA_*, etc.) |
+| [docs/archive/scripts/](./archive/scripts/) | Documentação que estava em `scripts/` |
+| [docs/status/archive/](./status/archive/) | Relatórios antigos de status e melhorias (PARTE2–38, resumos, validações antigas) |
+
+---
+
+## Como navegar
+
+**Para configurar e fazer deploy:**
+
+1. [CONCLUIR_PENDENCIAS.md](./CONCLUIR_PENDENCIAS.md) — checklist e pendências
+2. [guides/CONFIGURAR_VARIAVEIS_AMBIENTE.md](./guides/CONFIGURAR_VARIAVEIS_AMBIENTE.md) — variáveis de ambiente
+3. [guides/DEPLOY.md](./guides/DEPLOY.md) — deploy
+
+**Para entender o status do projeto:**
+
+1. [status/README.md](./status/README.md) — o que ler primeiro
+2. [status/PENDENCIAS_STATUS_ATUAL.md](./status/PENDENCIAS_STATUS_ATUAL.md) — pendências e prioridades
+
+**Para desenvolver (estrutura e convenções):**
+
+1. [guides/MODULARIZACAO.md](./guides/MODULARIZACAO.md) — hooks, componentes, padrões
+2. [guides/CONTRIBUTING.md](./guides/CONTRIBUTING.md) — como contribuir
+
+**Para referência rápida:** [README.md](./README.md) — entrada única da documentação.
+
+---
+
+**Última atualização:** 26/01/2026

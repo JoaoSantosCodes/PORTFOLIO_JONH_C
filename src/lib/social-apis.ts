@@ -5,6 +5,8 @@
  * Currently uses mock data, but prepared for real API integration.
  */
 
+import { logger } from '@/lib/logger';
+
 /**
  * YouTube video interface
  */
@@ -217,7 +219,7 @@ export const fetchAllSocialPosts = async () => {
       instagram: instagramPosts,
     };
   } catch (error) {
-    console.error('Error fetching social posts:', error);
+    logger.error('Error fetching social posts:', error);
     // Retornar dados vazios em caso de erro
     return {
       youtube: [],

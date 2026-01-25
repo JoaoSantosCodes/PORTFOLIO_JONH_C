@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, ReactNode } from 'react
 import { validateUsername, sanitizeUsername, checkRateLimit, clearRateLimit } from '@/lib/auth-utils';
 import { isSupabaseAvailable } from '@/lib/supabase';
 import { signIn, signOut, getCurrentUser, getCurrentSession } from '@/lib/supabase/auth';
+import { errorLogger } from '@/lib/logger';
 
 /**
  * Admin Context
@@ -56,7 +57,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
           }
         } catch (error) {
           // Fall through to localStorage check
-          console.warn('Supabase auth check failed, falling back to localStorage:', error);
+          errorLogger.warn('Supabase auth check failed, falling back to localStorage:', error);
         }
       }
 
@@ -149,7 +150,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       try {
         await signOut();
       } catch (error) {
-        console.warn('Supabase sign out failed:', error);
+        errorLogger.warn('Supabase sign out failed:', error);
       }
     }
     

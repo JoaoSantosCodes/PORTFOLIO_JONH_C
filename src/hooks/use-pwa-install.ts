@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { logger } from '@/lib/logger';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -70,7 +71,7 @@ export const usePWAInstall = () => {
 
       return outcome === 'accepted';
     } catch (error) {
-      console.error('Error showing install prompt:', error);
+      logger.error('Error showing install prompt:', error);
       return false;
     }
   };
