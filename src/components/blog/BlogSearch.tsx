@@ -34,10 +34,13 @@ const BlogSearch = ({
     setSelectedDateRange,
     selectedReadTime,
     setSelectedReadTime,
+    selectedTags,
+    setSelectedTags,
     filteredPosts,
     categories,
     dateRanges,
     readTimeOptions,
+    availableTags,
     hasActiveFilters,
     clearFilters,
   } = useBlogSearch({
@@ -166,6 +169,34 @@ const BlogSearch = ({
             );
           })}
         </div>
+
+        {/* Tags Filter */}
+        {availableTags.length > 0 && (
+          <div className="flex flex-wrap gap-2 items-center">
+            <span className="text-sm text-muted-foreground mr-1">Tags:</span>
+            {availableTags.map((tag) => {
+              const isSelected = selectedTags.includes(tag);
+              return (
+                <Button
+                  key={tag}
+                  variant={isSelected ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => {
+                    if (isSelected) {
+                      setSelectedTags(selectedTags.filter((t) => t !== tag));
+                    } else {
+                      setSelectedTags([...selectedTags, tag]);
+                    }
+                  }}
+                  className="text-xs"
+                  aria-pressed={isSelected}
+                >
+                  {tag}
+                </Button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Results count */}

@@ -26,6 +26,7 @@ import {
   PostFormSlugField,
   PostFormExcerptField,
   PostFormMetadataFields,
+  PostFormTagsField,
 } from '@/components/admin/PostFormFields';
 
 /**
@@ -165,6 +166,12 @@ const PostForm = () => {
                 onCategoryChange={(value) => setFormData((prev) => ({ ...prev, category: value }))}
                 date={formData.date}
                 onDateChange={(value) => setFormData((prev) => ({ ...prev, date: value }))}
+              />
+
+              {/* Tags */}
+              <PostFormTagsField
+                tags={formData.tags}
+                onChange={(tags) => setFormData((prev) => ({ ...prev, tags }))}
               />
 
               {/* Publication Settings */}

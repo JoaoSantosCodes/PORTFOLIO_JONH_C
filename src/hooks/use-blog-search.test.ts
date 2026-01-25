@@ -12,6 +12,7 @@ describe('useBlogSearch', () => {
       slug: 'test-post-1',
       date: '2026-01-20',
       readTime: '5 min',
+      tags: ['react', 'typescript'],
     },
     {
       id: '2',
@@ -21,6 +22,7 @@ describe('useBlogSearch', () => {
       slug: 'another-post',
       date: '2026-01-15',
       readTime: '7 min',
+      tags: ['design', 'ui'],
     },
     {
       id: '3',
@@ -30,6 +32,7 @@ describe('useBlogSearch', () => {
       slug: 'tech-article',
       date: '2026-01-10',
       readTime: '10 min',
+      tags: ['react'],
     },
   ];
 
@@ -128,5 +131,31 @@ describe('useBlogSearch', () => {
     expect(result.current.categories).toContain('Technology');
     expect(result.current.categories).toContain('Design');
     expect(result.current.categories.length).toBe(2);
+  });
+
+  it('should filter by tags', () => {
+    const { result } = renderHook(() =>
+      useBlogSearch({ posts: mockPosts })
+    );
+
+    act(() => {
+      result.current.setSelectedTags(['react']);
+    });
+
+    expect(result.current.filteredPosts.length).toBeGreaterThan(0);
+    expect(result.current.filteredPosts.every(p => 
+      p.tags?.some(tag => tag.toLowerCase() === 'react')
+    )).toBe(true);
+  });
+
+  it('should return available tags', () => {
+    const { result } = renderHook(() =>
+      useBlogSearch({ posts: mockPosts })
+    );
+
+    expect(result.current.availableTags).toContain('react');
+    expect(result.current.availableTags).toContain('typescript');
+    expect(result.current.availableTags).toContain('design');
+    expect(result.current.availableTags).toContain('ui');
   });
 });

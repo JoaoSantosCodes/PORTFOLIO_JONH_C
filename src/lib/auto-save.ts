@@ -15,6 +15,7 @@ export const saveDraft = (slug: string | null, data: {
   content: string;
   date: string;
   category: string;
+  tags?: string[];
   customSlug?: string;
 }): void => {
   try {
@@ -37,6 +38,7 @@ export const loadDraft = (slug: string | null): {
   content: string;
   date: string;
   category: string;
+  tags?: string[];
   customSlug?: string;
   savedAt?: string;
 } | null => {

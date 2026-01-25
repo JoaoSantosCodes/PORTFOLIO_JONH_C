@@ -30,10 +30,13 @@ interface UseBlogSearchReturn {
   setSelectedDateRange: (range: string) => void;
   selectedReadTime: string;
   setSelectedReadTime: (time: string) => void;
+  selectedTags: string[];
+  setSelectedTags: (tags: string[]) => void;
   filteredPosts: BlogPost[];
   categories: string[];
   dateRanges: string[];
   readTimeOptions: string[];
+  availableTags: string[];
   hasActiveFilters: boolean;
   clearFilters: () => void;
 }
@@ -53,6 +56,7 @@ export const useBlogSearch = (options: UseBlogSearchOptions): UseBlogSearchRetur
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedDateRange, setSelectedDateRange] = useState<string>('all');
   const [selectedReadTime, setSelectedReadTime] = useState<string>('all');
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Get unique categories
@@ -144,6 +148,17 @@ export const useBlogSearch = (options: UseBlogSearchOptions): UseBlogSearchRetur
       filtered = filtered.filter((post) => isInReadTimeRange(post.readTime, selectedReadTime));
     }
 
+    // Filter by tags
+    if (selectedTags.length > 0) {
+      filtered = filtered.filter((post) => {
+        if (!post.tags || !Array.isArray(post.tags)) return false;
+        // Post must have at least one of the selected tags
+        return selectedTags.some((selectedTag) =>
+          post.tags!.some((postTag) => postTag.toLowerCase() === selectedTag.toLowerCase())
+        );
+      });
+    }
+
     // Filter by search query (full-text search)
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
@@ -178,7 +193,7 @@ export const useBlogSearch = (options: UseBlogSearchOptions): UseBlogSearchRetur
     }
 
     return filtered;
-  }, [posts, searchQuery, selectedCategory, selectedDateRange, selectedReadTime]);
+  }, [posts, searchQuery, selectedCategory, selectedDateRange, selectedReadTime, selectedTags]);
 
   // Notify parent of filter changes
   useEffect(() => {
@@ -231,10 +246,13 @@ export const useBlogSearch = (options: UseBlogSearchOptions): UseBlogSearchRetur
     setSelectedDateRange,
     selectedReadTime,
     setSelectedReadTime,
+    selectedTags,
+    setSelectedTags,
     filteredPosts,
     categories,
     dateRanges,
     readTimeOptions,
+    availableTags,
     hasActiveFilters,
     clearFilters,
   };

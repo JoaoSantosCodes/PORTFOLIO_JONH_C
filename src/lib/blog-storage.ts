@@ -171,6 +171,7 @@ const saveBlogPostToLocalStorage = (post: BlogPost): void => {
       readTime: post.readTime,
       category: post.category,
       slug: post.slug,
+      tags: post.tags || [],
     };
 
     if (existingIndex >= 0) {

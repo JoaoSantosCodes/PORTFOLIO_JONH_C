@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS blog_posts (
   category TEXT,
   date TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   read_time TEXT,
+  tags TEXT[] DEFAULT '{}',
   published BOOLEAN DEFAULT true,
   seo_meta_description TEXT,
   seo_keywords TEXT,
@@ -35,6 +36,7 @@ CREATE INDEX IF NOT EXISTS idx_blog_posts_slug ON blog_posts(slug);
 CREATE INDEX IF NOT EXISTS idx_blog_posts_published ON blog_posts(published);
 CREATE INDEX IF NOT EXISTS idx_blog_posts_date ON blog_posts(date DESC);
 CREATE INDEX IF NOT EXISTS idx_blog_posts_category ON blog_posts(category);
+CREATE INDEX IF NOT EXISTS idx_blog_posts_tags ON blog_posts USING gin(tags);
 
 -- Índice para busca full-text (opcional, requer extensão)
 -- CREATE EXTENSION IF NOT EXISTS pg_trgm;

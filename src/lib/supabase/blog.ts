@@ -14,6 +14,7 @@
  *   category TEXT,
  *   date TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
  *   read_time TEXT,
+ *   tags TEXT[] DEFAULT '{}',
  *   published BOOLEAN DEFAULT true,
  *   seo_meta_description TEXT,
  *   seo_keywords TEXT,
@@ -40,7 +41,7 @@ export const getAllBlogPostsFromSupabase = async (includeDrafts = false): Promis
   try {
     let query = supabase
       .from('blog_posts')
-      .select('id, title, slug, excerpt, category, date, read_time, published, seo_meta_description, seo_keywords, seo_og_image, seo_twitter_card')
+      .select('id, title, slug, excerpt, category, date, read_time, published, tags, seo_meta_description, seo_keywords, seo_og_image, seo_twitter_card')
       .order('date', { ascending: false });
 
     if (!includeDrafts) {
@@ -64,6 +65,7 @@ export const getAllBlogPostsFromSupabase = async (includeDrafts = false): Promis
       date?: string;
       read_time?: string;
       published?: boolean;
+      tags?: string[] | null;
       seo_meta_description?: string;
       seo_keywords?: string;
       seo_og_image?: string;
@@ -76,6 +78,7 @@ export const getAllBlogPostsFromSupabase = async (includeDrafts = false): Promis
       category: post.category || '',
       date: post.date || new Date().toISOString(),
       readTime: post.read_time || '5 min',
+      tags: post.tags || [],
       published: post.published !== false,
       seo: {
         metaDescription: post.seo_meta_description || '',
@@ -102,7 +105,7 @@ export const getBlogPostBySlugFromSupabase = async (slug: string): Promise<BlogP
   try {
     const { data, error } = await supabase
       .from('blog_posts')
-      .select('*')
+      .select('id, title, slug, excerpt, content, category, date, read_time, published, tags, seo_meta_description, seo_keywords, seo_og_image, seo_twitter_card')
       .eq('slug', slug)
       .single();
 
@@ -125,6 +128,7 @@ export const getBlogPostBySlugFromSupabase = async (slug: string): Promise<BlogP
       category?: string;
       date?: string;
       read_time?: string;
+      tags?: string[] | null;
       published?: boolean;
       seo_meta_description?: string;
       seo_keywords?: string;
@@ -141,6 +145,7 @@ export const getBlogPostBySlugFromSupabase = async (slug: string): Promise<BlogP
       category: postData.category || '',
       date: postData.date || new Date().toISOString(),
       readTime: postData.read_time || '5 min',
+      tags: postData.tags || [],
       published: postData.published !== false,
       seo: {
         metaDescription: postData.seo_meta_description || '',
@@ -174,6 +179,7 @@ export const saveBlogPostToSupabase = async (post: BlogPost): Promise<void> => {
       category: post.category || '',
       date: post.date || new Date().toISOString(),
       read_time: post.readTime || '5 min',
+      tags: post.tags || [],
       published: post.published !== false,
       seo_meta_description: post.seo?.metaDescription || '',
       seo_keywords: post.seo?.keywords || '',

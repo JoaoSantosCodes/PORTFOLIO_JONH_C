@@ -1,8 +1,9 @@
 import { motion } from 'framer-motion';
 import { memo, useMemo } from 'react';
-import { Calendar, Clock, ArrowRight } from 'lucide-react';
+import { Calendar, Clock, ArrowRight, Tag } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { highlightText } from '@/lib/search-utils';
+import { Badge } from '@/components/ui/badge';
 import type { BlogPost } from '@/data/blog-posts';
 
 interface BlogPostCardProps {
@@ -91,6 +92,22 @@ const BlogPostCard = memo(({ post, searchQuery, index }: BlogPostCardProps) => {
       >
         {highlightedExcerpt}
       </p>
+
+      {/* Tags */}
+      {post.tags && post.tags.length > 0 && (
+        <div className="flex flex-wrap gap-2 mb-4" aria-label="Tags do post">
+          {post.tags.map((tag) => (
+            <Badge
+              key={tag}
+              variant="outline"
+              className="text-xs"
+            >
+              <Tag className="w-3 h-3 mr-1" aria-hidden="true" />
+              {tag}
+            </Badge>
+          ))}
+        </div>
+      )}
 
       <Link
         to={`/blog/${post.slug}`}

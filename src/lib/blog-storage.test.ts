@@ -65,6 +65,8 @@ describe('blog-storage', () => {
       expect(post).toBeTruthy();
       if (post) {
         expect(post.slug).toBe('arquitetando-solucoes-escalaveis');
+        expect(post.tags).toBeDefined();
+        expect(Array.isArray(post.tags)).toBe(true);
       }
     });
 

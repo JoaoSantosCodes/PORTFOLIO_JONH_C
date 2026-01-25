@@ -15,6 +15,7 @@ export interface PostFormData {
   content: string;
   date: string;
   category: string;
+  tags: string[];
   seoMetaDescription: string;
   seoKeywords: string;
   seoOgImage: string;
@@ -55,6 +56,7 @@ const initialFormData: PostFormData = {
   content: '',
   date: new Date().toISOString().split('T')[0],
   category: 'Tecnologia',
+  tags: [],
   seoMetaDescription: '',
   seoKeywords: '',
   seoOgImage: '',
@@ -91,6 +93,7 @@ export const usePostForm = (options?: UsePostFormOptions): UsePostFormReturn => 
             content: post.content,
             date: post.date,
             category: post.category,
+            tags: post.tags || [],
             seoMetaDescription: post.seoMetaDescription || '',
             seoKeywords: post.seoKeywords || '',
             seoOgImage: post.seoOgImage || '',
@@ -116,6 +119,7 @@ export const usePostForm = (options?: UsePostFormOptions): UsePostFormReturn => 
           content: draft.content,
           date: draft.date,
           category: draft.category,
+          tags: draft.tags || [],
           seoMetaDescription: draft.seoMetaDescription || '',
           seoKeywords: draft.seoKeywords || '',
           seoOgImage: draft.seoOgImage || '',

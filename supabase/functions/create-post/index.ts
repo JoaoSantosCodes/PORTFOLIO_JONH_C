@@ -42,6 +42,7 @@ interface CreatePostRequest {
   content: string;
   excerpt?: string;
   category?: string;
+  tags?: string[];
   published?: boolean;
   slug?: string;
   date?: string;
@@ -157,6 +158,7 @@ serve(async (req) => {
       category: body.category || '',
       date: body.date || new Date().toISOString(),
       read_time: calculateReadTime(body.content),
+      tags: body.tags || [],
       published: body.published !== false,
       seo_meta_description: body.seo?.metaDescription || '',
       seo_keywords: body.seo?.keywords || '',
