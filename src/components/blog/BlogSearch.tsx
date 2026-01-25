@@ -90,118 +90,126 @@ const BlogSearch = ({
       {/* Filters */}
       <div className="space-y-3">
         {/* Category Filter */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 w-full">
           <Filter className="text-muted-foreground shrink-0" size={16} aria-hidden="true" />
-          <span className="text-sm text-muted-foreground shrink-0">Categoria:</span>
-          <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-2 -mb-2" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-            <Button
-              variant={selectedCategory === 'all' ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => setSelectedCategory('all')}
-              className="text-xs shrink-0"
-              aria-pressed={selectedCategory === 'all'}
-            >
-              Todas
-            </Button>
-            {categories.map((category) => (
+          <span className="text-sm text-muted-foreground shrink-0 whitespace-nowrap">Categoria:</span>
+          <div className="flex-1 overflow-x-auto scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}>
+            <div className="flex gap-2 min-w-max pb-2 -mb-2">
               <Button
-                key={category}
-                variant={selectedCategory === category ? 'default' : 'outline'}
+                variant={selectedCategory === 'all' ? 'default' : 'outline'}
                 size="sm"
-                onClick={() => setSelectedCategory(category)}
-                className="text-xs shrink-0"
-                aria-pressed={selectedCategory === category}
+                onClick={() => setSelectedCategory('all')}
+                className="text-xs shrink-0 whitespace-nowrap"
+                aria-pressed={selectedCategory === 'all'}
               >
-                {category}
+                Todas
               </Button>
-            ))}
+              {categories.map((category) => (
+                <Button
+                  key={category}
+                  variant={selectedCategory === category ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setSelectedCategory(category)}
+                  className="text-xs shrink-0 whitespace-nowrap"
+                  aria-pressed={selectedCategory === category}
+                >
+                  {category}
+                </Button>
+              ))}
+            </div>
           </div>
         </div>
 
         {/* Date Range Filter */}
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground shrink-0">Data:</span>
-          <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-2 -mb-2" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-            {dateRanges.map((range) => {
-              const labels: Record<string, string> = {
-                all: 'Todas',
-                today: 'Hoje',
-                week: 'Esta semana',
-                month: 'Este mês',
-                '3months': '3 meses',
-                '6months': '6 meses',
-                year: 'Este ano',
-              };
-              return (
-                <Button
-                  key={range}
-                  variant={selectedDateRange === range ? 'default' : 'outline'}
-                  size="sm"
-                  onClick={() => setSelectedDateRange(range)}
-                  className="text-xs shrink-0"
-                  aria-pressed={selectedDateRange === range}
-                >
-                  {labels[range] || range}
-                </Button>
-              );
-            })}
+        <div className="flex items-center gap-2 w-full">
+          <span className="text-sm text-muted-foreground shrink-0 whitespace-nowrap">Data:</span>
+          <div className="flex-1 overflow-x-auto scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}>
+            <div className="flex gap-2 min-w-max pb-2 -mb-2">
+              {dateRanges.map((range) => {
+                const labels: Record<string, string> = {
+                  all: 'Todas',
+                  today: 'Hoje',
+                  week: 'Esta semana',
+                  month: 'Este mês',
+                  '3months': '3 meses',
+                  '6months': '6 meses',
+                  year: 'Este ano',
+                };
+                return (
+                  <Button
+                    key={range}
+                    variant={selectedDateRange === range ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => setSelectedDateRange(range)}
+                    className="text-xs shrink-0 whitespace-nowrap"
+                    aria-pressed={selectedDateRange === range}
+                  >
+                    {labels[range] || range}
+                  </Button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
         {/* Read Time Filter */}
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground shrink-0">Tempo de leitura:</span>
-          <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-2 -mb-2" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-            {readTimeOptions.map((time) => {
-              const labels: Record<string, string> = {
-                all: 'Todos',
-                '1-5min': '1-5 min',
-                '5-10min': '5-10 min',
-                '10-15min': '10-15 min',
-                '15+min': '15+ min',
-              };
-              return (
-                <Button
-                  key={time}
-                  variant={selectedReadTime === time ? 'default' : 'outline'}
-                  size="sm"
-                  onClick={() => setSelectedReadTime(time)}
-                  className="text-xs shrink-0"
-                  aria-pressed={selectedReadTime === time}
-                >
-                  {labels[time] || time}
-                </Button>
-              );
-            })}
+        <div className="flex items-center gap-2 w-full">
+          <span className="text-sm text-muted-foreground shrink-0 whitespace-nowrap">Tempo de leitura:</span>
+          <div className="flex-1 overflow-x-auto scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}>
+            <div className="flex gap-2 min-w-max pb-2 -mb-2">
+              {readTimeOptions.map((time) => {
+                const labels: Record<string, string> = {
+                  all: 'Todos',
+                  '1-5min': '1-5 min',
+                  '5-10min': '5-10 min',
+                  '10-15min': '10-15 min',
+                  '15+min': '15+ min',
+                };
+                return (
+                  <Button
+                    key={time}
+                    variant={selectedReadTime === time ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => setSelectedReadTime(time)}
+                    className="text-xs shrink-0 whitespace-nowrap"
+                    aria-pressed={selectedReadTime === time}
+                  >
+                    {labels[time] || time}
+                  </Button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
         {/* Tags Filter */}
         {availableTags.length > 0 && (
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground shrink-0">Tags:</span>
-            <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-2 -mb-2" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-              {availableTags.map((tag) => {
-                const isSelected = selectedTags.includes(tag);
-                return (
-                  <Button
-                    key={tag}
-                    variant={isSelected ? 'default' : 'outline'}
-                    size="sm"
-                    onClick={() => {
-                      if (isSelected) {
-                        setSelectedTags(selectedTags.filter((t) => t !== tag));
-                      } else {
-                        setSelectedTags([...selectedTags, tag]);
-                      }
-                    }}
-                    className="text-xs shrink-0"
-                    aria-pressed={isSelected}
-                  >
-                    {tag}
-                  </Button>
-                );
-              })}
+          <div className="flex items-center gap-2 w-full">
+            <span className="text-sm text-muted-foreground shrink-0 whitespace-nowrap">Tags:</span>
+            <div className="flex-1 overflow-x-auto scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}>
+              <div className="flex gap-2 min-w-max pb-2 -mb-2">
+                {availableTags.map((tag) => {
+                  const isSelected = selectedTags.includes(tag);
+                  return (
+                    <Button
+                      key={tag}
+                      variant={isSelected ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => {
+                        if (isSelected) {
+                          setSelectedTags(selectedTags.filter((t) => t !== tag));
+                        } else {
+                          setSelectedTags([...selectedTags, tag]);
+                        }
+                      }}
+                      className="text-xs shrink-0 whitespace-nowrap"
+                      aria-pressed={isSelected}
+                    >
+                      {tag}
+                    </Button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         )}
